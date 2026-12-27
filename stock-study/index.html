@@ -445,6 +445,37 @@ input[type=range]{padding:0;border:0;accent-color:#2F80ED;height:34px}
  47%{transform:translate(-82px,42px) rotate(-2deg)}
  73%{transform:translate(-38px,-22px) rotate(3deg)}
  100%{transform:translate(0,0) rotate(0)}}
+
+/* condition system v1.2 */
+.slot .cond-badge{position:absolute;top:-4px;right:2px;width:19px;height:19px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;
+ border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:3}
+.cond-4{background:#00A86B}.cond-3{background:#34C759}.cond-2{background:#8B95A1}
+.cond-1{background:#F5A623}.cond-0{background:#F04452}
+.weather-bar{display:flex;gap:7px;margin-top:12px;overflow-x:auto;scrollbar-width:none;cursor:pointer}
+.weather-bar::-webkit-scrollbar{display:none}
+.weather-pill{flex:none;background:#fff;border:1px solid #EAECEF;border-radius:999px;padding:8px 13px;
+ font-size:13px;font-weight:700;color:#191F28;box-shadow:0 2px 10px rgba(0,0,0,.04);font-variant-numeric:tabular-nums}
+.weather-pill span{color:#8B95A1;font-weight:600;margin-right:5px}
+.weather-pill .sample{margin-left:5px}
+.macro-card{background:#F5F6F8;border:1px solid #EAECEF;border-radius:16px;padding:14px 15px;margin-bottom:16px}
+.macro-card .mc-top{display:flex;align-items:center;gap:9px}
+.macro-card .mc-arrow{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:900}
+.macro-card .mc-sum{font-size:15.5px;font-weight:800;color:#191F28;line-height:1.35}
+.macro-card .mc-grade{font-size:12px;color:#8B95A1;font-weight:700}
+.macro-card .mc-line{font-size:13.5px;margin-top:9px;line-height:1.5;color:#333D4B}
+.macro-card .mc-line b{margin-right:6px}
+.mc-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.mc-chip{background:#fff;border:1px solid #E2E7EC;color:#1B64C8;border-radius:999px;font:inherit;
+ font-size:12.5px;font-weight:700;padding:7px 11px;cursor:pointer}
+.mc-chip.on{background:#EAF2FE;border-color:#B9D4F5}
+.mc-tip{display:none;background:#fff;border:1px solid #EAECEF;border-radius:12px;padding:11px 12px;
+ font-size:13px;line-height:1.55;color:#333D4B;margin-top:10px}
+.mc-tip.open{display:block}
+.weather-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F5}
+.weather-row .wr-arrow{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.weather-row .wr-tk{font-weight:800;min-width:64px}
+.weather-row .wr-why{color:#8B95A1;font-size:13px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -460,7 +491,7 @@ input[type=range]{padding:0;border:0;accent-color:#2F80ED;height:34px}
 </g></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -805,7 +836,7 @@ async function loadQuotes(){
 let proxyTried=false;
 async function refreshLiveProxy(){
   if(proxyTried)return;proxyTried=true;
-  const syms=["^GSPC","^NDX","^DJI","^VIX","KRW=X"];
+  const syms=["^GSPC","^NDX","^DJI","^VIX","KRW=X","^TNX"];
   try{combinedItems().forEach(p=>{if(!syms.includes(p.ticker))syms.push(p.ticker)})}catch(e){}
   const target="https://query1.finance.yahoo.com/v7/finance/spark?symbols="+
     encodeURIComponent(syms.join(","))+"&range=1y&interval=1d";
@@ -1955,7 +1986,7 @@ const CANDIDATES=[
  ["AAPL","Apple"],["MSFT","Microsoft"],["GOOGL","Alphabet"],["AMZN","Amazon"],["META","Meta"],
  ["VOO","Vanguard S&P 500"],["QQQ","Invesco QQQ"],["JEPI","JPMorgan Equity Premium"],["JEPQ","JPMorgan Nasdaq Premium"],
  ["SCHD","Schwab Dividend"],["KO","Coca-Cola"],["BRK.B","Berkshire Hathaway"],["O","Realty Income"],["MAIN","Main Street Capital"],
- ["SGOV","iShares 0-3M Treasury"],["BIL","SPDR 1-3M T-Bill"],["현금","현금"]];
+ ["BAC","Bank of America"],["JPM","JPMorgan Chase"],["SGOV","iShares 0-3M Treasury"],["BIL","SPDR 1-3M T-Bill"],["현금","현금"]];
 let customTickers=store.get("custom-tickers",[]);
 let selectedTicker=null,lastTap={t:null,time:0},pickerNew=false;
 
@@ -2309,5 +2340,127 @@ renderAsset();
 })();
 </script>
 
+
+<script>
+/* ===== v1.2 player condition + weather briefing ===== */
+(function(){
+"use strict";
+const THEME2={NVDA:"ai",AVGO:"ai",MU:"ai",SNDK:"ai",TSM:"ai",AMD:"ai",ASML:"ai",
+ MSFT:"big",GOOGL:"big",GOOG:"big",AAPL:"big",AMZN:"big",META:"big",CRM:"big",ORCL:"big",NFLX:"big",
+ RKLB:"space",ASTS:"space",LMT:"space",RTX:"space",IONQ:"quantum",RGTI:"quantum",PLTR:"quantum",TSLA:"quantum",
+ CEG:"power",VST:"power",CVX:"power",XOM:"power",CAT:"power",GEV:"power",
+ COIN:"fin",MSTR:"fin",V:"fin",MA:"fin",HOOD:"fin",BAC:"bank",JPM:"bank",AXP:"bank",WFC:"bank",
+ LLY:"bio",UNH:"bio",JNJ:"bio",TEM:"bio",KO:"staple",WMT:"staple","BRK.B":"staple",BRK:"staple",PG:"staple",COST:"staple",
+ SCHD:"div",O:"reit",MAIN:"reit",JEPI:"div",JEPQ:"div",MO:"div",
+ VOO:"index",SPY:"index",QQQ:"index",SPYM:"index",SGOV:"cash",BIL:"cash",SHY:"cash","현금":"cash",CASH:"cash"};
+const REPORT={
+ ai:{sum:"AI 투자 사이클 한가운데, 금리엔 민감한 구간",good:"빅테크 데이터센터 설비투자가 늘면 칩 주문이 따라 늡니다.",bad:"장기금리가 오르면 고밸류에이션부터 눌리고, 수출규제도 변수입니다.",chips:["tnx","fomc","cpi"]},
+ big:{sum:"현금흐름은 단단하지만 설비투자 부담을 보는 구간",good:"클라우드·광고 매출과 수주잔고가 이익을 받칩니다.",bad:"설비투자가 커지면 잉여현금흐름이 눌리고 금리 상승에 배수가 줄 수 있습니다.",chips:["tnx","fomc","cpi"]},
+ space:{sum:"꿈의 크기로 움직이는 고베타 구간",good:"정부 계약과 발사 성공 같은 이벤트가 주가를 크게 움직입니다.",bad:"이익이 멀어 금리 상승과 위험회피(VIX 급등)에 가장 먼저 흔들립니다.",chips:["vix","tnx","fomc"]},
+ quantum:{sum:"실적보다 기대가 가격을 정하는 구간",good:"기술 진전·수주 소식이 나오면 탄력이 큽니다.",bad:"현금흐름이 약해 금리·VIX가 오르면 낙폭이 커집니다.",chips:["vix","tnx","cpi"]},
+ power:{sum:"전력 수요와 유가에 같이 묶인 구간",good:"AI 데이터센터 전력 수요와 에너지 가격이 실적을 돕습니다.",bad:"유가가 급락하거나 금리가 오르면 인프라 밸류에이션이 눌립니다.",chips:["oil","tnx","cpi"]},
+ fin:{sum:"거래량과 위험선호에 민감한 구간",good:"시장이 오르고 거래가 늘면 수수료·결제 매출이 커집니다.",bad:"VIX 급등 구간에선 거래 위축과 신용 우려가 같이 옵니다.",chips:["vix","fomc","jobs"]},
+ bank:{sum:"금리 민감 구간 — 순이자마진(NIM)이 핵심",good:"금리가 높게 유지되면 예대마진(NIM)이 벌어져 이익이 돕니다.",bad:"경기 둔화 시 대출 부실과 충당금이 늘고, 금리 급락 시 NIM이 좁아집니다.",chips:["fomc","tnx","jobs"]},
+ bio:{sum:"경기 방어와 신약 모멘텀이 섞인 구간",good:"필수 수요라 경기 둔화에도 매출이 비교적 버팁니다.",bad:"약가 정책과 임상 결과에 따라 개별 변동성이 큽니다.",chips:["cpi","fomc","jobs"]},
+ staple:{sum:"철벽 수비 구간, 금리엔 상대적으로 둔감",good:"필수소비라 위기 때 현금흐름이 버텨줍니다.",bad:"성장 속도가 느려 강세장에선 소외되고, 원가 상승 시 마진이 눌립니다.",chips:["cpi","tnx","fx"]},
+ div:{sum:"배당 현금흐름 구간, 금리와 경쟁하는 자산",good:"배당이 꾸준히 들어와 하락장 완충 역할을 합니다.",bad:"장기금리가 오르면 배당수익률 매력이 줄고 주가가 눌립니다.",chips:["tnx","fomc","cpi"]},
+ reit:{sum:"금리 민감 구간 — 리츠는 채권과 경쟁합니다",good:"임대료와 월배당이 현금흐름을 만듭니다.",bad:"10년물 금리가 오르면 조달비용과 밸류에이션이 동시에 압박받습니다.",chips:["tnx","fomc","cpi"]},
+ index:{sum:"시장 전체의 체온을 그대로 받는 구간",good:"종목 하나가 무너져도 전체가 버티는 분산이 강점입니다.",bad:"지수 자체가 빠지는 위기 땐 피할 곳이 없습니다.",chips:["vix","fomc","cpi"]},
+ cash:{sum:"골키퍼 구간 — 위기 때 가장 든든합니다",good:"단기채 금리가 높을수록 앉아서 이자를 받습니다.",bad:"금리 인하가 시작되면 이자 수익이 줄고, 강세장에선 기회비용이 큽니다.",chips:["fomc","cpi","vix"]},
+ def:{sum:"매크로 바람을 같이 맞는 구간",good:"실적 전망이 오르면 주가도 따라갑니다.",bad:"금리와 VIX가 오르면 밸류에이션부터 눌립니다.",chips:["tnx","vix","cpi"]}};
+const CHIPS={
+ tnx:{tag:"#미국10년물국채금리",desc:"미국 정부가 10년 빌릴 때 내는 이자율. 오르면 성장주·리츠·배당주의 밸류에이션이 눌리고, 내리면 반대로 풀립니다."},
+ fomc:{tag:"#FOMC",desc:"미국 연준의 금리 결정 회의. 인상·동결·인하 방향이 은행 NIM, 단기채 이자, 전체 주식 배수를 움직입니다."},
+ cpi:{tag:"#CPI",desc:"소비자물가지수. 물가가 예상보다 높으면 금리 인하가 늦어져 주식 전반에 압박이 됩니다."},
+ vix:{tag:"#VIX",desc:"시장 공포지수. 20을 넘으면 불안, 30을 넘으면 패닉 구간으로 봅니다. 고베타 종목이 먼저 흔들립니다."},
+ fx:{tag:"#환율",desc:"원/달러 환율. 오르면 달러 자산의 원화 가치가 커지지만, 수입 원가와 외국인 수급엔 부담입니다."},
+ oil:{tag:"#유가",desc:"국제 유가. 오르면 에너지 기업 실적엔 호재, 물가(CPI)를 자극해 금리 인하를 늦출 수 있습니다."},
+ jobs:{tag:"#고용지표",desc:"미국 고용 보고서. 너무 강하면 금리 인하가 늦어지고, 너무 약하면 경기침체 우려가 커집니다."}};
+const GRADES=[["↓","악재"],["↘","압박"],["→","보통"],["↗","양호"],["↑","최상"]];
+function vixVal(){const q=LIVE.quotes["^VIX"];return q&&q.price?q.price:14.82}
+function conditionOf(ticker){
+  const q=LIVE.quotes[ticker];
+  const chg=q&&q.changePct!=null?q.changePct:dayPct(ticker);
+  const vix=vixVal(),theme=THEME2[ticker]||"def";
+  const defensive=["staple","div","cash","bio"].includes(theme);
+  let score=Math.max(-3,Math.min(3,chg*1.2));
+  let vixAdj=vix<16?.5:vix<20?0:vix<25?-.7:-1.4;
+  if(defensive)vixAdj*=-.4;
+  score+=vixAdj;
+  if(["ai","big","quantum","space","fin"].includes(theme))score+=vix>20?-.4:.3;
+  if(theme==="reit"||theme==="div")score-=.4;
+  if(theme==="bank")score+=.2;
+  if(theme==="cash")score+=vix>20?.8:.2;
+  const g=score>=2?4:score>=.7?3:score>-.7?2:score>-2?1:0;
+  return {score,chg,vix,theme,grade:g,arrow:GRADES[g][0],word:GRADES[g][1]};
+}
+function weatherHTML(){
+  const vix=vixVal(),vixWord=vix<16?"안정":vix<20?"보통":vix<25?"불안":"공포";
+  const tnx=LIVE.quotes["^TNX"],fx=LIVE.quotes["KRW=X"];
+  return `<div class="weather-bar" id="weather-bar" title="눌러서 수혜·압박 선수 보기">
+   <span class="weather-pill"><span>경기장 날씨</span>VIX ${fmt(vix,1)} ${vixWord}</span>
+   <span class="weather-pill"><span>미 10년물</span>${tnx&&tnx.price?fmt(tnx.price)+"%":'4.20%<span class="sample">샘플</span>'}</span>
+   <span class="weather-pill"><span>환율</span>${fx&&fx.price?Math.round(fx.price).toLocaleString("ko-KR")+"원":'1,332원<span class="sample">샘플</span>'}</span>
+  </div>`;
+}
+function decorateFormation(){
+  const box=$("pp-formation");if(!box||!portfolios[selPort])return;
+  const pitch=box.querySelector(".pitch2");if(!pitch)return;
+  if(!box.querySelector("#weather-bar"))pitch.insertAdjacentHTML("beforebegin",weatherHTML());
+  box.querySelectorAll(".slot[data-filled]").forEach(el=>{
+    if(el.querySelector(".cond-badge"))return;
+    const c=conditionOf(el.dataset.filled);
+    const b=document.createElement("span");
+    b.className="cond-badge cond-"+c.grade;b.textContent=c.arrow;
+    b.title="컨디션 "+c.word;
+    el.appendChild(b);
+  });
+  const wb=box.querySelector("#weather-bar");
+  if(wb&&!wb.dataset.bound){wb.dataset.bound="1";wb.addEventListener("click",openWeatherSheet)}
+}
+function openWeatherSheet(){
+  const p=portfolios[selPort],items=p?p.items:[];
+  const rows=items.map(it=>({t:it.ticker,c:conditionOf(it.ticker)}))
+    .sort((a,b)=>b.c.score-a.c.score);
+  const row=r=>`<div class="weather-row"><span class="wr-arrow cond-${r.c.grade}">${r.c.arrow}</span>
+   <span class="wr-tk">${esc(r.t)}</span><span class="wr-why">${r.c.word} · ${REPORT[r.c.theme].sum}</span></div>`;
+  openSheet(`<h2>오늘의 경기장 날씨</h2>
+   <p class="sub">VIX ${fmt(vixVal(),1)} 기준, 내 선수들의 컨디션 순위예요. 등락률·VIX·섹터 매크로를 조합한 공부용 추정입니다.</p>
+   ${rows.length?`<h2 style="font-size:16px;margin-top:18px">수혜 선수</h2>${rows.slice(0,3).map(row).join("")}
+   <h2 style="font-size:16px;margin-top:18px">압박 선수</h2>${rows.slice(-3).reverse().map(row).join("")}`
+   :'<p class="sub" style="margin-top:14px">선수를 배치하면 수혜·압박 순위가 나옵니다.</p>'}`);
+}
+const _rf=window.renderFormation;
+window.renderFormation=function(){_rf();decorateFormation()};
+/* prepend macro card to player report sheet */
+document.addEventListener("click",e=>{
+  const el=e.target.closest&&e.target.closest(".slot[data-filled]");
+  if(!el)return;
+  const ticker=el.dataset.filled;
+  setTimeout(()=>{
+    const body=$("sheet-body");if(!body||body.querySelector(".macro-card"))return;
+    const c=conditionOf(ticker),r=REPORT[c.theme];
+    body.insertAdjacentHTML("afterbegin",`
+     <div class="macro-card">
+      <div class="mc-top"><span class="mc-arrow cond-${c.grade}">${c.arrow}</span>
+       <div><div class="mc-sum">${r.sum}</div>
+       <div class="mc-grade">컨디션 ${c.word} · 최근 등락 ${c.chg>=0?"+":""}${fmt(c.chg,1)}% · VIX ${fmt(c.vix,1)}</div></div></div>
+      <div class="mc-line"><b style="color:#00A86B">호재</b>${r.good}</div>
+      <div class="mc-line"><b style="color:#F04452">악재·압박</b>${r.bad}</div>
+      <div class="mc-chips">${r.chips.map(k=>`<button class="mc-chip" data-chip="${k}">${CHIPS[k].tag}</button>`).join("")}</div>
+      <div class="mc-tip" id="mc-tip"></div>
+     </div>`);
+    body.querySelectorAll("[data-chip]").forEach(ch=>ch.addEventListener("click",()=>{
+      const tip=body.querySelector("#mc-tip"),k=ch.dataset.chip;
+      const was=ch.classList.contains("on");
+      body.querySelectorAll("[data-chip]").forEach(x=>x.classList.remove("on"));
+      if(was){tip.classList.remove("open");return}
+      ch.classList.add("on");tip.textContent=CHIPS[k].desc;tip.classList.add("open");
+    }));
+  },40);
+},true);
+if($("port-view").style.display==="block")decorateFormation();
+})();
+</script>
 </body>
 </html>
