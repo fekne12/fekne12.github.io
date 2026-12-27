@@ -587,7 +587,7 @@ const RICH=[
  {name:"캐시 우드",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Cathie_Wood_ARK_Invest_Photo.jpg?width=200",sub:"아크인베스트",init:"캐",rule:"파괴적 혁신 기업에 집중, 하락 시 추가 매수",holds:[
   ["TSLA","Tesla",11.8,246],["COIN","Coinbase",8.4,168],["ROKU","Roku",6.2,74],
   ["PLTR","Palantir",5.6,null],["CRSP","CRISPR Therapeutics",4.8,46]]},
- {name:"마이클 버리",sub:"사이언",init:"버",rule:"숫자로 싸다고 확인될 때만, 반대 방향 베팅",holds:[
+ {name:"마이클 버리",img:"https://retirebrief.com/images/articles/michael-burry-short-nvidia-palantir-tesla-leverage-warning.jpg",sub:"사이언",init:"버",rule:"숫자로 싸다고 확인될 때만, 반대 방향 베팅",holds:[
   ["BABA","Alibaba",12.4,82],["JD","JD.com",9.6,31],["BIDU","Baidu",8.1,96],
   ["PDD","PDD Holdings",6.3,null]]},
  {name:"조지 소로스",img:"https://commons.wikimedia.org/wiki/Special:FilePath/George_Soros,_Founder_and_Chairman_of_the_Open_Society_Foundations,_visits_the_EC_(3x4_cropped).jpg?width=200",sub:"소로스펀드",init:"소",rule:"시장의 오해를 읽고 크게, 틀리면 빠르게 정리",holds:[
@@ -596,8 +596,16 @@ const RICH=[
  {name:"빌 애크먼",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Valeant_Pharmaceuticals%27_Business_Model_(headshot).jpg?width=200",sub:"퍼싱스퀘어",init:"애",rule:"소수 종목 집중, 경영에 개입해 가치 실현",holds:[
   ["CMG","Chipotle",16.8,42],["HLT","Hilton",14.2,158],["QSR","Restaurant Brands",12.6,64],
   ["GOOGL","Alphabet",11.3,132],["BN","Brookfield",9.7,null]]},
- {name:"피터 린치",sub:"마젤란",init:"린",rule:"아는 것에 투자, PEG 1 아래 성장주",holds:[
-  ["—","현재 운용 포트폴리오 없음",0,null]]}];
+ {name:"피터 린치",img:"https://spxarena.com/portraits/lynch-photo-enhanced.webp",sub:"마젤란",init:"린",rule:"아는 것에 투자, PEG 1 아래 성장주",holds:[
+  ["—","현재 운용 포트폴리오 없음",0,null]]},
+ {name:"스탠리 드러켄밀러",img:"https://spxarena.com/portraits/druckenmiller-photo-enhanced.webp",sub:"듀케인",init:"드",rule:"확신 있을 때 크게, 틀리면 빠르게 빠져나온다",holds:[
+  ["CPNG","Coupang",12.0,null],["COHR","Coherent",10.0,null],["MSFT","Microsoft",8.0,338],
+  ["AMZN","Amazon",7.0,164],["NVDA","NVIDIA",6.0,null]]},
+ {name:"빌 게이츠",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Bill_Gates_2017_(cropped).jpg?width=200",sub:"게이츠 재단",init:"게",rule:"오래 가는 현금흐름 기업을 사서 오래 보유",holds:[
+  ["MSFT","Microsoft",28.0,null],["BRK.B","Berkshire Hathaway",18.0,null],
+  ["WM","Waste Management",15.0,null],["CAT","Caterpillar",8.0,null],["DE","Deere",6.0,null]]},
+ {name:"제프 베이조스",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Jeff_Bezos_2016.jpg?width=200",sub:"아마존 창업자",init:"베",rule:"자기가 만든 사업에 집중, 장기 복리",holds:[
+  ["AMZN","Amazon",92.0,null],["—","개인 보유 중심이라 공시 포트와 다름",0,null]]}];
 $("rich").innerHTML=RICH.map((p,i)=>`
  <div class="person" data-i="${i}"><div class="avatar"><span class="init">${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
  <div class="pn">${p.name}</div><div class="ps">${p.sub}</div></div>`).join("");
@@ -611,7 +619,7 @@ $("rich").addEventListener("click",e=>{
      <span class="hw">${h[2]?fmt(h[2],1)+"%":"—"}</span>
      <span class="ha">${h[3]?"$"+fmt(h[3],0):"추정 불가"}</span></div>
      ${h[2]?`<div class="wbar"><i style="width:${Math.min(100,h[2]*3.2)}%"></i></div>`:""}`).join("")}
-   <p class="note">비중·평단은 공부용 샘플입니다. 평단은 공시 분기 평균가 기준 추정으로 실제 매수가가 아닙니다. 사진: 위키미디어 공용(버핏 공공저작물, 캐시 우드 Caroline Wood CC BY-SA 4.0, 소로스 유럽위원회 CC BY 4.0, 애크먼 Senate Democrats CC BY 2.0). 마이클 버리·피터 린치는 자유 라이선스 사진이 없어 이니셜로 표시합니다.</p>`;
+   <p class="note">비중·평단은 공부용 샘플입니다. 평단은 공시 분기 평균가 기준 추정으로 실제 매수가가 아닙니다. 사진: 위키미디어 공용(버핏 공공저작물, 캐시 우드 Caroline Wood CC BY-SA 4.0, 소로스 유럽위원회 CC BY 4.0, 애크먼 Senate Democrats CC BY 2.0). 버리 사진 michael/Wikimedia CC BY-SA 2.0, 린치·드러켄밀러 Bridgespan Group CC BY 4.0, 게이츠·베이조스 위키미디어 공용.</p>`;
   $("rich-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 
