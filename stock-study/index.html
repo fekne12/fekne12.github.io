@@ -774,6 +774,13 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 
 /* v3.3: formation quick-remove X + asset empty-state recovery */
 .slot .cond-badge{left:5px;right:auto;top:-6px}
+.bench-box{background:#17191D;border:1px solid #262930;border-radius:16px;padding:14px;margin:12px 0}
+.bench-head{font-weight:800;font-size:15px}
+.bench-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #262930;cursor:pointer}
+.bench-row:first-of-type{border-top:0}
+.bench-tk{flex:1;font-weight:800}
+.bench-w{color:#8B95A1;font-weight:700;font-variant-numeric:tabular-nums}
+.bench-up{border:1px solid #3A3F47;background:#22262D;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .slot-x{position:absolute;top:-7px;right:5px;width:21px;height:21px;border-radius:50%;border:2px solid #fff;
  background:rgba(13,14,16,.82);color:#fff;font-size:12px;font-weight:900;line-height:1;z-index:4;cursor:pointer;
  display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.35);
@@ -913,11 +920,11 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <p class="note" id="quote-note">시세 불러오는 중…</p>
 
 
-  <h2>부자들의 포트폴리오</h2>
+  <h2>기관 및 부자 포트폴리오</h2>
   <p class="sub">눌러서 보유 종목·비중·평단 추정을 봅니다.</p>
   <div class="rich" id="rich"></div>
   <div id="rich-detail"></div>
-  <p class="note">기준: 2026 Q3 13F(2026-09-30, 버리는 마지막 공시 2025 Q3). 13F는 평단을 공개하지 않아, 분기마다 늘어난 수량에 그 분기 평균 주가를 곱해 가중평균한 추정치입니다(TipRanks·WhaleWisdom 방식). 오래전부터 보유한 종목은 실제 평단이 더 낮을 수 있고, 비중 합계는 기타를 포함해 100%입니다.</p>
+  <p class="note">기준: 2026 Q3 13F(2026-09-30, 버리는 마지막 공시 2025 Q3, 노르웨이 국부펀드는 공개된 2026 Q2). 기관은 자산운용·은행·증권·국부·연기금으로 나눠 봅니다. 13F는 평단을 공개하지 않아, 분기마다 늘어난 수량에 그 분기 평균 주가를 곱해 가중평균한 추정치입니다(TipRanks·WhaleWisdom 방식). 오래전부터 보유한 종목은 실제 평단이 더 낮을 수 있고, 비중 합계는 기타를 포함해 100%입니다.</p>
 
 </section>
 
@@ -1126,7 +1133,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.16";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.17";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1258,11 +1265,11 @@ function fxTapeHTML(){
   const krw=q("KRW=X"),jpy=q("JPY=X"),eur=q("EURUSD=X"),cny=q("CNY=X"),gbp=q("GBPUSD=X");
   const items=[];
   if(krw)items.push(["원/달러",Math.round(krw).toLocaleString("ko-KR")+"원",(LIVE.quotes["KRW=X"]||{}).changePct]);
-  if(krw&&jpy)items.push(["100엔",Math.round(krw/jpy*100).toLocaleString("ko-KR")+"원",null]);
-  if(krw&&eur)items.push(["유로",Math.round(krw*eur).toLocaleString("ko-KR")+"원",null]);
-  if(krw&&cny)items.push(["위안",Math.round(krw/cny).toLocaleString("ko-KR")+"원",null]);
-  if(krw&&gbp)items.push(["파운드",Math.round(krw*gbp).toLocaleString("ko-KR")+"원",null]);
-  if(jpy)items.push(["달러/엔",fmt(jpy)+"엔",null]);
+  if(krw&&jpy)items.push(["원/100엔",Math.round(krw/jpy*100).toLocaleString("ko-KR")+"원",null]);
+  if(krw&&eur)items.push(["원/유로",Math.round(krw*eur).toLocaleString("ko-KR")+"원",null]);
+  if(krw&&cny)items.push(["원/위안",Math.round(krw/cny).toLocaleString("ko-KR")+"원",null]);
+  if(krw&&gbp)items.push(["원/파운드",Math.round(krw*gbp).toLocaleString("ko-KR")+"원",null]);
+  if(jpy)items.push(["엔/달러",fmt(jpy)+"엔",null]);
   if(!items.length)return '<span class="fx-item">환율 시세 없음</span>';
   const one=items.map(x=>`<span class="fx-item">${x[0]}<b>${x[1]}</b>${x[2]!=null?` <span class="${x[2]>=0?"up":"down"}">${x[2]>=0?"+":""}${fmt(x[2])}%</span>`:""}</span>`).join("");
   return one+one+one+one;
@@ -2329,6 +2336,19 @@ function countUp(el,to,format){
     el.textContent=format(to*e);if(f<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
+window.benchHTML=function(p,total){
+  const bench=p.items.filter(it=>it.slot==null)
+    .sort((a,b)=>(+b.amount||0)-(+a.amount||0));
+  if(!bench.length)return "";
+  return '<div class="bench-box"><div class="bench-head">벤치 · 교체 선수 '+bench.length+
+   '개</div><p class="sub" style="margin:2px 0 8px">선발 11개는 비중 큰 순서예요. 벤치 종목도 자산·비중에 그대로 포함돼요.</p>'+
+   bench.map(it=>{
+     const pct=total?(+it.amount||0)/total*100:0;
+     return '<div class="bench-row" data-bench="'+esc(it.ticker)+'"><span class="bench-tk">'+esc(it.ticker)+
+      '</span><span class="bench-w">'+fmt(pct,1)+'%</span>'+
+      '<button type="button" class="bench-up" data-bench-up="'+esc(it.ticker)+'">선발로 ↑</button></div>';
+   }).join("")+'</div>';
+};
 window.renderFormation=function(){
   const items=portItems(selPort),total=items.reduce((s,p)=>s+(+p.amount||0),0);
   const box=$("pp-formation");
@@ -2665,14 +2685,29 @@ function ensureFormation(p){
   if(!p.formation||!FORMATIONS[p.formation])p.formation="4-2-3-1";
   const slots=FORMATIONS[p.formation].slots,used=new Set();
   p.items.forEach(it=>{if(it.slot!=null&&slots[it.slot]&&!used.has(it.slot))used.add(it.slot);else it.slot=null});
-  p.items.forEach(it=>{
-    if(it.slot!=null)return;
+  const assign=it=>{
     const rec=recOf(it.ticker);
     let idx=slots.findIndex((s,i)=>!used.has(i)&&s[0]===rec);
     if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i)&&ROLE_GROUP[s[0]]===ROLE_GROUP[rec]);
     if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i));
-    if(idx>=0){it.slot=idx;used.add(idx)}
-  });
+    if(idx>=0){it.slot=idx;it.bench=false;used.add(idx);return true}
+    return false;
+  };
+  const unslotted=p.items.filter(it=>it.slot==null);
+  if(p.items.length>slots.length&&!p.benchSorted){
+    /* 일반형에서 넘어온 경우: 비중 큰 11개 선발, 나머지는 벤치(교체 선수).
+       종목은 지우지 않고 벤치에 그대로 남는다. 한 번 정하면 수동 교체를 존중한다. */
+    p.items.forEach(it=>it.slot=null);used.clear();
+    [...p.items].sort((a,b)=>(+b.amount||0)-(+a.amount||0))
+      .slice(0,slots.length).forEach(assign);
+    p.benchSorted=true;
+  }else{
+    /* 빈 자리가 있으면 벤치에서 비중 큰 순서로 승격 */
+    [...unslotted].sort((a,b)=>(+b.amount||0)-(+a.amount||0)).forEach(it=>{
+      if(used.size<slots.length)assign(it);
+    });
+  }
+  p.items.forEach(it=>{it.bench=it.slot==null});
 }
 function syncTargets(p){
   const total=p.items.reduce((s,x)=>s+(+x.amount||0),0);
@@ -2845,6 +2880,7 @@ window.renderFormation=function(){
     <div class="pl pl-small-t"></div><div class="pl pl-small-b"></div>
     ${slotHTML}
    </div>
+   ${window.benchHTML(p,total)}
    <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마 · 유니폼을 누르면 비중 수정</div>
    ${stockPanelHTML(p)}
    ${bar("공격력 ATK",st.atk,"#F04452")}${bar("방어력 DEF",st.def,"#00A86B")}${bar("밸런스 BAL",st.bal,"#2F80ED")}
@@ -2894,7 +2930,7 @@ function openEditSheet(ticker){
     it.roleOverride=$("ew-role").value;
     /* move to a free compatible slot if role changed and one exists */
     const slots=FORMATIONS[p.formation].slots,used=new Set(p.items.filter(x=>x!==it).map(x=>x.slot));
-    if(ROLE_GROUP[slots[it.slot][0]]!==ROLE_GROUP[it.roleOverride]){
+    if(it.slot!=null&&ROLE_GROUP[slots[it.slot][0]]!==ROLE_GROUP[it.roleOverride]){
       let idx=slots.findIndex((s,i)=>!used.has(i)&&s[0]===it.roleOverride);
       if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i)&&ROLE_GROUP[s[0]]===ROLE_GROUP[it.roleOverride]);
       if(idx>=0)it.slot=idx;
@@ -2908,6 +2944,30 @@ function openEditSheet(ticker){
 }
 function bindBuilder(){
   const box=$("pp-formation");
+  box.querySelectorAll("[data-bench-up]").forEach(btn=>{
+    btn.addEventListener("click",e=>{
+      e.preventDefault();e.stopPropagation();
+      const p=portfolios[selPort];if(!p)return;
+      const up=p.items.find(x=>x.ticker===btn.dataset.benchUp&&x.slot==null);
+      if(!up)return;
+      const slots=FORMATIONS[p.formation].slots;
+      const starters=p.items.filter(x=>x.slot!=null);
+      /* 같은 포지션 그룹 선발 중 비중 가장 작은 선수와 교체, 없으면 전체 최소 비중과 교체 */
+      const rec=recOf(up.ticker);
+      const same=starters.filter(x=>ROLE_GROUP[slots[x.slot][0]]===ROLE_GROUP[rec]);
+      const pool=same.length?same:starters;
+      const down=[...pool].sort((a,b)=>(+a.amount||0)-(+b.amount||0))[0];
+      if(!down)return;
+      up.slot=down.slot;up.bench=false;down.slot=null;down.bench=true;
+      savePorts();renderAsset();renderFormation();
+    });
+  });
+  box.querySelectorAll("[data-bench]").forEach(row=>{
+    row.addEventListener("click",e=>{
+      if(e.target.closest("[data-bench-up]"))return;
+      openEditSheet(row.dataset.bench);
+    });
+  });
   box.querySelectorAll(".slot").forEach(el=>{
     el.addEventListener("click",e=>{
       const x=e.target.closest&&e.target.closest(".slot-x");
@@ -3205,19 +3265,19 @@ EXTRA.forEach(x=>{if(!RICH.some(r=>r.name===x.name))RICH.push(x)});
 /* 기관 13F: 고객 자산·마켓메이킹이 섞여 있어 한 매니저의 확신으로 읽으면 안 된다.
    비중은 2026 Q3 13F 공시 기준(주식·펀드, 옵션 제외), 평단은 추정하지 않는다. */
 const INST=[
- {name:"JP모건",sub:"JPMorgan Chase · 2026 Q3 13F",init:"JP",cat:"기관",style:"기관 분산형",
+ {name:"JP모건",sub:"JPMorgan Chase · 2026 Q3 13F",init:"JP",cat:"은행·증권",style:"기관 분산형",
   rule:"고객 자산과 자기자본이 섞인 기관 북. 시장 전체를 비추는 거울에 가깝다",
   note:"13F 비중 기준(기타 포함 100%). 기관 북이라 고객 자금 흐름·인덱스 편입 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",6.1,null,"증가"],["MSFT","Microsoft",4.6,null,"증가"],["AAPL","Apple",4.3,null,"감소"],
   ["GOOG","Alphabet C",2.7,null,""],["AMZN","Amazon",2.6,null,""],["기타","그 외 13F 종목",79.7,null,""]]},
- {name:"골드만삭스",sub:"Goldman Sachs · 2026 Q3 13F",init:"GS",cat:"기관",style:"기관 분산형",
+ {name:"골드만삭스",sub:"Goldman Sachs · 2026 Q3 13F",init:"GS",cat:"은행·증권",style:"기관 분산형",
   rule:"트레이딩·고객 자산이 섞인 기관 북. 방향성 베팅으로 읽으면 안 된다",
   note:"13F 비중 기준(기타 포함 100%). 기관 북이라 고객 자금 흐름·마켓메이킹 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",5.6,null,"증가"],["AAPL","Apple",3.9,null,"감소"],["MSFT","Microsoft",3.6,null,"감소"],
   ["SPY","SPDR S&P 500 ETF",2.6,null,"감소"],["GOOGL","Alphabet A",2.4,null,"증가"],
   ["AMZN","Amazon",1.9,null,"증가"],["MU","Micron",1.8,null,"감소"],["META","Meta",1.7,null,"증가"],
   ["AVGO","Broadcom",1.7,null,"증가"],["GOOG","Alphabet C",1.3,null,"증가"],["기타","그 외 13F 종목",73.5,null,""]]},
- {name:"모건스탠리",sub:"Morgan Stanley · 2026 Q3 13F",init:"MS",cat:"기관",style:"기관 분산형",
+ {name:"모건스탠리",sub:"Morgan Stanley · 2026 Q3 13F",init:"MS",cat:"은행·증권",style:"기관 분산형",
   rule:"자산관리 고객 자산이 큰 기관 북. 시장 비중을 따라가는 성격이 강하다",
   note:"13F 비중 기준(기타 포함 100%). 기관 북이라 고객 자금 흐름 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",4.2,null,"증가"],["AAPL","Apple",4.2,null,"증가"],["MSFT","Microsoft",3.3,null,"감소"],
@@ -3225,15 +3285,104 @@ const INST=[
   ["AVGO","Broadcom",1.4,null,"증가"],["SPY","SPDR S&P 500 ETF",1.4,null,"증가"],
   ["GOOG","Alphabet C",1.3,null,"증가"],["JPM","JPMorgan Chase",1.2,null,"증가"],["기타","그 외 13F 종목",76.9,null,""]]}];
 INST.forEach(x=>{if(!RICH.some(r=>r.name===x.name))RICH.push(x)});
+const INST2=[
+ {name:"블랙록",sub:"BlackRock · 2026 Q3 13F",init:"BLK",cat:"자산운용",style:"인덱스·자산운용형",
+  rule:"전 세계 고객 자금이 모인 최대 자산운용사 북. 시장 비중을 비추는 거울에 가깝다",
+  note:"13F 비중 기준(기타 포함 100%). 인덱스·고객 자산 비중이 커 한 매니저의 확신으로 읽으면 안 되고, 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",6.5,null,""],["AAPL","Apple",5.7,null,""],["MSFT","Microsoft",4.6,null,""],
+  ["AMZN","Amazon",2.8,null,""],["GOOGL","Alphabet A",2.3,null,""],["기타","그 외 13F 종목",78.1,null,""]]},
+ {name:"뱅가드",sub:"Vanguard · 2026 Q3 13F",init:"VG",cat:"자산운용",style:"인덱스 자산운용형",
+  rule:"저비용 인덱스 펀드의 본산. 보유 비중은 곧 시장 비중이다",
+  note:"13F 비중 기준(기타 포함 100%). 인덱스 고객 자산이라 방향성 베팅이 아니고, 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",6.7,null,""],["AAPL","Apple",6.1,null,""],["MSFT","Microsoft",4.8,null,""],
+  ["AMZN","Amazon",2.7,null,""],["GOOGL","Alphabet A",2.4,null,""],["기타","그 외 13F 종목",77.3,null,""]]},
+ {name:"스테이트스트리트",sub:"State Street · 2026 Q3 13F",init:"STT",cat:"자산운용",style:"인덱스·수탁형",
+  rule:"SPY 운용사와 수탁 은행을 겸한 기관 북. 시장 비중 추종 성격이 강하다",
+  note:"13F 비중 기준(기타 포함 100%). 인덱스·고객 자산 영향이 크고, 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",6.8,null,""],["AAPL","Apple",6.0,null,""],["MSFT","Microsoft",4.8,null,""],
+  ["AMZN","Amazon",2.9,null,""],["GOOGL","Alphabet A",2.4,null,""],["기타","그 외 13F 종목",77.1,null,""]]},
+ {name:"뱅크오브아메리카",sub:"Bank of America · 2026 Q3 13F",init:"BAC",cat:"은행·증권",style:"기관 분산형",
+  rule:"메릴린치 고객 자산이 섞인 대형 은행 북. 펀드·ETF 보유도 많다",
+  note:"13F 비중 기준(기타 포함 100%). 고객 자산 흐름 영향이 크고, 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",2.9,null,""],["AAPL","Apple",2.6,null,""],["MSFT","Microsoft",2.5,null,""],
+  ["VUG","Vanguard Growth ETF",2.0,null,""],["VTV","Vanguard Value ETF",1.8,null,""],
+  ["AMZN","Amazon",1.6,null,""],["기타","그 외 13F 종목",86.6,null,""]]},
+ {name:"씨티그룹",sub:"Citigroup · 2026 Q3 13F",init:"C",cat:"은행·증권",style:"기관 분산형",
+  rule:"트레이딩·고객 자산이 섞인 글로벌 은행 북",
+  note:"13F 비중 기준(기타 포함 100%). 마켓메이킹·고객 자금 영향이 크고, 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",5.8,null,""],["AAPL","Apple",3.8,null,""],["MSFT","Microsoft",3.7,null,""],
+  ["AMZN","Amazon",2.1,null,""],["GOOGL","Alphabet A",2.0,null,""],["MU","Micron",1.7,null,""],
+  ["기타","그 외 13F 종목",80.9,null,""]]},
+ {name:"UBS",sub:"UBS Group · 2026 Q3 13F (주식 기준)",init:"UBS",cat:"은행·증권",style:"기관 분산형",
+  rule:"크레디트스위스를 흡수한 스위스 대형 은행·자산관리 북",
+  note:"13F 주식 포지션 비중 기준(옵션 제외, 기타 포함 100%). 고객 자산·마켓메이킹 영향이 크고, 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",3.0,null,"감소"],["AAPL","Apple",2.6,null,"감소"],["MSFT","Microsoft",2.6,null,"감소"],
+  ["AVGO","Broadcom",1.4,null,""],["AMZN","Amazon",1.4,null,""],["기타","그 외 13F 종목",89.0,null,""]]},
+ {name:"노르웨이 국부펀드",sub:"NBIM · 2026 Q2 13F (공개분)",init:"NB",cat:"국부·연기금",style:"국부펀드 분산형",
+  rule:"석유 수익으로 굴리는 세계 최대 국부펀드. 전 세계 주식을 시장 비중대로 담는다",
+  note:"공개된 최신 상세 기준 2026 Q2 13F 비중(기타 포함 100%). 2026 Q3 상세는 비공개 제출로 알려져 있어 기준 분기가 다릅니다. 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",6.5,null,""],["AAPL","Apple",5.5,null,""],["MSFT","Microsoft",3.8,null,""],
+  ["AMZN","Amazon",3.3,null,""],["기타","그 외 13F 종목",80.9,null,""]]},
+ {name:"사우디 PIF",sub:"Public Investment Fund · 2026 Q3 13F",init:"PIF",cat:"국부·연기금",style:"국부펀드 집중형",
+  rule:"사우디 국부펀드. 미국 상장분은 소수 종목에 극단적으로 집중돼 있다",
+  note:"13F 비중 기준(합계 100%). 비상장·국내 자산은 13F에 안 나오므로 전체 자산 비중이 아닙니다. 평단은 추정하지 않습니다.",holds:[
+  ["SPCX","SpaceX",80.2,null,""],["UBER","Uber",17.2,null,""],["LCID","Lucid",2.5,null,""],
+  ["CTEV","Cue Health 등 기타",0.1,null,""]]},
+ {name:"CalPERS",sub:"캘리포니아 공무원 연기금 · 2026 Q3 13F",init:"CP",cat:"국부·연기금",style:"연기금 분산형",
+  rule:"미국 최대 공적 연기금. 인덱스 ETF와 대형주를 섞어 시장을 따라간다",
+  note:"13F 비중 기준(기타 포함 100%). 채권·부동산 등 전체 자산 중 미국 주식 부분만 표시하고, 평단은 추정하지 않습니다.",holds:[
+  ["VOO","Vanguard S&P 500 ETF",9.5,null,"감소"],["NVDA","NVIDIA",6.7,null,"증가"],
+  ["AAPL","Apple",6.3,null,"증가"],["IVV","iShares S&P 500 ETF",6.1,null,""],
+  ["MSFT","Microsoft",5.2,null,"증가"],["GOOGL","Alphabet A",3.0,null,"증가"],
+  ["기타","그 외 13F 종목",63.2,null,""]]},
+ {name:"체이스 콜먼",sub:"타이거글로벌 · 2026 Q3 13F",init:"콜",cat:"헤지펀드",style:"성장주 집중형",
+  rule:"빅테크·AI 성장주에 크게 거는 타이거 계열 헤지펀드",
+  note:"13F 비중 기준(기타 포함 100%). 비상장 투자분은 13F에 안 나옵니다.",holds:[
+  ["NVDA","NVIDIA",13.6,null,"증가"],["AMZN","Amazon",11.5,null,"감소"],["META","Meta",8.1,null,"감소"],
+  ["TSM","TSMC",7.1,null,"감소"],["MSFT","Microsoft",5.8,null,""],["GOOGL","Alphabet A",5.7,null,"감소"],
+  ["기타","그 외 13F 종목",48.2,null,""]]},
+ {name:"필립 라퐁",sub:"코튜매니지먼트 · 2026 Q3 13F",init:"라",cat:"헤지펀드",style:"테크·반도체 집중형",
+  rule:"반도체·AI 밸류체인을 깊게 파는 테크 전문 헤지펀드",
+  note:"13F 비중 기준(기타 포함 100%). 옵션·숏 포지션은 13F에 안 나옵니다.",holds:[
+  ["TSM","TSMC",7.9,null,"증가"],["MU","Micron",6.4,null,"증가"],["MSFT","Microsoft",6.1,null,"증가"],
+  ["META","Meta",6.0,null,"증가"],["LRCX","Lam Research",6.0,null,"증가"],["SPCX","SpaceX",5.4,null,"증가"],
+  ["AMZN","Amazon",5.3,null,"감소"],["기타","그 외 13F 종목",56.9,null,""]]}];
+INST2.forEach(x=>{if(!RICH.some(r=>r.name===x.name))RICH.push(x)});
+
 $("rich").innerHTML=RICH.map((p,i)=>
  '<div class="person" data-i="'+i+'"><div class="avatar"><span class="init">'+p.init+'</span>'+
  (p.img?'<img src="'+p.img+'" alt="'+p.name+'" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">':"")+
  '</div><div class="pn">'+p.name+'</div><div class="ps">'+p.sub+'</div></div>').join("");
-const SECMAP={AAPL:"IT",MSFT:"IT",GOOGL:"IT",GOOG:"IT",META:"IT",NVDA:"반도체",AVGO:"반도체",TSM:"반도체",MU:"반도체",AMD:"반도체",LRCX:"반도체",AMZN:"소비",TSLA:"소비",NFLX:"소비",UBER:"소비",BABA:"소비",KO:"필수소비",WMT:"필수소비",PG:"필수소비",COST:"필수소비",CVX:"에너지",XOM:"에너지",BAC:"금융",JPM:"금융",AXP:"금융",V:"금융",MA:"금융",BRK:"금융","BRK.B":"금융",O:"리츠",MAIN:"금융",SCHD:"ETF",VOO:"ETF",SPY:"ETF",IVV:"ETF",QQQ:"ETF",DIA:"ETF",JEPI:"ETF",JEPQ:"ETF",SPCX:"우주",PLTR:"IT",CRM:"IT",ADBE:"IT",GEV:"산업",CAT:"산업",LMT:"방산",RTX:"방산",LLY:"헬스케어",UNH:"헬스케어",JNJ:"헬스케어",ELV:"헬스케어",UTHR:"헬스케어",EXEL:"헬스케어",QSR:"소비",GPC:"소비",FERG:"산업",KGC:"원자재",VRSN:"IT",CVNA:"소비",MS:"금융",기타:"기타"};
+const SECMAP={AAPL:"IT",MSFT:"IT",GOOGL:"IT",GOOG:"IT",META:"IT",NVDA:"반도체",AVGO:"반도체",TSM:"반도체",MU:"반도체",AMD:"반도체",LRCX:"반도체",AMZN:"소비",TSLA:"소비",NFLX:"소비",UBER:"소비",BABA:"소비",KO:"필수소비",WMT:"필수소비",PG:"필수소비",COST:"필수소비",CVX:"에너지",XOM:"에너지",BAC:"금융",JPM:"금융",AXP:"금융",V:"금융",MA:"금융",BRK:"금융","BRK.B":"금융",O:"리츠",MAIN:"금융",SCHD:"ETF",VOO:"ETF",SPY:"ETF",IVV:"ETF",QQQ:"ETF",DIA:"ETF",JEPI:"ETF",JEPQ:"ETF",SPCX:"우주",PLTR:"IT",CRM:"IT",ADBE:"IT",GEV:"산업",CAT:"산업",LMT:"방산",RTX:"방산",LLY:"헬스케어",UNH:"헬스케어",JNJ:"헬스케어",ELV:"헬스케어",UTHR:"헬스케어",EXEL:"헬스케어",QSR:"소비",GPC:"소비",FERG:"산업",KGC:"원자재",VRSN:"IT",CVNA:"소비",MS:"금융",VUG:"ETF",VTV:"ETF",LCID:"소비",CTEV:"기타",기타:"기타"};
+function copyableHolds(p){
+  return (p.holds||[]).filter(h=>h[0]&&h[0]!=="기타"&&h[0]!=="—"&&h[2]>0&&!/옵션/.test(h[1]||""));
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("#copy-rich");if(!b)return;
+  const p=RICH[+b.dataset.rich];if(!p)return;
+  const hs=copyableHolds(p),sum=hs.reduce((a,h)=>a+h[2],0);
+  if(!hs.length||!sum)return;
+  const TOTAL=10000000;
+  const items=hs.map(h=>{
+    const amount=Math.round(TOTAL*h[2]/sum/1000)*1000;
+    return {ticker:h[0],target:Math.round(h[2]/sum*1000)/10,amount,cost:amount,shares:null};
+  });
+  const diff=TOTAL-items.reduce((a,x)=>a+x.amount,0);
+  if(items.length)items[0].amount+=diff,items[0].cost+=diff;
+  let name=p.name+" 따라하기",n=2;
+  while(portfolios.some(x=>x.name===name))name=p.name+" 따라하기 "+(n++);
+  portfolios.push({name,on:false,formation:"4-2-3-1",items});
+  selPort=portfolios.length-1;
+  savePorts();store.set("selPort",selPort);
+  try{renderAsset()}catch(err){}
+  appAlert("'"+name+"' 포트를 만들었어요. 자산 탭에서 켜면 총자산에 반영돼요. 금액은 공부용 예시 1,000만 원이에요.",()=>{
+    const ab=document.querySelector('[data-tab="asset"]');if(ab)ab.click();
+  });
+});
 $("rich").addEventListener("click",e=>{
   const el=e.target.closest(".person");if(!el)return;
   e.stopImmediatePropagation();e.preventDefault();
-  const p=RICH[+el.dataset.i],holds=p.holds.slice(0,10);
+  const p=RICH[+el.dataset.i],holds=p.holds.slice(0,10),richIdx=+el.dataset.i;
   const sec={};p.holds.forEach(h=>{const k=SECMAP[h[0]]||"기타";sec[k]=(sec[k]||0)+(h[2]||0)});
   const secHTML=Object.entries(sec).sort((a,b)=>b[1]-a[1]).slice(0,6)
     .map(([k,v])=>'<span class="sec-chip">'+k+" "+fmt(v,1)+"%</span>").join("");
@@ -3244,6 +3393,8 @@ $("rich").addEventListener("click",e=>{
    '<span class="style-badge" style="margin-top:6px;display:inline-block">'+(p.style||"")+'</span></div></div>'+
    '<p class="sub" style="margin-top:12px">'+p.rule+'</p>'+
    '<div style="margin-top:10px">'+secHTML+'</div>'+
+   (copyableHolds(p).length?'<button type="button" id="copy-rich" data-rich="'+richIdx+'" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:#FFFFFF;color:#0D0E10;font:inherit;font-size:15px;font-weight:800;cursor:pointer">포트폴리오 담기</button>'+
+   '<p class="sub" style="margin-top:8px;text-align:center">기타·옵션을 빼고, 표시 종목 비중대로 1,000만 원 예시 포트로 복사해요.</p>':"")+
    '<div class="hold" style="color:var(--sub);font-size:13px;margin-top:8px"><span class="ht">종목</span><span class="hn"></span><span class="hw">비중</span><span class="ha">평단·변동</span></div>'+
    holds.map(h=>'<div class="hold"><span class="ht">'+h[0]+'</span><span class="hn">'+h[1]+'</span>'+
     '<span class="hw">'+(h[2]?fmt(h[2],1)+"%":"—")+'</span>'+
@@ -3855,16 +4006,18 @@ function renderFairAnalysis(ticker,f){
       var W=340,H=236,padT=14,padB=24,x0=40,xNow=202,xEnd=252;
       var vals=series.concat([price],targets.map(function(t){return t.val}));
       var rawMn=Math.min.apply(null,vals),rawMx=Math.max.apply(null,vals);
-      /* 바닥 기준: 최저 목표가 아래 둥근 숫자 (예: 최저 250 -> 바닥 200) */
+      /* 바닥 기준: 최저값 아래로 살짝만 여유 (0처럼 보이지 않게, 격차는 줄인다)
+         예: 최저 250이면 바닥은 200이 아니라 225 근처 */
       var lowT=Math.min.apply(null,targets.map(function(t){return t.val}));
       var mag=Math.pow(10,Math.floor(Math.log10(lowT)));
       var step=lowT/mag<2?mag/5:(lowT/mag<5?mag/2:mag);
-      var floorVal=Math.floor(lowT/step)*step-step;
-      if(floorVal<0)floorVal=0;
-      var mn=Math.min(floorVal,Math.floor(rawMn/step)*step);
-      var mx=Math.ceil(rawMx/step)*step;
-      if(mx<=rawMx)mx+=step;
-      if(mx-mn<step*3)mx=mn+step*3;
+      var half=step/2;
+      var padV=Math.max((rawMx-rawMn)*0.07,step*0.25);
+      var mn=Math.floor((rawMn-padV)/half)*half;
+      if(mn<0)mn=0;
+      var mx=Math.ceil((rawMx+padV)/half)*half;
+      if(mx<=rawMx)mx+=half;
+      if(mx-mn<step*2)mx=mn+step*2;
       var Y=function(v){return padT+(mx-v)/(mx-mn)*(H-padT-padB)};
       var up=series.length>1?series[series.length-1]>=series[0]:(f.targetMean||price)>=price;
       var lineCol=up?"#F04452":"#3182F6";
@@ -3897,7 +4050,7 @@ function renderFairAnalysis(ticker,f){
          'font-weight="700">$'+fmt(t.val)+'</text>'}).join("");
       var startLab=times.length?new Date(times[0]*1000):null;
       var startTxt=startLab?(String(startLab.getFullYear()).slice(2)+"."+(startLab.getMonth()+1)):"과거";
-      var tickStep=(mx-mn)/step>6?step*2:step,grid="";
+      var tickStep=(mx-mn)/half>7?step:half,grid="";
       for(var gv=mn;gv<=mx+0.001;gv+=tickStep){
         grid+='<line x1="'+x0+'" y1="'+Y(gv).toFixed(1)+'" x2="'+xEnd+'" y2="'+Y(gv).toFixed(1)+
          '" stroke="#262930" stroke-width="1"/>'+
@@ -4741,13 +4894,14 @@ if(assetTab&&club){
   }
 }
 
-/* market: 거장 스카우팅 filter + manager cards */
+/* market: 기관 및 부자 포트폴리오 filter + manager cards */
 var rich=$("rich");
 if(rich&&typeof RICH!=="undefined"){
   var secTitle=rich.previousElementSibling;
-  if(secTitle&&/부자들의/.test(secTitle.textContent))secTitle.textContent="거장 스카우팅";
+  while(secTitle&&secTitle.tagName!=="H2")secTitle=secTitle.previousElementSibling;
+  if(secTitle)secTitle.textContent="기관 및 부자 포트폴리오";
   var chips=document.createElement("div");chips.className="scout-chips";
-  chips.innerHTML=["전체","개인·재단","헤지펀드","기관"].map(function(c,i){
+  chips.innerHTML=["전체","개인·재단","헤지펀드","자산운용","은행·증권","국부·연기금"].map(function(c,i){
     return '<button data-scout="'+c+'" class="'+(i===0?"on":"")+'">'+c+'</button>'}).join("");
   rich.parentNode.insertBefore(chips,rich);
   var CAT={"워런 버핏":"개인·재단","빌 게이츠":"개인·재단","제프 베이조스":"개인·재단","피터 린치":"개인·재단"};
