@@ -220,6 +220,51 @@ section.tab{display:none}section.tab.on{display:block}
 .chip{background:none;border:1px solid var(--line);color:var(--sub);border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;padding:7px 13px;cursor:pointer}
 .chip.on{color:#fff;border-color:#636366}
 .chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+/* ===== renewal v0.2: Apple dark, motion, sheets, formation ===== */
+.icard,.fg,.comp-card,.sim-card,.asset-row{border:1px solid #2c2c2e}
+button,.icard,.person,.menu-row,.item,.port-card,.sim-entry{transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .15s}
+button:active,.icard:active,.person:active,.menu-row:active,.port-card:active,.sim-entry:active{transform:scale(.97)}
+section.tab.on,.ppane.on{animation:fadeSlide .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#detail-view,#port-view{animation:fadeSlide .25s cubic-bezier(.2,.8,.2,1)}
+nav button .ic{display:flex;justify-content:center;margin-bottom:2px}
+nav button .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#fff}
+.legacy-hide{display:none!important}
+.port-card{background:#141416;border:1px solid #2c2c2e;border-radius:16px;padding:16px;margin-top:12px;cursor:pointer}
+.port-card .pc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.port-card .pc-name{font-size:17px;font-weight:700}
+.port-card .pc-total{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.port-card .pc-sub{color:var(--sub);font-size:13px;margin-top:3px}
+.style-badge{display:inline-block;background:#1c1c1e;border:1px solid #2c2c2e;color:#ffd60a;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.new-port{width:100%;background:#141416;border:1px dashed #48484a;color:#fff;border-radius:16px;padding:16px;margin-top:12px;font:inherit;font-weight:700;cursor:pointer}
+#sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);z-index:50;display:none;opacity:0;transition:opacity .25s}
+#sheet-back.open{display:block;opacity:1}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:rgba(28,28,30,.82);backdrop-filter:blur(22px) saturate(1.4);border-top:1px solid #2c2c2e;border-radius:22px 22px 0 0;max-height:86vh;overflow-y:auto;padding:10px 18px calc(26px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#sheet.open{transform:none}
+#sheet .grab{width:38px;height:5px;border-radius:3px;background:#48484a;margin:2px auto 14px;cursor:pointer}
+#sheet h2{margin-top:4px}
+.pitch{background:linear-gradient(180deg,#0d2018,#101a16 55%,#141416);border:1px solid #2c2c2e;border-radius:18px;padding:16px 10px;position:relative;overflow:hidden;margin-top:12px}
+.pitch:before{content:"";position:absolute;left:50%;top:50%;width:110px;height:110px;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:translate(-50%,-50%)}
+.pitch:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(255,255,255,.14)}
+.pitch-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 0;position:relative;z-index:1;min-height:64px;align-items:center}
+.pitch-lab{position:absolute;left:10px;font-size:11px;font-weight:800;color:rgba(255,255,255,.45);letter-spacing:.08em}
+.badge-pos{width:62px;height:62px;border-radius:50%;background:rgba(20,20,22,.92);border:2px solid #30d158;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;padding:0}
+.badge-pos .bt{font-size:12.5px;font-weight:800;line-height:1.1;max-width:56px;overflow:hidden;text-overflow:ellipsis}
+.badge-pos .bw{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.badge-pos.MF{border-color:#5ac8fa}.badge-pos.DF{border-color:#ffd60a}.badge-pos.GK{border-color:#bf5af2}
+.statbar{margin-top:14px}
+.statbar .sb-top{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700}
+.statbar .sb-track{height:8px;background:#1c1c1e;border:1px solid #2c2c2e;border-radius:5px;margin-top:6px;overflow:hidden}
+.statbar .sb-fill{height:100%;border-radius:5px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.coach{background:#141416;border:1px solid #2c2c2e;border-radius:16px;padding:15px 16px;margin-top:16px;font-size:14.5px;line-height:1.5}
+.coach b{color:#ffd60a}
+.form-title{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.fab-add{display:flex;align-items:center;gap:8px;background:#fff;color:#000;border:0;border-radius:999px;font:inherit;font-weight:700;padding:10px 16px;cursor:pointer;margin-top:14px}
+.fab-add svg{width:17px;height:17px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round}
+details.basis{margin-top:14px}details.basis summary{color:var(--sub);font-size:13.5px;font-weight:600;cursor:pointer;list-style:none}
+details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -227,7 +272,7 @@ section.tab{display:none}section.tab.on{display:block}
 <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g transform="translate(256 256) scale(0.72) translate(-256 -256)"><rect class="bar b1" x="112" y="312" width="64" height="120" rx="32" fill="#0a4fd6" opacity="0.55"/><rect class="bar b2" x="212" y="242" width="64" height="190" rx="32" fill="#0a4fd6" opacity="0.55"/><rect class="bar b3" x="312" y="162" width="64" height="270" rx="32" fill="#0a4fd6" opacity="0.55"/><rect class="bar b4" x="412" y="72" width="64" height="360" rx="32" fill="#0a4fd6" opacity="0.55"/><rect class="bar b1" x="96" y="296" width="64" height="120" rx="32" fill="#1f9d4d"/><rect class="bar b2" x="196" y="226" width="64" height="190" rx="32" fill="#27b857"/><rect class="bar b3" x="296" y="146" width="64" height="270" rx="32" fill="#30d158"/><rect class="bar b4" x="396" y="56" width="64" height="360" rx="32" fill="#4be37a"/></g></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.1";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.2";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -255,14 +300,15 @@ section.tab{display:none}section.tab.on{display:block}
 
 <section class="tab" id="tab-asset">
   <h2 style="margin-top:14px">내 자산</h2>
-  <p class="sub">포트를 켜고 끄면 위 지도가 바뀝니다. 이름 옆 연필로 이름을 바꿀 수 있어요. 이 폰에만 저장됩니다.</p>
-  <button class="sim-entry" id="sim-open">
+  <p class="sub">포트를 눌러 포메이션·구성·시뮬레이션을 봅니다. 이 폰에만 저장됩니다.</p>
+  <div id="port-cards"></div><button class="new-port" id="new-port">+ 새 포트폴리오 만들기</button>
+  <button class="sim-entry legacy-hide" id="sim-open">
     <span class="se-ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 L9 11 L13 14 L21 5" fill="none" stroke="#30d158" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span><span class="se-t">자산 시뮬레이션</span><div class="se-s">추이 · 지수 비교 · 미래 시나리오</div></span>
     <span class="se-go">›</span>
   </button>
-  <div class="port-toggles" id="port-toggles"></div>
-  <div id="asset-empty">
+  <div class="port-toggles legacy-hide" id="port-toggles"></div>
+  <div id="asset-empty" class="legacy-hide">
     <p class="sub" style="margin-top:18px">켜진 포트에 종목이 없어요.</p>
     <button class="act" id="load-example">예시 포트폴리오 불러오기</button>
   </div>
@@ -292,9 +338,9 @@ section.tab{display:none}section.tab.on{display:block}
     <div id="asset-summary"></div>
   </div>
 
-  <h2 id="asset-edit-title">종목 편집</h2>
+  <h2 id="asset-edit-title" class="legacy-hide">종목 편집</h2>
   <div id="asset-list"></div>
-  <h2>종목 추가</h2>
+  <h2 id="asset-add-title">종목 추가</h2>
   <div class="grid3">
     <div><label>티커</label><input id="a-ticker" placeholder="NVDA" autocapitalize="characters"></div>
     <div><label>목표 비중 %</label><input id="a-target" type="number" inputmode="decimal" placeholder="20"></div>
@@ -304,7 +350,7 @@ section.tab{display:none}section.tab.on{display:block}
   <input id="a-cost" type="number" inputmode="numeric" placeholder="900000">
   <button class="act" id="a-add">추가</button>
   <span class="sub" id="a-msg"></span>
-  <div style="margin-top:26px">
+  <div id="asset-actions" style="margin-top:26px">
     <button class="act ghost small" id="port-add">포트 추가</button>
     <button class="act ghost small" id="port-del">선택한 포트 삭제</button>
     <button class="act ghost small" id="load-example2">예시 불러오기</button>
@@ -343,6 +389,14 @@ section.tab{display:none}section.tab.on{display:block}
   <div class="menu-row" data-go="calc">적정가 계산기<span>›</span></div>
   <div class="menu-row" data-go="check">12개 기준 체크<span>›</span></div>
 
+  <div class="comp-card" id="finnhub-card">
+    <div style="font-weight:700">실시간 시세 (Finnhub)</div>
+    <p class="sub" style="margin-top:4px">무료 API 키를 넣으면 준실시간 시세를 직접 불러옵니다. 키는 이 폰에만 저장됩니다.</p>
+    <label>Finnhub API 키</label>
+    <input id="fh-key" type="password" placeholder="키 붙여넣기" autocomplete="off">
+    <button class="act" id="fh-save">키 저장하고 연동</button>
+    <span class="sub" id="fh-msg"></span>
+  </div>
   <div id="more-masters">
     <h2>거장의 기준</h2>
     <p class="sub">여섯 거장이 종목을 볼 때 쓰는 기준과, 그들이 피하는 신호입니다.</p>
@@ -392,13 +446,13 @@ section.tab{display:none}section.tab.on{display:block}
   <button class="back" id="port-back">‹ 자산</button>
   <div class="d-sym" id="port-name" style="font-size:24px">주식</div>
   <div class="ptabs" id="port-tabs">
-    <button data-p="asset" class="on">자산</button>
-    <button data-p="div">배당</button>
-    <button data-p="sim">시뮬레이션</button>
+    <button data-p="formation" class="on">포메이션</button>
+    <button data-p="comp">구성·배당</button>
+    <button data-p="sim">비교·시뮬</button>
     <button data-p="news">뉴스</button>
   </div>
-  <div class="ppane on" id="pp-asset"></div>
-  <div class="ppane" id="pp-div"></div>
+  <div class="ppane on" id="pp-formation"></div>
+  <div class="ppane" id="pp-comp"></div>
   <div class="ppane" id="pp-sim">
     <div class="sub">투자 자산<span class="sample">샘플 추이</span></div>
     <div class="trend-total" id="trend-total">—</div>
@@ -416,7 +470,7 @@ section.tab{display:none}section.tab.on{display:block}
     </div>
     <h2 style="font-size:16px;margin-top:22px">미래 시나리오</h2>
     <div class="seg" id="sim-years">
-      <button data-y="1">1년</button><button data-y="3">3년</button><button data-y="5" class="on">5년</button>
+      <button data-y="1">1년</button><button data-y="3">3년</button><button data-y="5" class="on">5년</button><button data-y="10">10년</button>
     </div>
     <div class="grid3">
       <div><label>보수 연수익 %</label><input id="sim-low" type="number" inputmode="decimal" value="2"></div>
@@ -440,6 +494,7 @@ section.tab{display:none}section.tab.on{display:block}
   <p class="note" id="d-note"></p>
 </div>
 
+<div id="sheet-back"></div><div id="sheet"><div class="grab" id="sheet-grab"></div><div id="sheet-body"></div></div>
 <nav id="tabbar">
   <button data-tab="home" class="on"><span class="ic">⌂</span>홈</button>
   <button data-tab="asset"><span class="ic">◔</span>자산</button>
@@ -1352,6 +1407,253 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 (function(){var s=document.getElementById("splash");if(!s)return;
 var done=false;function hide(){if(done)return;done=true;s.classList.add("hide");setTimeout(function(){s.remove()},500);}
 setTimeout(hide,1500);s.addEventListener("click",hide);})();
+</script>
+
+<script>
+/* ===== renewal v0.2 layer ===== */
+(function(){
+"use strict";
+const ICONS={
+ home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+ asset:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/></svg>',
+ feed:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>',
+ study:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+ more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
+document.querySelectorAll("#tabbar button").forEach(b=>{
+  const ic=b.querySelector(".ic");if(ic)ic.innerHTML=ICONS[b.dataset.tab]||"";
+});
+
+/* bottom sheet */
+const sheet=$("sheet"),sheetBack=$("sheet-back"),sheetBody=$("sheet-body");
+window.openSheet=function(html){sheetBody.innerHTML=html;sheetBack.classList.add("open");
+  requestAnimationFrame(()=>sheet.classList.add("open"));sheet.scrollTop=0};
+window.closeSheet=function(){sheet.classList.remove("open");sheetBack.classList.remove("open")};
+sheetBack.addEventListener("click",()=>closeSheet());
+$("sheet-grab").addEventListener("click",()=>closeSheet());
+
+/* move composition + edit into port detail / sheet */
+const comp=$("pp-comp");
+comp.appendChild($("asset-body"));
+const fab=document.createElement("button");fab.className="fab-add";
+fab.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>종목 추가·편집';
+comp.appendChild(fab);
+const editBox=document.createElement("div");editBox.id="edit-box";
+["asset-edit-title","asset-list","asset-add-title"].forEach(id=>{const el=$(id);el.classList.remove("legacy-hide");editBox.appendChild(el)});
+document.querySelector("#tab-asset .grid3")&&editBox.appendChild(document.querySelector("#tab-asset .grid3"));
+["a-cost"].forEach(id=>{const el=$(id);const lab=el.previousElementSibling;if(lab)editBox.appendChild(lab);editBox.appendChild(el)});
+["a-add","a-msg","asset-actions"].forEach(id=>editBox.appendChild($(id)));
+const editHolder=document.createElement("div");editHolder.style.display="none";document.body.appendChild(editHolder);editHolder.appendChild(editBox);
+fab.addEventListener("click",()=>{openSheet("<h2>종목 추가·편집</h2>");sheetBody.appendChild(editBox);renderAsset()});
+const _closeSheet=closeSheet;closeSheet=function(){_closeSheet();setTimeout(()=>{if(editBox.parentNode===sheetBody)editHolder.appendChild(editBox)},350)};
+
+/* positions */
+const POSMAP={NVDA:"FW",TSLA:"FW",PLTR:"FW",AMD:"FW",AVGO:"FW",MU:"FW",SNDK:"FW",COIN:"FW",HOOD:"FW",CRWV:"FW",SMCI:"FW",
+ VOO:"MF",SPY:"MF",QQQ:"MF",SPYM:"MF",AAPL:"MF",MSFT:"MF",GOOGL:"MF",GOOG:"MF",AMZN:"MF",META:"MF",CRM:"MF",ORCL:"MF",NFLX:"MF",TSM:"MF",
+ SCHD:"DF",O:"DF",KO:"DF",MAIN:"DF",JEPI:"DF",JEPQ:"DF",MO:"DF",AXP:"DF",BAC:"DF",CVX:"DF",WM:"DF",CAT:"DF",DE:"DF",
+ SGOV:"GK",BIL:"GK",SHY:"GK","현금":"GK",CASH:"GK"};
+let posOverride=store.get("positions",{});
+const posOf=t=>posOverride[t]||POSMAP[t]||"MF";
+function portItems(i){return (portfolios[i]?portfolios[i].items:[]).slice().sort((a,b)=>b.amount-a.amount)}
+function formationOf(items){
+  const total=items.reduce((s,p)=>s+(+p.amount||0),0)||1;
+  const w={FW:0,MF:0,DF:0,GK:0};
+  items.forEach(p=>w[posOf(p.ticker)]+=(+p.amount||0)/total*100);
+  let df=Math.max(2,Math.min(5,Math.round((w.DF+w.GK)/100*10)));
+  let fw=Math.max(1,Math.min(4,Math.round(w.FW/100*10)));
+  let mf=10-df-fw;
+  if(mf>5){const ex=mf-5;mf=5;df+=Math.ceil(ex/2);fw+=Math.floor(ex/2)}
+  if(mf<2){mf=2;df=10-mf-fw}
+  const name=w.FW>=45?"극공격형":w.FW>=32?"공격형":(w.DF+w.GK)>=45?"철벽 수비형":(w.DF+w.GK)>=32?"수비형":"밸런스형";
+  return {w,code:df+"-"+mf+"-"+fw,name};
+}
+function statsOf(items){
+  const total=items.reduce((s,p)=>s+(+p.amount||0),0)||1;
+  const {w}=formationOf(items);
+  const divY=items.reduce((s,p)=>s+(+p.amount||0)*(DIVY[p.ticker]||0)/100,0)/total*100;
+  const shares=items.map(p=>(+p.amount||0)/total);
+  const hhi=shares.reduce((s,x)=>s+x*x,0);
+  const atk=Math.round(Math.max(0,Math.min(100,w.FW*1.25+w.MF*.55)));
+  const def=Math.round(Math.max(0,Math.min(100,(w.DF+w.GK)*1.15+divY*4)));
+  const bal=Math.round(Math.max(0,Math.min(100,(1-hhi)*115-Math.abs(w.FW-(w.DF+w.GK))*.25)));
+  return {atk,def,bal,divY,w};
+}
+function coachText(st){
+  if(st.w.FW>=45)return "공격수 비중 <b>"+Math.round(st.w.FW)+"%</b>로 화력은 최고지만 수비가 비어있어요. 하락장 대비해 DF(배당)나 GK(현금)를 15% 이상 채워보세요.";
+  if(st.w.DF+st.w.GK>=50)return "수비가 단단해요. 대신 성장 동력이 약하니 MF(빅테크·지수) 비중을 조금 올려 균형을 맞춰보세요.";
+  if(st.bal<45)return "한쪽으로 쏠려 있어요. 종목 수보다 포지션 분산이 먼저예요. 부족한 포지션부터 채워보세요.";
+  return "공격과 수비가 고르게 잡혀 있어요. 지금 포메이션을 유지하면서 리밸런싱만 챙기면 돼요.";
+}
+function countUp(el,to,format){
+  if(!el)return;const t0=performance.now(),dur=700;
+  const step=t=>{const f=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-f,3);
+    el.textContent=format(to*e);if(f<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+window.renderFormation=function(){
+  const items=portItems(selPort),total=items.reduce((s,p)=>s+(+p.amount||0),0);
+  const box=$("pp-formation");
+  if(!items.length){box.innerHTML='<p class="sub">종목이 없어요. 구성·배당 탭에서 종목을 추가해보세요.</p>';return}
+  const fm=formationOf(items),st=statsOf(items);
+  const rows=["FW","MF","DF","GK"].map(pos=>{
+    const list=items.filter(p=>posOf(p.ticker)===pos);
+    return `<div class="pitch-row"><span class="pitch-lab">${pos}</span>${list.length?list.map(p=>
+      `<button class="badge-pos ${pos}" data-pos="${esc(p.ticker)}" title="눌러서 포지션 변경">
+       <span class="bt">${esc(p.ticker)}</span><span class="bw">${fmt(p.amount/total*100,0)}%</span></button>`).join("")
+      :'<span class="sub" style="font-size:12px">비어 있음</span>'}</div>`}).join("");
+  const bar=(lab,v,col)=>`<div class="statbar"><div class="sb-top"><span>${lab}</span><span>${v}</span></div>
+    <div class="sb-track"><div class="sb-fill" style="width:0;background:${col}" data-w="${v}"></div></div></div>`;
+  box.innerHTML=`<div class="sub">포메이션</div>
+   <div class="form-title">${fm.code} ${fm.name}</div>
+   <div class="sub">FW ${Math.round(fm.w.FW)}% · MF ${Math.round(fm.w.MF)}% · DF ${Math.round(fm.w.DF)}% · GK ${Math.round(fm.w.GK)}% · 뱃지를 누르면 포지션이 바뀝니다</div>
+   <div class="pitch">${rows}</div>
+   ${bar("공격력 ATK",st.atk,"#ff453a")}${bar("방어력 DEF",st.def,"#30d158")}${bar("밸런스 BAL",st.bal,"#5ac8fa")}
+   <div class="coach"><b>감독 한마디</b><br>${coachText(st)}</div>`;
+  requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+};
+$("pp-formation").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pos]");if(!b)return;
+  const order=["FW","MF","DF","GK"],t=b.dataset.pos;
+  posOverride[t]=order[(order.indexOf(posOf(t))+1)%4];
+  store.set("positions",posOverride);renderFormation();renderPortCards();
+});
+
+/* asset tab: port cards only */
+window.renderPortCards=function(){
+  $("port-cards").innerHTML=portfolios.map((p,i)=>{
+    const items=portItems(i),total=items.reduce((s,x)=>s+(+x.amount||0),0);
+    const fm=items.length?formationOf(items):null;
+    return `<div class="port-card" data-card="${i}">
+     <div class="pc-top"><span class="pc-name">${esc(p.name)}</span>
+     ${fm?`<span class="style-badge">${fm.code} ${fm.name}</span>`:""}</div>
+     <div class="pc-total">${total?won(total):"비어 있음"}</div>
+     <div class="pc-sub">${items.length}개 종목${p.on?"":" · 꺼짐"}</div></div>`}).join("");
+};
+$("port-cards").addEventListener("click",e=>{
+  const c=e.target.closest("[data-card]");if(!c)return;
+  selPort=+c.dataset.card;portfolios[selPort].on=true;savePorts();renderAsset();
+  openPort("formation");
+});
+$("new-port").addEventListener("click",()=>{
+  const name=prompt("새 포트폴리오 이름","새 포트");if(!name||!name.trim())return;
+  portfolios.push({name:name.trim(),on:true,items:[]});
+  selPort=portfolios.length-1;savePorts();renderAsset();openPort("comp");
+});
+
+/* wrap renderAsset / openPort / renderPortPanes */
+const _renderAsset=renderAsset;
+renderAsset=function(){_renderAsset();renderPortCards();
+  const ab=$("asset-body");if(ab&&ab.style.display!=="none"){
+    const items=combinedItems(),total=items.reduce((s,p)=>s+p.amount,0);
+    countUp($("asset-total"),total,v=>won(v));}};
+const _openPort=openPort;
+openPort=function(pane){
+  if(pane==="asset")pane="formation";if(pane==="div")pane="comp";
+  $("main-view").style.display="none";$("detail-view").style.display="none";
+  $("port-view").style.display="block";window.scrollTo(0,0);
+  document.querySelectorAll("#port-tabs button").forEach(x=>x.classList.toggle("on",x.dataset.p===pane));
+  document.querySelectorAll(".ppane").forEach(x=>x.classList.toggle("on",x.id==="pp-"+pane));
+  $("port-name").textContent=portfolios[selPort]?portfolios[selPort].name:"포트";
+  renderPortPanes();renderFormation();renderAsset();renderSim();
+};
+renderPortPanes=function(){
+  const items=combinedItems(),mine=new Set(items.map(p=>p.ticker));
+  const list=FEED.filter(f=>f.tags.some(t=>mine.has(t)));
+  $("pp-news").innerHTML=(list.length?list:FEED.slice(0,3)).map(f=>
+    `<div class="feed-card"><div class="meta">${f.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+     <span class="impact ${f.impact}">${f.label}</span></div>
+     <div class="fh">${f.h}</div><div class="fb">${f.b}</div>
+     <div class="fd">${f.date} · 큐레이션 예시, 실제 기사가 아닙니다</div></div>`).join("");
+};
+
+/* sim: real index series when available */
+const _trendData=trendData;
+trendData=function(){
+  const d=_trendData();
+  const map={sp:"^GSPC",ndx:"^NDX"};
+  for(const key in map){
+    const q=LIVE.quotes[map[key]];
+    if(q&&q.series&&q.series.length>60){
+      const s=q.series,n=d.n,pts=[];
+      for(let i=0;i<n;i++){
+        const idx=Math.floor(i/(n-1)*(s.length-1));
+        pts.push(d.principal[0]*s[idx]/s[0]);
+      }
+      d.idx[key]=pts;
+    }
+  }
+  return d;
+};
+
+/* rich: bottom sheet + style badge */
+const RICHSTYLE={"워런 버핏":"5-3-2 해자 수비형","캐시 우드":"2-2-6 올인 공격형","마이클 버리":"역베팅 카운터형",
+ "조지 소로스":"시장 심리 역습형","빌 애크먼":"집중 압박형","피터 린치":"발굴 스카우트형",
+ "스탠리 드러켄밀러":"유연한 역습형","빌 게이츠":"장기 점유형","제프 베이조스":"원클럽 집중형"};
+$("rich").addEventListener("click",e=>{
+  const el=e.target.closest(".person");if(!el)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const p=RICH[+el.dataset.i];
+  openSheet(`<div style="display:flex;align-items:center;gap:14px">
+    <div class="avatar" style="margin:0;width:64px;height:64px"><span class="init">${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
+    <div><div style="font-size:21px;font-weight:800">${p.name}</div>
+    <div class="sub">${p.sub}</div><span class="style-badge" style="margin-top:6px;display:inline-block">${RICHSTYLE[p.name]||""}</span></div></div>
+   <p class="sub" style="margin-top:12px">${p.rule}</p>
+   <div class="hold" style="color:var(--sub);font-size:13px"><span class="ht">종목</span><span class="hn"></span><span class="hw">비중</span><span class="ha">평단 추정</span></div>
+   ${p.holds.map(h=>`<div class="hold"><span class="ht">${h[0]}</span><span class="hn">${h[1]}</span>
+     <span class="hw">${h[2]?fmt(h[2],1)+"%":"—"}</span>
+     <span class="ha">${h[3]?"$"+fmt(h[3],0):"추정 불가"}</span></div>
+     ${h[2]?`<div class="wbar"><i style="width:${Math.min(100,h[2]*3.2)}%"></i></div>`:""}`).join("")}
+   <details class="basis"><summary>ⓘ 산출 기준 보기</summary>
+    <p>기준: 2026 Q3 13F(2026-09-30, 버리는 마지막 공시 2025 Q3, 베이조스는 Form 4). 13F는 평단을 공개하지 않아 분기별 보유 수량 변화 × 그 분기 평균 주가를 가중평균한 추정치입니다(TipRanks·WhaleWisdom 방식). 실제 매수가가 아니며 오래된 보유는 실제 평단이 더 낮을 수 있습니다. 비중 합계는 기타 포함 100%입니다.</p>
+    ${p.note?`<p>${p.note}</p>`:""}
+    <p>사진: 위키미디어 공용 등 출처 표기는 기존 안내를 따릅니다.</p></details>`);
+},true);
+/* hide long basis note on home (moved into sheet) */
+document.querySelectorAll("#tab-home .note").forEach(n=>{
+  if(n.textContent.includes("13F"))n.classList.add("legacy-hide")});
+$("rich-detail").classList.add("legacy-hide");
+
+/* quote note short format */
+function shortQuoteNote(live){
+  const d=LIVE.generatedAt?new Date(LIVE.generatedAt*1000):new Date();
+  const hh=String(d.getHours()).padStart(2,"0"),mm=String(d.getMinutes()).padStart(2,"0");
+  $("quote-note").textContent=(live?"실시간 시세":"지연 시세")+" · "+hh+":"+mm+" 기준";
+}
+const _loadQuotes=loadQuotes;
+loadQuotes=async function(){await _loadQuotes();if(LIVE.ok)shortQuoteNote(false);fetchFinnhub()};
+
+/* Finnhub */
+async function fetchFinnhub(){
+  const key=store.get("finnhub-key","");
+  if(!key)return;
+  const syms=new Set(["AAPL","MSFT","NVDA","GOOGL","AMZN","META","TSLA"]);
+  try{combinedItems().forEach(p=>{if(/^[A-Z.]{1,6}$/.test(p.ticker))syms.add(p.ticker)})}catch(e){}
+  let ok=0;
+  await Promise.all([...syms].slice(0,25).map(async sym=>{
+    try{
+      const r=await fetch("https://finnhub.io/api/v1/quote?symbol="+encodeURIComponent(sym)+"&token="+encodeURIComponent(key));
+      if(!r.ok)return;const d=await r.json();
+      if(!d||!d.c)return;
+      const prev=LIVE.quotes[sym]||{};
+      LIVE.quotes[sym]={...prev,price:d.c,prevClose:d.pc,
+        changePct:d.pc?(d.c-d.pc)/d.pc*100:prev.changePct,
+        open:d.o,high52:prev.high52,low52:prev.low52,
+        series:prev.series&&prev.series.length?[...prev.series.slice(0,-1),d.c]:[d.pc||d.c,d.c]};
+      ok++;
+    }catch(e){}
+  }));
+  if(ok){LIVE.ok=true;LIVE.generatedAt=Math.floor(Date.now()/1000);shortQuoteNote(true);
+    renderIndex();renderAsset();if(dCur)drawDetail();
+    const m=$("fh-msg");if(m)m.textContent=" 연동됨 ("+ok+"개 종목)";}
+  else{const m=$("fh-msg");if(m)m.textContent=" 키 확인 필요";}
+}
+$("fh-key").value=store.get("finnhub-key","");
+$("fh-save").addEventListener("click",()=>{
+  store.set("finnhub-key",$("fh-key").value.trim());
+  $("fh-msg").textContent=" 불러오는 중…";fetchFinnhub();
+});
+
+renderAsset();renderPortCards();fetchFinnhub();setTimeout(()=>{if(LIVE.ok)shortQuoteNote(false)},2500);
+})();
 </script>
 </body>
 </html>
