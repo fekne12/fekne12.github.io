@@ -33,11 +33,13 @@ def main(out):
             if not resp:
                 continue
             meta = resp.get("meta", {})
-            closes = []
+            closes, times = [], []
             ind = (resp.get("indicators", {}).get("quote") or [{}])[0]
-            for c in ind.get("close", []):
+            stamps = resp.get("timestamp") or []
+            for i, c in enumerate(ind.get("close", [])):
                 if c is not None:
                     closes.append(round(c, 2))
+                    times.append(stamps[i] if i < len(stamps) else None)
             price = meta.get("regularMarketPrice")
             prev = meta.get("chartPreviousClose")
             # previous close = second-to-last daily close when available
@@ -54,6 +56,7 @@ def main(out):
                 "low52": meta.get("fiftyTwoWeekLow"),
                 "name": meta.get("longName") or meta.get("shortName"),
                 "series": closes[-252:],
+                "times": times[-252:],
             }
     if not quotes:
         print("no quotes fetched", file=sys.stderr)
