@@ -141,12 +141,20 @@ section.tab{display:none}section.tab.on{display:block}
 #splash{position:fixed;inset:0;background:#000;z-index:999;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
 #splash.hide{opacity:0;pointer-events:none}
 #splash svg{width:210px;height:210px}
-#splash .line{stroke-dasharray:640;stroke-dashoffset:640;animation:linedraw .8s cubic-bezier(.2,.8,.25,1) forwards}
-#splash .dot{opacity:0;animation:dotin .3s ease .65s forwards}
-#splash .base{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);animation:basein .55s cubic-bezier(.2,.8,.25,1) .15s forwards}
-@keyframes linedraw{to{stroke-dashoffset:0}}
-@keyframes dotin{to{opacity:1}}
-@keyframes basein{to{transform:scaleX(1)}}
+#splash .bar{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:barup .55s cubic-bezier(.2,.8,.25,1) forwards}
+#splash .bar2{animation-delay:.14s}
+#splash .bar3{animation-delay:.28s}
+#splash .runner{animation:runin .9s cubic-bezier(.2,.8,.25,1) forwards,runbob .36s ease-in-out .9s infinite alternate}
+#splash .limb{transform-box:fill-box}
+#splash .arm-b{transform-origin:100% 20%;animation:swing .36s ease-in-out infinite alternate}
+#splash .arm-f{transform-origin:0 20%;animation:swingr .36s ease-in-out infinite alternate}
+#splash .leg-b{transform-origin:100% 0;animation:swingr .36s ease-in-out infinite alternate}
+#splash .leg-f{transform-origin:0 0;animation:swing .36s ease-in-out infinite alternate}
+@keyframes barup{to{transform:scaleY(1)}}
+@keyframes runin{from{opacity:0;transform:translate(-34px,26px)}to{opacity:1;transform:translate(0,0)}}
+@keyframes runbob{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+@keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes swingr{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
 #splash-version{position:absolute;left:18px;bottom:calc(16px + env(safe-area-inset-bottom));color:#636366;font-size:12px;font-weight:600;letter-spacing:.02em}
 
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;position:relative;z-index:1}
@@ -280,10 +288,10 @@ details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><polyline class="line" points="92,332 178,244 244,302 342,168 420,104" fill="none" stroke="#ffffff" stroke-width="46" stroke-linecap="square" stroke-linejoin="miter"/><circle class="dot" cx="420" cy="104" r="34" fill="#ffb800"/><rect class="base" x="84" y="398" width="344" height="30" fill="#ffb800"/></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect class="bar bar1" x="58" y="286" width="60" height="146" fill="#aeb4c0"/><polygon class="bar bar2" points="136,232 196,232 196,386 136,432" fill="#ffffff"/><rect class="bar bar3" x="214" y="206" width="60" height="226" fill="#7d8492"/><g class="runner"><polyline class="limb arm-b" points="322,170 246,132 196,190" fill="none" stroke="#ffffff" stroke-width="46" stroke-linecap="butt" stroke-linejoin="miter"/><polyline class="limb leg-b" points="272,282 196,356 112,436" fill="none" stroke="#aeb4c0" stroke-width="52" stroke-linecap="butt" stroke-linejoin="miter"/><polygon points="318,150 386,205 318,300 244,232" fill="#ffffff"/><polyline class="limb leg-f" points="292,272 366,330 306,424" fill="none" stroke="#aeb4c0" stroke-width="52" stroke-linecap="butt" stroke-linejoin="miter"/><polyline class="limb arm-f" points="360,218 408,268 462,218" fill="none" stroke="#aeb4c0" stroke-width="42" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="405" cy="110" r="43" fill="#ffffff"/></g></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.5";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.6";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
