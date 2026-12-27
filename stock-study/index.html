@@ -850,6 +850,9 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
  padding:5px 11px;border-radius:999px;cursor:pointer;transition:all .25s cubic-bezier(.22,1,.36,1)}
 #asset-head .cur-seg button{width:auto;height:auto;background:none;border:0;border-radius:999px}
 #asset-head .cur-seg button.on{background:#FFFFFF;color:#0D0E10}
+#asset-head .ah-icons{align-items:center;flex:none}
+.cur-seg{flex:none}
+.cur-seg button{flex:none;min-width:46px;white-space:nowrap;word-break:keep-all;line-height:1.2}
 .div-chart{display:flex;gap:8px;align-items:stretch}
 .div-chart .div-bars{flex:1;min-width:0}
 .div-axis{flex:none;width:56px;position:relative;margin-top:14px;font-size:11px;color:#8B95A1;
@@ -1123,7 +1126,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.15";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.16";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -4346,6 +4349,9 @@ if(assetTab&&club){
   function paintModeSegs(){
     document.querySelectorAll("[data-ui-mode]").forEach(function(b){
       b.classList.toggle("on",b.dataset.uiMode===uiMode())});
+    /* 일반 주식형이면 아래 포메이션 선택 영역은 사라진다 */
+    var ob=$("onboard");
+    if(ob)ob.style.display=(uiMode()==="plain"||portfolios.length)?"none":"block";
   }
   document.addEventListener("click",function(e){
     var mb=e.target.closest&&e.target.closest("[data-ui-mode]");
@@ -4593,6 +4599,10 @@ if(assetTab&&club){
       paintModeSegs();
       cta.querySelector("#asset-cta-btn").addEventListener("click",function(){
         if(portfolios.length)openPort(uiMode()==="formation"?"formation":"comp");
+        else if(uiMode()==="plain"){
+          portfolios.push({name:"내 스쿼드",on:true,formation:"4-2-3-1",items:[]});
+          selPort=0;savePorts();renderAsset();openPort("comp");
+        }
         else{var ob=$("onboard");if(ob)ob.scrollIntoView({behavior:"smooth",block:"start"})}});
     }
     var anyItems=portfolios.some(function(p){return p.items&&p.items.length});
@@ -4602,6 +4612,7 @@ if(assetTab&&club){
       cta.style.display="block";
       if(hs)hs.style.display="none";
     }else cta.style.display="none";
+    paintModeSegs();
     var gbEl=$("guide-bar");
     if(gbEl){
       /* 가이드 카드는 하나만: 스쿼드 없을 때 guide-bar, 빈 스쿼드일 때 asset-cta */
