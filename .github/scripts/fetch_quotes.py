@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch delayed quotes from Yahoo Finance chart API (no key) -> quotes.json.
 Runs in GitHub Actions every 20 min; the app reads the JSON same-origin."""
-import json, sys, time, urllib.parse, urllib.request
+import http.cookiejar, json, sys, time, urllib.parse, urllib.request
 
 SYMBOLS = ["^GSPC","^NDX","^DJI","^VIX","^TNX","KRW=X",
  "AAPL","MSFT","NVDA","GOOGL","GOOG","AMZN","META","TSLA","AVGO","AMD","MU","SNDK","INTC","NFLX","CRM","ORCL","PLTR","COIN",
@@ -15,6 +15,92 @@ def fetch(symbols):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
+
+def _raw(x):
+    return x.get("raw") if isinstance(x, dict) else x
+
+def fetch_fundamentals():
+    """Analyst targets + financials via Yahoo quoteSummary (crumb session).
+    Best-effort: on any failure return {} so quotes still publish."""
+    out = {}
+    try:
+        cj = http.cookiejar.CookieJar()
+        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+        H = {"User-Agent": "Mozilla/5.0"}
+        try:
+            op.open(urllib.request.Request("https://fc.yahoo.com", headers=H), timeout=15)
+        except Exception:
+            pass
+        crumb = op.open(urllib.request.Request(
+            "https://query2.finance.yahoo.com/v1/test/getcrumb", headers=H),
+            timeout=15).read().decode().strip()
+        modules = "price,summaryDetail,defaultKeyStatistics,financialData,earningsTrend,recommendationTrend"
+        for sym in SYMBOLS:
+            if sym.startswith("^") or sym == "KRW=X":
+                continue
+            url = ("https://query2.finance.yahoo.com/v10/finance/quoteSummary/" +
+                   urllib.parse.quote(sym) + "?modules=" + modules +
+                   "&crumb=" + urllib.parse.quote(crumb))
+            try:
+                with op.open(urllib.request.Request(url, headers=H), timeout=20) as r:
+                    d = json.load(r)
+                res = (d.get("quoteSummary", {}).get("result") or [None])[0]
+                if not res:
+                    continue
+                fd = res.get("financialData", {})
+                ks = res.get("defaultKeyStatistics", {})
+                sd = res.get("summaryDetail", {})
+                trend = {t.get("period"): t for t in
+                         res.get("earningsTrend", {}).get("trend", [])}
+                def est(period, kind):
+                    e = (trend.get(period, {}).get(kind) or {})
+                    return {"avg": _raw(e.get("avg")), "low": _raw(e.get("low")),
+                            "high": _raw(e.get("high")),
+                            "analysts": _raw(e.get("numberOfAnalysts")),
+                            "growth": _raw(e.get("growth"))}
+                rec = (res.get("recommendationTrend", {}).get("trend") or [{}])[0]
+                shares = _raw(ks.get("sharesOutstanding"))
+                fcf = _raw(fd.get("freeCashflow"))
+                entry = {
+                    "price": _raw(fd.get("currentPrice")),
+                    "eps": _raw(ks.get("trailingEps")),
+                    "forwardEps": _raw(ks.get("forwardEps")),
+                    "per": _raw(sd.get("trailingPE")),
+                    "forwardPer": _raw(sd.get("forwardPE")),
+                    "bvps": _raw(ks.get("bookValue")),
+                    "divYield": _raw(sd.get("dividendYield")),
+                    "targetLow": _raw(fd.get("targetLowPrice")),
+                    "targetMean": _raw(fd.get("targetMeanPrice")),
+                    "targetMedian": _raw(fd.get("targetMedianPrice")),
+                    "targetHigh": _raw(fd.get("targetHighPrice")),
+                    "analysts": _raw(fd.get("numberOfAnalystOpinions")),
+                    "recommendation": fd.get("recommendationKey"),
+                    "rec": {k: rec.get(k) for k in
+                            ("strongBuy", "buy", "hold", "sell", "strongSell")},
+                    "revenue": _raw(fd.get("totalRevenue")),
+                    "revenueGrowth": _raw(fd.get("revenueGrowth")),
+                    "grossMargin": _raw(fd.get("grossMargins")),
+                    "operatingMargin": _raw(fd.get("operatingMargins")),
+                    "profitMargin": _raw(fd.get("profitMargins")),
+                    "roe": _raw(fd.get("returnOnEquity")),
+                    "fcf": fcf,
+                    "fcfPerShare": round(fcf / shares, 4) if fcf and shares else None,
+                    "cash": _raw(fd.get("totalCash")),
+                    "debt": _raw(fd.get("totalDebt")),
+                    "ebitda": _raw(fd.get("ebitda")),
+                    "epsEst0y": est("0y", "earningsEstimate"),
+                    "epsEst1y": est("+1y", "earningsEstimate"),
+                    "revEst0y": est("0y", "revenueEstimate"),
+                    "revEst1y": est("+1y", "revenueEstimate"),
+                }
+                if entry["eps"] is not None or entry["targetMean"] is not None:
+                    out[sym] = entry
+            except Exception as e:
+                print("fundamentals skip", sym, e, file=sys.stderr)
+            time.sleep(0.15)
+    except Exception as e:
+        print("fundamentals failed", e, file=sys.stderr)
+    return out
 
 def main(out):
     quotes = {}
@@ -62,10 +148,12 @@ def main(out):
     if not quotes:
         print("no quotes fetched", file=sys.stderr)
         return 1
-    payload = {"generated_at": int(time.time()), "source": "Yahoo Finance (delayed)", "quotes": quotes}
+    fundamentals = fetch_fundamentals()
+    payload = {"generated_at": int(time.time()), "source": "Yahoo Finance (delayed)",
+               "quotes": quotes, "fundamentals": fundamentals}
     with open(out, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"wrote {out}: {len(quotes)} symbols")
+    print(f"wrote {out}: {len(quotes)} symbols, {len(fundamentals)} fundamentals")
     return 0
 
 if __name__ == "__main__":
