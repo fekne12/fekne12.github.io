@@ -3642,7 +3642,7 @@ function renderHoldings(){
     var right=holdMode==="quote"
       ?'<b>'+(price?"$"+fmt(price):"—")+'</b><span class="'+(pct>=0?"up":"down")+'">'+
         (pct>=0?"+":"")+fmt(pct)+'%</span>'
-      :'<b>'+(store.get("hide-amount",false)?"******":won(x.amount))+'</b><span class="'+
+      :'<b>'+(store.get("hide-amount",false)?"*".repeat(won(x.amount).length):won(x.amount))+'</b><span class="'+
         (profitPct==null?"":profitPct>=0?"up":"down")+'">'+fmt(weight,1)+'%'+
         (profitPct==null?"":" · "+(profitPct>=0?"+":"")+fmt(profitPct,1)+"%")+'</span>';
     return '<div class="watch-row" data-holding="'+esc(x.ticker)+'">'+logoHTML(x.ticker)+
