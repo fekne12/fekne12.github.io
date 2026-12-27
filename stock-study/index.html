@@ -842,10 +842,14 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .slot.cash-cover .s-lab{color:#FFE9A8}
 .tool-btn.danger{color:#FF8A94;border-color:rgba(240,68,82,.45)}
 #sheet{transition:transform .38s cubic-bezier(.22,1,.36,1),bottom .25s cubic-bezier(.22,1,.36,1)}
+#asset-head .ah-title{white-space:nowrap}
+#asset-head .sw-lab{display:none}
+.cur-seg button{white-space:nowrap}
 .cur-seg{display:flex;background:#0D0E10;border:1px solid #262930;border-radius:999px;padding:3px;gap:2px}
 .cur-seg button{border:0;background:none;color:#8B95A1;font:inherit;font-size:13px;font-weight:800;
  padding:5px 11px;border-radius:999px;cursor:pointer;transition:all .25s cubic-bezier(.22,1,.36,1)}
-.cur-seg button.on{background:#FFFFFF;color:#0D0E10}
+#asset-head .cur-seg button{width:auto;height:auto;background:none;border:0;border-radius:999px}
+#asset-head .cur-seg button.on{background:#FFFFFF;color:#0D0E10}
 .div-chart{display:flex;gap:8px;align-items:stretch}
 .div-chart .div-bars{flex:1;min-width:0}
 .div-axis{flex:none;width:56px;position:relative;margin-top:14px;font-size:11px;color:#8B95A1;
@@ -875,7 +879,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 </head>
 <body>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><text class="sp-letter" x="92" y="302" text-anchor="middle" style="animation-delay:0.00s">S</text><text class="sp-letter" x="164" y="302" text-anchor="middle" style="animation-delay:0.07s">Q</text><text class="sp-letter" x="238" y="302" text-anchor="middle" style="animation-delay:0.14s">U</text><text class="sp-letter" x="312" y="302" text-anchor="middle" style="animation-delay:0.21s">A</text><text class="sp-letter" x="386" y="302" text-anchor="middle" style="animation-delay:0.28s">D</text><polyline class="sp-graph" points="86,362 170,322 242,342 326,274 414,186" fill="none" stroke="#00C875" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle class="sp-dot" cx="86" cy="362" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.45s"/><circle class="sp-dot" cx="170" cy="322" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.61s"/><circle class="sp-dot" cx="242" cy="342" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.77s"/><circle class="sp-dot" cx="326" cy="274" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.93s"/><polygon class="sp-arrow" points="414,158 446,182 402,214" fill="#00C875"/></svg><div id="splash-name">스쿼드</div><div id="splash-version"></div></div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true"><text class="sp-letter" x="92" y="302" text-anchor="middle" style="animation-delay:0.00s">S</text><text class="sp-letter" x="164" y="302" text-anchor="middle" style="animation-delay:0.07s">Q</text><text class="sp-letter" x="238" y="302" text-anchor="middle" style="animation-delay:0.14s">U</text><text class="sp-letter" x="312" y="302" text-anchor="middle" style="animation-delay:0.21s">A</text><text class="sp-letter" x="386" y="302" text-anchor="middle" style="animation-delay:0.28s">D</text><polyline class="sp-graph" points="86,362 170,322 242,342 326,274 414,186" fill="none" stroke="#00C875" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle class="sp-dot" cx="86" cy="362" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.45s"/><circle class="sp-dot" cx="170" cy="322" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.61s"/><circle class="sp-dot" cx="242" cy="342" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.77s"/><circle class="sp-dot" cx="326" cy="274" r="9" fill="#141517" stroke="#00C875" stroke-width="6" style="animation-delay:0.93s"/><polygon class="sp-arrow" points="436,164 426,206 394,174" fill="#00C875" stroke="#00C875" stroke-width="7" stroke-linejoin="round"/></svg><div id="splash-name">스쿼드</div><div id="splash-version"></div></div>
 
 
 <div class="wrap" id="main-view">
@@ -1106,7 +1110,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.9";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.10";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
