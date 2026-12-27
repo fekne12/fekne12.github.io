@@ -126,7 +126,7 @@ th{color:var(--sub);font-weight:600}th:first-child,td:first-child{text-align:lef
 #dchart{width:100%;height:200px;display:block;margin-top:14px;touch-action:none;cursor:crosshair}
 .periods{display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:8px}
 .periods button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-size:13.5px;font-weight:700;padding:9px 0;cursor:pointer}
-.periods button.on{color:#fff}
+.periods button.on{color:#fff}.periods button:disabled{opacity:.32;cursor:default}
 .periods button.on span{background:#3a3a3c;border-radius:7px;padding:3px 9px}
 .stats{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;margin-top:16px}
 .stats .kv{font-size:15px}
@@ -1143,7 +1143,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.19";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.20";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1418,8 +1418,20 @@ function drawDetail(scrub){
   c.width=w*dpr;c.height=h*dpr;
   const ctx=c.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
   const q=LIVE.quotes[dCur.sym];
-  const livePts=q&&q.series.length>1?q.series.slice(-DPERIODS[dPeriod][1]):null;
-  const liveTimes=livePts&&q.times&&q.times.length===q.series.length?q.times.slice(-DPERIODS[dPeriod][1]):null;
+  let livePts=null,liveTimes=null;
+  if(q&&q.series.length>1){
+    const allT=q.times&&q.times.length===q.series.length?q.times:null;
+    if(dPeriod<=3&&allT){
+      /* 실제 날짜 기준: 1달=31일, 3달=93일, 6달=186일, 1년=366일 이내 종가만 */
+      const days=[31,93,186,366][dPeriod],cut=allT[allT.length-1]-days*86400;
+      let st=allT.findIndex(t=>t>=cut);if(st<0)st=0;
+      livePts=q.series.slice(st);liveTimes=allT.slice(st);
+    }else{
+      livePts=q.series.slice(-DPERIODS[dPeriod][1]);
+      liveTimes=allT?allT.slice(-DPERIODS[dPeriod][1]):null;
+    }
+    if(livePts.length<2){livePts=null;liveTimes=null}
+  }
   if(!livePts){
     $("d-sym").textContent=dCur.sym;
     $("d-name").innerHTML=dCur.name+'<span class="sample">시세 없음</span>';
@@ -1442,7 +1454,7 @@ function drawDetail(scrub){
   ctx.beginPath();ctx.moveTo(0,Y(pts[0]));ctx.lineTo(w,Y(pts[0]));ctx.stroke();ctx.setLineDash([]);
   /* 가격 축 눈금 */
   ctx.fillStyle="#8B95A1";ctx.font="11px -apple-system,sans-serif";ctx.textAlign="right";
-  ctx.fillText(fmt(axMax),w-2,14);ctx.fillText(fmt(axMin),w-2,h-4);ctx.textAlign="left";
+  ctx.fillText(fmt(max),w-2,14);ctx.fillText(fmt(min),w-2,h-4);ctx.textAlign="left";
   ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
   ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.lineJoin="round";ctx.stroke();
   ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
@@ -1455,7 +1467,9 @@ function drawDetail(scrub){
   const price=pts[idx],chg=price-pts[0],pct=chg/pts[0]*100;
   $("d-sym").textContent=dCur.sym;
   $("d-name").innerHTML=dCur.name+'<span class="sample">지연 시세</span>';
-  $("d-note").textContent="지연 시세 · "+DPERIODS[dPeriod][0]+" · "+DPERIODS[dPeriod][2]+" 단위 · 기준 "+quoteTimeText();
+  const fmtD=t=>t?new Date(t*1000).toLocaleDateString("ko-KR",{year:"numeric",month:"numeric",day:"numeric"}):"";
+  const rangeTxt=liveTimes&&liveTimes.length?fmtD(liveTimes[0])+" ~ "+fmtD(liveTimes[liveTimes.length-1])+" · ":"";
+  $("d-note").textContent="지연 시세 · "+rangeTxt+DPERIODS[dPeriod][0]+" · "+DPERIODS[dPeriod][2]+" 단위 종가 · 등락률은 시작일 종가 "+fmt(pts[0])+" 대비 · 기준 "+quoteTimeText();
   $("d-price-display").textContent=(dCur.sym[0]==="^"||dCur.sym==="KRW=X"?"":"$")+fmt(price);
   const pill=$("d-pill");
   pill.textContent=(pct>=0?"+":"")+fmt(pct)+"%";
@@ -1476,11 +1490,11 @@ function drawDetail(scrub){
   $("d-abs").textContent=(chg>=0?"+":"")+fmt(chg)+" · "+when;
   const yr=q.series;
   $("d-stats").innerHTML=[
-   ["시가",q&&q.open?fmt(q.open):fmt(pts[0])],
-   ["전일 종가",q&&q.prevClose?fmt(q.prevClose):fmt(pts[pts.length-2]||pts[0])],
+   ["시가",q&&q.open!=null?fmt(q.open):"—"],
+   ["전일 종가",q&&q.prevClose!=null?fmt(q.prevClose):"—"],
    ["거래량",q&&q.volume?Number(q.volume).toLocaleString("en-US"):"—"],
-   ["52주 최고",q&&q.high52?fmt(q.high52):fmt(Math.max(...yr))],
-   ["52주 최저",q&&q.low52?fmt(q.low52):fmt(Math.min(...yr))]
+   ["52주 최고",q&&q.high52!=null?fmt(q.high52):"—"],
+   ["52주 최저",q&&q.low52!=null?fmt(q.low52):"—"]
   ].map(([k,v])=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("");
 }
 const dChartEl=$("dchart");
@@ -3661,47 +3675,95 @@ var _renderIndexV2=renderIndex;
 renderIndex=function(){_renderIndexV2();renderWatch()};
 renderWatch();
 
-/* long-range detail chart (Yahoo range=5y / max via proxy, cached) */
-var longCache={},longBusy={};
-var RANGE_MAP=[["1mo","1d"],["3mo","1d"],["6mo","1d"],["1y","1d"],["3y","1wk"],["5y","1wk"],["max","1mo"]];
+/* long-range detail chart (Yahoo range=3y/5y/max via proxy, cached).
+   장기 데이터가 없으면 1년 데이터를 5년인 척 그리지 않는다:
+   불러오는 동안은 등락률 없이 대기, 실패하면 버튼 비활성 + 1년으로 전환해 명시. */
+var longCache={},longBusy={},longFail={};
+var RANGE_MAP=[[null,null],[null,null],[null,null],[null,null],["3y","1wk"],["5y","1wk"],["max","1mo"]];
+function yahooSym(sym){
+  if(/\.KS$|\.KQ$/.test(sym)||sym[0]==="^"||sym.indexOf("=")>=0)return sym;
+  return sym.replace(/\./g,"-"); /* BRK.B -> BRK-B */
+}
 function fetchLong(sym,idx){
   var key=sym+"|"+idx;
-  if(longCache[key]||longBusy[key])return;
+  if(longCache[key]||longBusy[key]||longFail[key])return;
   longBusy[key]=true;
   var rm=RANGE_MAP[idx];
-  var target="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+
+  var target="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(yahooSym(sym))+
     "?range="+rm[0]+"&interval="+rm[1];
-  var ctl=new AbortController();setTimeout(function(){ctl.abort()},12000);
-  fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(target),{signal:ctl.signal})
-   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  var proxies=[
+    "https://api.allorigins.win/raw?url="+encodeURIComponent(target),
+    "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(target),
+    "https://corsproxy.io/?url="+encodeURIComponent(target)];
+  var attempt=function(pi){
+    if(pi>=proxies.length)return Promise.reject(new Error("all proxies failed"));
+    var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},10000);
+    return fetch(proxies[pi],{signal:ctl.signal})
+     .then(function(r){clearTimeout(to);if(!r.ok)throw new Error(r.status);return r.json()})
+     .catch(function(e){clearTimeout(to);return attempt(pi+1)});
+  };
+  attempt(0)
    .then(function(d){
      var res=d.chart&&d.chart.result&&d.chart.result[0];
      var raw=res&&res.indicators&&res.indicators.quote[0]&&res.indicators.quote[0].close;
      var stamps=(res&&res.timestamp)||[];
-     var pairs=(raw||[]).map(function(c,i){return [c,stamps[i]]}).filter(function(x){return x[0]!=null});
+     var pairs=(raw||[]).map(function(c,i){return [c,stamps[i]]}).filter(function(x){return x[0]!=null&&x[1]!=null});
      if(pairs.length<2)throw new Error("empty");
+     /* 실제 범위가 요청 기간에 못 미치면 실패로 본다 */
+     var spanDays=(pairs[pairs.length-1][1]-pairs[0][1])/86400;
+     var needDays=idx===4?900:idx===5?1500:0;
+     if(spanDays<needDays)throw new Error("short span "+Math.round(spanDays)+"d");
      if(idx===6)pairs=pairs.filter(function(_,i){return i%2===0||i===pairs.length-1});
      longCache[key]={closes:pairs.map(function(x){return x[0]}),times:pairs.map(function(x){return x[1]})};
      if(dCur&&dCur.sym===sym&&dPeriod===idx)drawDetail();
    }).catch(function(){
-     if(dCur&&dCur.sym===sym&&dPeriod===idx)$("d-note").textContent="장기 차트 연동 실패 · 최근 1년으로 표시 중";
+     longFail[key]=true;
+     if(dCur&&dCur.sym===sym){
+       var btn=document.querySelectorAll("#d-periods button")[idx];
+       if(btn){btn.disabled=true;btn.title="데이터 연동 실패"}
+       if(dPeriod===idx){
+         dPeriod=3;
+         document.querySelectorAll("#d-periods button").forEach(function(x,j){x.classList.toggle("on",j===3)});
+         drawDetail();
+         $("d-note").textContent=DPERIODS[idx][0]+" 데이터 연동 실패 · 최근 1년으로 표시 중 · "+$("d-note").textContent;
+       }
+     }
    }).finally(function(){delete longBusy[key]});
 }
 var _drawDetailV2=drawDetail;
 drawDetail=function(scrub){
   if(dCur&&dPeriod>=4){
     var key=dCur.sym+"|"+dPeriod,q=LIVE.quotes[dCur.sym];
+    if(longFail[key]){ /* 실패한 기간은 그리지 않고 1년으로 */
+      dPeriod=3;
+      document.querySelectorAll("#d-periods button").forEach(function(x,j){x.classList.toggle("on",j===3)});
+      _drawDetailV2(scrub);return;
+    }
     fetchLong(dCur.sym,dPeriod);
     if(longCache[key]&&q){
       var entry=longCache[key];
       var saved=q.series,savedTimes=q.times;
-      q.series=entry.closes||entry;q.times=entry.times||null;
+      q.series=entry.closes;q.times=entry.times;
       _drawDetailV2(scrub);q.series=saved;q.times=savedTimes;
-      $("d-note").textContent="지연 시세 · "+DPERIODS[dPeriod][0]+" · "+DPERIODS[dPeriod][2]+" 단위";
       return;
     }
-    _drawDetailV2(scrub);
-    $("d-note").textContent="장기 차트 불러오는 중…";
+    /* 로딩 중: 다른 기간 데이터를 대신 그리지 않는다 */
+    var c=$("dchart"),dpr=window.devicePixelRatio||1;
+    if(c.clientWidth){c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;
+      c.getContext("2d").clearRect(0,0,c.width,c.height)}
+    $("d-sym").textContent=dCur.sym;
+    $("d-name").innerHTML=dCur.name+'<span class="sample">지연 시세</span>';
+    $("d-price-display").textContent=q&&q.price!=null?(dCur.sym[0]==="^"||dCur.sym==="KRW=X"?"":"$")+fmt(q.price):"시세 없음";
+    var pill=$("d-pill");pill.textContent="—";pill.className="pill";
+    $("d-abs").textContent=DPERIODS[dPeriod][0]+" 불러오는 중";
+    $("d-note").textContent=DPERIODS[dPeriod][0]+" 차트 불러오는 중…";
+    if(q)$("d-stats").innerHTML=[
+      ["시가",q.open!=null?fmt(q.open):"—"],
+      ["전일 종가",q.prevClose!=null?fmt(q.prevClose):"—"],
+      ["거래량",q.volume!=null?Number(q.volume).toLocaleString("en-US"):"—"],
+      ["52주 최고",q.high52!=null?fmt(q.high52):"—"],
+      ["52주 최저",q.low52!=null?fmt(q.low52):"—"]
+    ].map(function(kv){return '<div class="kv"><span>'+kv[0]+'</span><span>'+kv[1]+'</span></div>'}).join("");
     return;
   }
   _drawDetailV2(scrub);
