@@ -136,9 +136,22 @@ nav button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-si
 nav button.on{color:var(--gold)}
 nav .ic{display:block;font-size:20px;line-height:1.1;font-weight:400}
 section.tab{display:none}section.tab.on{display:block}
+
+/* splash */
+#splash{position:fixed;inset:0;background:#000;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .45s ease}
+#splash.hide{opacity:0;pointer-events:none}
+#splash svg{width:112px;height:112px}
+#splash .sname{font-size:34px;font-weight:700;letter-spacing:-.02em}
+#splash .ssub{color:#98989f;font-size:15px;font-weight:500;margin-top:-14px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><polyline points="56,392 156,312 226,352 326,208 396,248 456,128" fill="none" stroke="#30d158" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><circle cx="456" cy="128" r="22" fill="#30d158"/></svg>
+<div class="sname">주식 공부</div>
+<div class="ssub">가치평가와 거장의 기준</div>
+</div>
+
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
 
@@ -812,6 +825,11 @@ $("checks").addEventListener("click",e=>{
 });
 renderChecks();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script>
+(function(){var s=document.getElementById("splash");if(!s)return;
+var done=false;function hide(){if(done)return;done=true;s.classList.add("hide");setTimeout(function(){s.remove()},500);}
+setTimeout(hide,1000);s.addEventListener("click",hide);})();
 </script>
 </body>
 </html>
