@@ -151,7 +151,7 @@ section.tab{display:none}section.tab.on{display:block}
 #splash .leg-b{transform-origin:100% 0;animation:swingr .36s ease-in-out infinite alternate}
 #splash .leg-f{transform-origin:0 0;animation:swing .36s ease-in-out infinite alternate}
 @keyframes barup{to{transform:scaleY(1)}}
-@keyframes runin{from{opacity:0;transform:translate(-34px,26px)}to{opacity:1;transform:translate(0,0)}}
+@keyframes runin{from{opacity:0;transform:translate(-46px,34px)}to{opacity:1;transform:translate(0,0)}}
 @keyframes runbob{from{transform:translateY(0)}to{transform:translateY(-9px)}}
 @keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes swingr{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
@@ -284,14 +284,29 @@ nav button.on{color:#fff}
 .fab-add svg{width:17px;height:17px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round}
 details.basis{margin-top:14px}details.basis summary{color:var(--sub);font-size:13.5px;font-weight:600;cursor:pointer;list-style:none}
 details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
+
+/* theme squad + crisis */
+.badge-pos .bth{font-size:9px;color:#aeaeb2;font-weight:700;line-height:1.1;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge-pos.chem-fire{box-shadow:0 0 0 2px #ff9f0a,0 0 16px rgba(255,159,10,.75)}
+.badge-pos.chem-mint{box-shadow:0 0 0 2px #63e6be,0 0 14px rgba(99,230,190,.6)}
+.chem-legend{font-size:11.5px;color:var(--sub);margin-top:8px}.chem-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 10px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.preset-btn{background:#141416;border:1px solid #2c2c2e;color:#fff;border-radius:16px;padding:14px;font:inherit;text-align:left;cursor:pointer}
+.preset-btn b{font-size:15px}.preset-btn span{display:block;color:var(--sub);font-size:12px;margin-top:4px;line-height:1.4}
+.crisis-card{background:#141416;border:1px solid #2c2c2e;border-radius:16px;padding:15px 16px;margin-top:16px}
+.crisis-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.crisis-btn{background:#1c1c1e;border:1px solid #2c2c2e;color:#fff;border-radius:13px;padding:12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;text-align:left}
+.crisis-btn span{display:block;color:#ff6961;font-size:12px;margin-top:3px;font-weight:600}
+.grade-big{font-size:54px;font-weight:900;line-height:1}
+.dd-bar{height:12px;background:#1c1c1e;border-radius:6px;overflow:hidden;margin:6px 0 12px}.dd-bar i{display:block;height:100%;border-radius:6px}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect class="bar bar1" x="44" y="330" width="52" height="102" rx="14" fill="#4b505b"/><rect class="bar bar2" x="118" y="280" width="52" height="152" rx="14" fill="#6b7280"/><rect class="bar bar3" x="192" y="230" width="52" height="202" rx="14" fill="#9299a6"/><g class="runner" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"><path class="limb arm-b" d="M356 166 Q308 184 282 214 Q264 234 238 228" stroke-width="32"/><path class="limb leg-b" d="M296 262 Q240 292 208 338 Q184 372 138 388" stroke-width="40"/><path d="M368 140 Q340 202 302 262" stroke-width="56"/><path class="limb leg-f" d="M302 260 Q362 272 396 304 Q416 340 384 396" stroke-width="40"/><path class="limb arm-f" d="M360 168 Q410 182 432 214 Q448 238 472 230" stroke-width="32"/><circle cx="414" cy="98" r="37" fill="#ffffff" stroke="none"/></g></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect class="bar bar1" x="112" y="384" width="64" height="48" rx="10" fill="#4b505b"/><rect class="bar bar2" x="204" y="336" width="64" height="96" rx="10" fill="#6b7280"/><rect class="bar bar3" x="296" y="288" width="64" height="144" rx="10" fill="#9299a6"/><g class="runner" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"><path class="limb arm-b" d="M350 162 Q300 140 264 152 Q238 162 226 190" stroke-width="32"/><path class="limb leg-b" d="M278 256 Q232 282 210 314 Q198 334 188 338" stroke-width="40"/><path d="M362 138 Q332 198 292 254" stroke-width="56"/><path class="limb leg-f" d="M292 254 Q348 246 374 266 Q388 284 352 294" stroke-width="40"/><path class="limb arm-f" d="M358 164 Q410 178 434 204 Q448 220 472 214" stroke-width="32"/><circle cx="414" cy="92" r="37" fill="#ffffff" stroke="none"/></g></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.7";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.8";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -1515,9 +1530,9 @@ window.renderFormation=function(){
   const fm=formationOf(items),st=statsOf(items);
   const rows=["FW","MF","DF","GK"].map(pos=>{
     const list=items.filter(p=>posOf(p.ticker)===pos);
-    return `<div class="pitch-row ${pos}"><span class="pitch-lab">${pos}</span>${list.length?list.map(p=>
-      `<button class="badge-pos ${pos}" data-pos="${esc(p.ticker)}" title="눌러서 포지션 변경">
-       <span class="bp">${pos}</span><span class="bt">${esc(p.ticker)}</span><span class="bw">${fmt(p.amount/total*100,0)}%</span></button>`).join("")
+    return `<div class="pitch-row ${pos}"><span class="pitch-lab">${pos}</span>${list.length?list.map((p,idx)=>
+      `<button class="badge-pos ${pos} ${chemClass(list,idx)}" data-pos="${esc(p.ticker)}" title="눌러서 포지션 변경">
+       <span class="bp">${pos}</span><span class="bt">${esc(p.ticker)}</span><span class="bw">${fmt(p.amount/total*100,0)}%</span><span class="bth">${themeShort(p.ticker)}</span></button>`).join("")
       :'<span class="sub" style="font-size:12px">비어 있음</span>'}</div>`}).join("");
   const bar=(lab,v,col)=>`<div class="statbar"><div class="sb-top"><span>${lab}</span><span>${v}</span></div>
     <div class="sb-track"><div class="sb-fill" style="width:0;background:${col}" data-w="${v}"></div></div></div>`;
@@ -1526,7 +1541,10 @@ window.renderFormation=function(){
    <div class="sub">FW ${Math.round(fm.w.FW)}% · MF ${Math.round(fm.w.MF)}% · DF ${Math.round(fm.w.DF)}% · GK ${Math.round(fm.w.GK)}% · 뱃지를 누르면 포지션이 바뀝니다</div>
    <div class="pitch"><div class="pitch-bg"><div class="pitch-line"></div><div class="pitch-box top"></div><div class="pitch-box bot"></div></div>${rows}</div>
    ${bar("공격력 ATK",st.atk,"#ff453a")}${bar("방어력 DEF",st.def,"#30d158")}${bar("밸런스 BAL",st.bal,"#5ac8fa")}
-   <div class="coach"><b>감독 한마디</b><br>${coachText(st)}</div>`;
+   <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마</div>
+   <div class="coach"><b>감독 한마디</b><br>${coachText(st)}</div>
+   <div class="crisis-card"><b>위기 방어전</b><div class="sub" style="margin-top:4px">과거 위기 충격을 내 스쿼드에 적용해봅니다.</div>
+   <div class="crisis-grid">${CRISIS.map((c,i)=>`<button class="crisis-btn" data-crisis="${i}">${c.name}<span>S&P 500 ${c.sp}%</span></button>`).join("")}</div></div>`;
   requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
 };
 $("pp-formation").addEventListener("click",e=>{
@@ -1669,6 +1687,77 @@ $("fh-key").value=store.get("finnhub-key","");
 $("fh-save").addEventListener("click",()=>{
   store.set("finnhub-key",$("fh-key").value.trim());
   $("fh-msg").textContent=" 불러오는 중…";fetchFinnhub();
+});
+
+
+/* ===== theme squad + crisis ===== */
+const THEMES=[
+ {id:"ai",name:"AI·반도체",short:"AI·반도체",t:["NVDA","AVGO","TSM","MU","SNDK","AMD","SMCI","CRWV","ASML","ARM"],shock:[-62,-28,-45,-30]},
+ {id:"big",name:"빅테크·SW",short:"빅테크",t:["MSFT","GOOGL","GOOG","AAPL","AMZN","META","CRM","ORCL","NFLX","ADBE"],shock:[-48,-30,-38,-24]},
+ {id:"space",name:"우주·방산",short:"우주·방산",t:["RKLB","ASTS","LMT","RTX","NOC","GD"],shock:[-70,-45,-60,-28]},
+ {id:"quantum",name:"양자·혁신",short:"양자·혁신",t:["IONQ","RGTI","PLTR","TSLA","QBTS"],shock:[-75,-50,-65,-35]},
+ {id:"power",name:"전력·원전·인프라",short:"전력·인프라",t:["CEG","VST","CVX","XOM","CAT","DE","WM","NEE"],shock:[-35,-25,-20,-15]},
+ {id:"fin",name:"핀테크·크립토",short:"핀테크",t:["COIN","MSTR","V","MA","HOOD","AXP","BAC","PYPL"],shock:[-68,-40,-55,-26]},
+ {id:"bio",name:"바이오·헬스케어",short:"바이오",t:["LLY","UNH","JNJ","TEM","PFE","MRK"],shock:[-38,-20,-30,-22]},
+ {id:"staple",name:"필수소비재·가치",short:"필수·가치",t:["KO","WMT","BRK.B","BRK","PG","PEP","COST"],shock:[-28,-18,-12,-10]},
+ {id:"div",name:"배당·리츠",short:"배당·리츠",t:["SCHD","O","MAIN","JEPI","JEPQ","MO"],shock:[-42,-30,-18,-12]},
+ {id:"index",name:"지수·채권·현금",short:"지수·현금",t:["VOO","SPY","QQQ","SGOV","BIL","SPYM","SHY","현금","CASH"],shock:[-30,-22,-20,-14]}];
+const THEME_OF={};THEMES.forEach(th=>th.t.forEach(t=>THEME_OF[t]=th));
+function themeOf(t){return THEME_OF[t]||THEMES[1]}
+function themeShort(t){return themeOf(t).short}
+const CHEM_PAIRS=[["ai","power"],["ai","quantum"],["big","fin"],["big","staple"],["div","index"],["bio","staple"],["space","quantum"],["power","div"]];
+function chemClass(list,idx){
+  const me=themeOf(list[idx].ticker).id;let mint=false;
+  [list[idx-1],list[idx+1]].forEach(n=>{if(!n)return;const o=themeOf(n.ticker).id;
+    if(o===me)mint="fire";else if(CHEM_PAIRS.some(pr=>pr.includes(me)&&pr.includes(o))&&mint!=="fire")mint="mint";});
+  return mint==="fire"?"chem-fire":mint==="mint"?"chem-mint":"";
+}
+const PRESETS=[
+ {name:"AI 밸류체인",desc:"칩·메모리·빅테크·전력",items:[["NVDA",25],["AVGO",15],["TSM",15],["MU",10],["MSFT",15],["GOOGL",10],["CEG",10]]},
+ {name:"우주·양자 닥공",desc:"고변동 혁신 몰빵",items:[["RKLB",20],["ASTS",15],["IONQ",20],["RGTI",10],["PLTR",20],["TSLA",15]]},
+ {name:"철벽 월배당",desc:"배당·리츠 중심 수비",items:[["SCHD",30],["O",25],["MAIN",15],["JEPI",15],["MO",10],["SGOV",5]]},
+ {name:"올웨더 밸런스",desc:"지수·배당·현금 균형",items:[["VOO",35],["SCHD",15],["BRK.B",10],["KO",10],["MSFT",10],["SGOV",10],["BIL",10]]}];
+(function(){
+  const grid=document.createElement("div");grid.className="preset-grid";
+  grid.innerHTML=PRESETS.map((p,i)=>`<button class="preset-btn" data-preset="${i}"><b>${p.name}</b><span>${p.desc}<br>예시 스쿼드 불러오기</span></button>`).join("");
+  const np=$("new-port");np.parentNode.insertBefore(grid,np.nextSibling);
+  grid.addEventListener("click",e=>{
+    const b=e.target.closest("[data-preset]");if(!b)return;
+    const p=PRESETS[+b.dataset.preset];
+    portfolios.push({name:p.name,on:true,items:p.items.map(([t,w])=>({ticker:t,target:w,amount:w*100000,cost:w*100000}))});
+    selPort=portfolios.length-1;savePorts();renderAsset();openPort("formation");
+  });
+})();
+const CRISIS=[
+ {name:"2008 리먼",sp:-50},{name:"2020 코로나",sp:-34},
+ {name:"2022 금리인상",sp:-25},{name:"2025 트럼프 관세 쇼크",sp:-19}];
+function shockOf(ticker,ci){
+  if(["SGOV","BIL","SHY","현금","CASH"].includes(ticker))return ci===2?-2:0;
+  if(["VOO","SPY","SPYM"].includes(ticker))return CRISIS[ci].sp;
+  if(ticker==="QQQ")return [ -53,-28,-33,-23][ci];
+  return themeOf(ticker).shock[ci];
+}
+$("pp-formation").addEventListener("click",e=>{
+  const b=e.target.closest("[data-crisis]");if(!b)return;
+  const ci=+b.dataset.crisis,c=CRISIS[ci],items=portItems(selPort);
+  const total=items.reduce((s,p)=>s+(+p.amount||0),0)||1;
+  const rows=items.map(p=>({t:p.ticker,w:p.amount/total*100,sh:shockOf(p.ticker,ci)}));
+  const dd=rows.reduce((s,r)=>s+r.w*r.sh/100,0);
+  const ratio=Math.abs(dd)/Math.abs(c.sp);
+  const grade=ratio<=.5?"S":ratio<=.75?"A":ratio<=.95?"B":ratio<=1.15?"C":"F";
+  const word=grade==="S"?"클린시트!":grade==="A"?"철벽 수비":grade==="B"?"선방했어요":grade==="C"?"실점이 많아요":"대량 실점…";
+  const mvp=rows.slice().sort((a,b2)=>b2.sh-a.sh)[0];
+  const worst=rows.slice().sort((a,b2)=>(a.w*a.sh)-(b2.w*b2.sh))[0];
+  const fb=grade==="S"||grade==="A"?"수비가 단단해요. 위기 때 리밸런싱으로 공격수를 싸게 사면 됩니다.":
+    grade==="B"?"지수보다 덜 맞았어요. 현금(GK)을 조금 더 두면 등급이 오릅니다.":
+    "공격 비중이 높아 위기 충격이 큽니다. DF·GK를 늘려보세요.";
+  const bar=(lab,v,col)=>`<div class="sub">${lab} <b style="color:${col}">${v.toFixed(1)}%</b></div><div class="dd-bar"><i style="width:${Math.min(100,Math.abs(v))}%;background:${col}"></i></div>`;
+  openSheet(`<div class="sub">위기 방어전 · ${c.name}</div>
+   <div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div class="grade-big">${grade}</div>
+   <div><div style="font-size:19px;font-weight:800">${word}</div><div class="sub">예상 낙폭 ${dd.toFixed(1)}%</div></div></div>
+   <div style="margin-top:16px">${bar("내 스쿼드",dd,"#ff6961")}${bar("S&P 500",c.sp,"#98989f")}</div>
+   <div class="coach" style="margin-top:6px"><b>MVP</b> ${esc(mvp.t)} (${mvp.sh}%) · <b>워스트</b> ${esc(worst.t)} (${worst.sh}%, 비중 ${worst.w.toFixed(0)}%)<br>${fb}</div>
+   <p class="note">과거 데이터 및 포지션 성격 기반의 재미·공부용 추정치입니다.</p>`);
 });
 
 renderAsset();renderPortCards();fetchFinnhub();setTimeout(()=>{if(LIVE.ok)shortQuoteNote(false)},2500);
