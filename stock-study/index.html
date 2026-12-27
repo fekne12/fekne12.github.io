@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>주식 공부</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#000;--card:#1c1c1e;--line:#2c2c2e;--text:#fff;--sub:#98989f;--green:#30d158;--red:#ff453a;--blue:#0a84ff}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.45;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 8px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.date{color:var(--sub);font-size:15px;font-weight:600;text-transform:uppercase}
+h2{font-size:22px;font-weight:700;margin:28px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--sub);font-size:15px}
+.up{color:var(--green)} .down{color:var(--red)}
+/* chart */
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px}
+.sym{font-size:20px;font-weight:700}
+.symname{color:var(--sub);font-size:14px}
+.bigprice{font-size:40px;font-weight:700;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.chg{font-size:16px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#chart{width:100%;height:220px;display:block;margin-top:6px;touch-action:pan-y}
+.periods{display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:8px}
+.periods button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-size:14px;font-weight:600;padding:9px 0;cursor:pointer}
+.periods button.on{color:#fff}
+.periods button.on span{background:#3a3a3c;border-radius:7px;padding:3px 10px}
+.watch{margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row .l{min-width:0}
+.row .t{font-weight:700;font-size:17px}
+.row .n{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r{text-align:right;font-variant-numeric:tabular-nums}
+.row .p{font-size:17px}
+.pill{display:inline-block;min-width:74px;text-align:center;color:#fff;font-weight:600;font-size:15px;border-radius:6px;padding:3px 8px;margin-top:3px;font-variant-numeric:tabular-nums}
+.pill.up{background:var(--green);color:#000}.pill.down{background:var(--red)}
+.note{color:var(--sub);font-size:13px;margin-top:10px}
+/* lists */
+.item{padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item .t{font-weight:600}
+.item .d{color:var(--sub);font-size:15px;margin-top:2px}
+.done-mark{color:var(--green);font-weight:600;font-size:14px}
+.detail{display:none;padding:4px 0 18px;color:#e5e5ea;font-size:16px}
+.detail.open{display:block}
+.detail p{margin:10px 0}
+.detail ul{margin:8px 0 8px 20px}
+.detail li{margin:5px 0}
+.warn{color:var(--red);font-weight:600}
+button.act{background:#fff;color:#000;border:0;border-radius:10px;font:inherit;font-weight:600;font-size:16px;padding:11px 18px;cursor:pointer;margin-top:12px}
+button.ghost{background:var(--card);color:#fff}
+/* forms */
+label{display:block;color:var(--sub);font-size:14px;font-weight:600;margin:16px 0 6px}
+input,textarea,select{width:100%;background:var(--card);border:0;border-radius:10px;color:#fff;font:inherit;font-size:17px;padding:12px 14px;outline:none;font-variant-numeric:tabular-nums}
+textarea{min-height:90px;resize:vertical}
+.result{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-variant-numeric:tabular-nums}
+.result .big{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
+.kv span:first-child{color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;margin-top:10px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--sub);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+/* checklist */
+.check{padding:13px 0;border-bottom:1px solid var(--line)}
+.check .q{font-weight:600}
+.check .hint{color:var(--sub);font-size:14px;margin-top:2px}
+.seg{display:flex;background:var(--card);border-radius:9px;padding:2px;margin-top:10px}
+.seg button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-size:14px;font-weight:600;padding:7px 0;border-radius:7px;cursor:pointer}
+.seg button.on{background:#636366;color:#fff}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:0;color:#fff;font:inherit;font-size:16px;border-radius:10px;padding:13px 14px;margin-top:9px;cursor:pointer}
+.opt.right{background:#123d22}.opt.wrong{background:#4a1712}
+/* tab bar */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(22,22,24,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-size:11px;font-weight:600;padding:9px 0 7px;cursor:pointer}
+nav button.on{color:#fff}
+nav .ic{display:block;font-size:20px;line-height:1.1;font-weight:400}
+section.tab{display:none}section.tab.on{display:block}
+.gauge{height:6px;background:var(--card);border-radius:3px;margin:12px 0 6px;position:relative}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="date" id="today"></div><h1 id="title">주식 공부</h1></header>
+
+<section class="tab on" id="tab-home">
+  <div class="chart-head">
+    <div><div class="sym" id="c-sym">AAPL</div><div class="symname" id="c-name">Apple Inc.</div></div>
+    <div><div class="bigprice" id="c-price">—</div><div class="chg" id="c-chg">—</div></div>
+  </div>
+  <canvas id="chart"></canvas>
+  <div class="periods" id="periods"></div>
+  <div class="watch" id="watch"></div>
+  <p class="note">위 차트는 공부용 예시 데이터입니다. 실제 시세가 아닙니다.</p>
+
+  <h2>오늘의 기준</h2>
+  <p class="sub" id="daily"></p>
+
+  <h2>내 공부</h2>
+  <div class="kv"><span>완료한 레슨</span><span id="st-lessons">0 / 12</span></div>
+  <div class="kv"><span>퀴즈 최고 기록</span><span id="st-quiz">—</span></div>
+  <div class="kv"><span>저장한 평가</span><span id="st-evals">0개</span></div>
+</section>
+
+<section class="tab" id="tab-study">
+  <h2>가치평가 레슨</h2>
+  <div id="lessons"></div>
+  <h2>복습 퀴즈</h2>
+  <div id="quiz"></div>
+  <h2>용어 사전</h2>
+  <div id="glossary"></div>
+  <h2>공부 노트</h2>
+  <textarea id="notes" placeholder="오늘 배운 것, 내 기준 한 줄"></textarea>
+  <button class="act" id="save-notes">노트 저장</button>
+  <span class="sub" id="notes-msg"></span>
+</section>
+
+<section class="tab" id="tab-masters">
+  <h2>거장의 기준</h2>
+  <p class="sub">여섯 거장이 종목을 볼 때 쓰는 기준과, 그들이 피하는 신호입니다.</p>
+  <div id="masters"></div>
+</section>
+
+<section class="tab" id="tab-calc">
+  <h2>적정가 · 안전마진</h2>
+  <label>종목 이름 (선택)</label><input id="f-name" placeholder="예: 애플">
+  <label>현재가 ($)</label><input id="f-price" type="number" inputmode="decimal" placeholder="150">
+  <label>주당순이익 EPS ($)</label><input id="f-eps" type="number" inputmode="decimal" placeholder="10">
+  <label>적용할 PER (배)</label><input id="f-per" type="number" inputmode="decimal" placeholder="20">
+  <div class="result" id="f-out"></div>
+  <button class="act" id="f-save">평가 저장</button>
+  <div id="evals"></div>
+
+  <h2>그레이엄 넘버</h2>
+  <p class="sub">√(22.5 × EPS × 주당순자산). 그레이엄이 본 방어적 매수 상한입니다.</p>
+  <label>EPS ($)</label><input id="g-eps" type="number" inputmode="decimal">
+  <label>주당순자산 BVPS ($)</label><input id="g-bvps" type="number" inputmode="decimal">
+  <label>현재가 ($)</label><input id="g-price" type="number" inputmode="decimal">
+  <div class="result" id="g-out"></div>
+
+  <h2>PEG</h2>
+  <p class="sub">PER ÷ 이익성장률(%). 린치는 1 아래를 싸다고 봤습니다.</p>
+  <label>PER (배)</label><input id="p-per" type="number" inputmode="decimal">
+  <label>이익성장률 (%)</label><input id="p-growth" type="number" inputmode="decimal">
+  <div class="result" id="p-out"></div>
+
+  <h2>DCF 간단 계산</h2>
+  <p class="sub">주당 잉여현금흐름이 성장률대로 크고, 할인율로 현재 가치를 구합니다.</p>
+  <label>주당 FCF ($)</label><input id="d-fcf" type="number" inputmode="decimal">
+  <label>연 성장률 (%)</label><input id="d-growth" type="number" inputmode="decimal" placeholder="10">
+  <label>할인율 (%)</label><input id="d-rate" type="number" inputmode="decimal" placeholder="10">
+  <label>현재가 ($)</label><input id="d-price" type="number" inputmode="decimal">
+  <div class="result" id="d-out"></div>
+</section>
+
+<section class="tab" id="tab-check">
+  <h2>12개 기준 체크</h2>
+  <label>종목 이름 (선택)</label><input id="k-name" placeholder="예: 애플">
+  <div id="checks"></div>
+  <div class="result" id="k-out"></div>
+</section>
+</div>
+
+<nav id="tabbar">
+  <button data-tab="home" class="on"><span class="ic">↗</span>홈</button>
+  <button data-tab="study"><span class="ic">≡</span>공부</button>
+  <button data-tab="masters"><span class="ic">◎</span>거장</button>
+  <button data-tab="calc"><span class="ic">＝</span>계산기</button>
+  <button data-tab="check"><span class="ic">✓</span>체크</button>
+</nav>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("ss-"+k);return v?JSON.parse(v):d}catch(e){return d}},
+set(k,v){try{localStorage.setItem("ss-"+k,JSON.stringify(v))}catch(e){}}};
+const fmt=(n,d=2)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const now=new Date();
+$("today").textContent=now.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
+const TITLES={home:"주식 공부",study:"공부",masters:"거장",calc:"계산기",check:"체크"};
+$("tabbar").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));
+  $("title").textContent=TITLES[b.dataset.tab];window.scrollTo(0,0);
+  if(b.dataset.tab==="home")drawChart();
+});
+
+/* ---- sample chart (Apple Stocks style) ---- */
+const SAMPLE=[
+ {sym:"AAPL",name:"Apple Inc.",base:232.40,seed:11,drift:.0016,vol:.011},
+ {sym:"MSFT",name:"Microsoft",base:466.63,seed:23,drift:.0011,vol:.010},
+ {sym:"NVDA",name:"NVIDIA",base:141.83,seed:37,drift:-.0018,vol:.024},
+ {sym:"GOOGL",name:"Alphabet",base:292.91,seed:41,drift:.0022,vol:.013},
+ {sym:"O",name:"Realty Income",base:59.10,seed:53,drift:.0004,vol:.007},
+ {sym:"SCHD",name:"Schwab Dividend ETF",base:28.40,seed:67,drift:-.0006,vol:.006}];
+const PERIODS=[["1일",78],["1주",35],["1개월",22],["3개월",66],["1년",52]];
+let cur=SAMPLE[0],curPeriod=0,series=[];
+function genSeries(s,n){
+  let x=s.seed*9973;const rnd=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};
+  const pts=[];let p=s.base*(1-s.drift*n);
+  for(let i=0;i<n;i++){p*=1+s.drift+(rnd()-.5)*2*s.vol;pts.push(p)}
+  const k=s.base/pts[n-1];return pts.map(v=>v*k);
+}
+function drawChart(scrub){
+  const c=$("chart"),dpr=window.devicePixelRatio||1;
+  const w=c.clientWidth,h=c.clientHeight;
+  c.width=w*dpr;c.height=h*dpr;
+  const ctx=c.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  series=genSeries(cur,PERIODS[curPeriod][1]);
+  const min=Math.min(...series),max=Math.max(...series),pad=(max-min)*.12||1;
+  const X=i=>i/(series.length-1)*w, Y=v=>h-14-((v-min+pad)/(max-min+2*pad))*(h-28);
+  const up=series[series.length-1]>=series[0];
+  const col=up?"#30d158":"#ff453a";
+  ctx.strokeStyle="#2c2c2e";ctx.setLineDash([3,4]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,Y(series[0]));ctx.lineTo(w,Y(series[0]));ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();series.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+  ctx.fillStyle=up?"rgba(48,209,88,.10)":"rgba(255,69,58,.10)";ctx.fill();
+  let idx=series.length-1;
+  if(scrub!=null){idx=Math.max(0,Math.min(series.length-1,Math.round(scrub/w*(series.length-1))));
+    ctx.strokeStyle="#636366";ctx.beginPath();ctx.moveTo(X(idx),0);ctx.lineTo(X(idx),h);ctx.stroke();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(idx),Y(series[idx]),4.5,0,7);ctx.fill();
+    ctx.strokeStyle="#000";ctx.lineWidth=2;ctx.stroke();}
+  const price=series[idx],chg=price-series[0],pct=chg/series[0]*100;
+  $("c-sym").textContent=cur.sym;$("c-name").textContent=cur.name;
+  $("c-price").textContent=fmt(price);
+  const ce=$("c-chg");ce.textContent=(chg>=0?"+":"")+fmt(chg)+" ("+(pct>=0?"+":"")+fmt(pct)+"%)";
+  ce.className="chg "+(chg>=0?"up":"down");
+}
+$("periods").innerHTML=PERIODS.map((p,i)=>`<button data-i="${i}" class="${i===0?"on":""}"><span>${p[0]}</span></button>`).join("");
+$("periods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  curPeriod=+b.dataset.i;document.querySelectorAll("#periods button").forEach(x=>x.classList.toggle("on",x===b));drawChart()});
+$("watch").innerHTML=SAMPLE.map((s,i)=>{
+  const pts=genSeries(s,78),chg=pts[77]-pts[0],pct=chg/pts[0]*100;
+  return `<div class="row" data-i="${i}"><div class="l"><div class="t">${s.sym}</div><div class="n">${s.name}</div></div>
+  <div class="r"><div class="p">${fmt(s.base)}</div><span class="pill ${chg>=0?"up":"down"}">${chg>=0?"+":""}${fmt(pct)}%</span></div></div>`}).join("");
+$("watch").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;
+  cur=SAMPLE[+r.dataset.i];drawChart();window.scrollTo({top:0,behavior:"smooth"})});
+let scrubbing=false;
+const chartEl=$("chart");
+const scrubPos=e=>{const r=chartEl.getBoundingClientRect();return (e.touches?e.touches[0].clientX:e.clientX)-r.left};
+chartEl.addEventListener("touchstart",e=>{scrubbing=true;drawChart(scrubPos(e))},{passive:true});
+chartEl.addEventListener("touchmove",e=>{if(scrubbing)drawChart(scrubPos(e))},{passive:true});
+chartEl.addEventListener("touchend",()=>{scrubbing=false;drawChart()});
+chartEl.addEventListener("mousemove",e=>drawChart(scrubPos(e)));
+chartEl.addEventListener("mouseleave",()=>drawChart());
+window.addEventListener("resize",()=>drawChart());
+const DAILY=["가격은 매일 흔들리고, 가치는 천천히 움직인다. — 그레이엄",
+"안전마진은 틀릴 수 있다는 겸손을 숫자로 바꾼 것이다.",
+"좋은 기업을 적당한 가격에 사는 것이, 적당한 기업을 싸게 사는 것보다 낫다. — 버핏",
+"이해하지 못하는 사업은 아무리 싸도 사지 않는다.",
+"PER은 가격이 이익의 몇 배인지일 뿐, 이익이 진짜인지는 따로 봐야 한다.",
+"현금흐름이 이익보다 정직하다.",
+"린치: 아는 것에 투자하라. 단, 아는 것과 좋아하는 것은 다르다.",
+"매도 기준을 사기 전에 정해두면, 흔들릴 때 기준이 나를 지킨다."];
+$("daily").textContent=DAILY[Math.floor(now/864e5)%DAILY.length];
+
+/* ---- lessons ---- */
+const LESSONS=[
+["가격과 가치는 다르다","주가는 시장이 오늘 부르는 값이고, 가치는 기업이 앞으로 벌어들일 돈의 현재 가치다. 둘의 간격이 수익의 원천이다.",["가격 < 가치: 싸다","가격 > 가치: 비싸다","간격이 클수록 안전하다"]],
+["안전마진","내 계산이 틀릴 수 있으니, 적정가보다 충분히 싸게 사는 것. 그레이엄의 핵심이다.",["적정가 200, 현재가 150 → 안전마진 25%","보통 20~30% 이상을 본다","성장주는 마진이 얇아지기 쉬워 더 조심"]],
+["PER 읽는 법","PER = 주가 ÷ EPS. 이익의 몇 배를 내고 사는지다.",["PER 20 = 이익 20년치 가격","같은 업종·과거 평균과 비교","이익이 정점일 때 PER은 싸 보인다 (사이클 주의)"]],
+["EPS와 이익의 질","EPS는 주당순이익. 숫자가 커도 현금이 안 들어오면 가짜일 수 있다.",["순이익 vs 영업현금흐름 비교","매출채권이 매출보다 빨리 늘면 경계","일회성 이익은 빼고 본다"]],
+["ROE와 해자","ROE는 자본으로 얼마나 버는지. 높은 ROE가 오래 유지되면 해자(경쟁우위)가 있다는 뜻이다.",["ROE 15% 이상 지속 = 좋은 신호","부채로 부풀린 ROE는 제외","해자: 브랜드, 네트워크, 전환비용, 원가우위"]],
+["현금흐름과 FCF","잉여현금흐름(FCF)은 영업현금흐름에서 설비투자를 뺀, 진짜 남는 돈이다.",["FCF가 꾸준히 양수인가","배당·자사주 매입은 FCF 안에서","이익은 의견, 현금은 사실"]],
+["부채 점검","부채가 많으면 위기 때 먼저 무너진다.",["부채비율, 이자보상배율 확인","이자보상배율 3배 미만이면 경계","만기가 몰려 있는지도 본다"]],
+["성장률과 PEG","성장하는 기업은 비싼 PER도 정당화될 수 있다. PEG = PER ÷ 성장률.",["PEG 1 아래: 성장 대비 싸다 (린치)","성장률이 꺾이면 PER도 같이 무너진다","과거 성장 ≠ 미래 성장"]],
+["DCF의 감각","가치 = 미래 현금흐름을 할인한 합. 가정(성장률·할인율)에 매우 민감하다.",["성장률 1% 차이로 가치가 크게 변한다","그래서 보수·기준·낙관 세 가지로 본다","정답이 아니라 범위를 구하는 도구"]],
+["사이클 기업 조심하기","반도체·철강처럼 경기 타는 기업은 이익 정점에서 가장 싸 보인다.",["사이클 평균 이익으로 PER 계산","정점 이익 × 낮은 PER = 함정","바닥에서 비싸 보이는 게 정상"]],
+["배당의 함정","배당수익률이 높다고 좋은 게 아니다. 주가가 떨어져서 높아진 경우가 많다.",["배당성향이 FCF를 넘으면 위험","배당을 줄인 이력 확인","배당 성장 기록이 더 중요"]],
+["매도 기준 세우기","팔 이유는 세 가지뿐이다: 적정가 도달, 투자 근거 붕괴, 더 좋은 기회.",["평단 회복은 매도 이유가 아니다","사기 전에 매도 구간을 적어둔다","근거가 깨지면 가격과 무관하게 판다"]]];
+let doneLessons=store.get("lessons",[]);
+function renderLessons(){
+  $("lessons").innerHTML=LESSONS.map((l,i)=>`
+   <div class="item" data-i="${i}"><div class="t">${i+1}. ${l[0]} ${doneLessons.includes(i)?'<span class="done-mark">완료</span>':""}</div>
+   <div class="detail" id="lesson-${i}"><p>${l[1]}</p><ul>${l[2].map(x=>`<li>${x}</li>`).join("")}</ul>
+   <button class="act ${doneLessons.includes(i)?"ghost":""}" data-done="${i}">${doneLessons.includes(i)?"완료 취소":"읽음 표시"}</button></div></div>`).join("");
+  $("st-lessons").textContent=doneLessons.length+" / "+LESSONS.length;
+}
+$("lessons").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-done]");
+  if(btn){const i=+btn.dataset.done;
+    doneLessons=doneLessons.includes(i)?doneLessons.filter(x=>x!==i):[...doneLessons,i];
+    store.set("lessons",doneLessons);renderLessons();
+    $("lesson-"+i).classList.add("open");return;}
+  const item=e.target.closest(".item");if(!item)return;
+  $("lesson-"+item.dataset.i).classList.toggle("open");
+});
+renderLessons();
+
+/* ---- masters ---- */
+const MASTERS=[
+["벤저민 그레이엄","안전마진의 아버지",["적정가보다 충분히 싸게 산다","재무가 튼튼한 기업만 (부채 적고 유동비율 높게)","분산으로 개별 실수를 흡수한다"],["적자 기업, 부채 많은 기업","이야기로만 오르는 주식"]],
+["워런 버핏 · 찰리 멍거","좋은 기업을 적당한 가격에",["해자가 있는 기업","높은 ROE가 오래 유지","경영진이 정직하고 유능","이해할 수 있는 사업만"],["이해 못 하는 사업","단기 시세 예측"]],
+["피터 린치","아는 것에 투자하라",["일상에서 발견한 기업","PEG 1 아래","이익 성장 스토리가 분명","기관이 아직 안 본 종목"],["뜨거운 업종의 인기주","성장 스토리가 끝난 기업"]],
+["필립 피셔","성장주의 질을 본다",["매출을 오래 키울 제품·시장","연구개발과 영업 조직의 힘","경영진의 정직성","이익률이 업계 최고 수준"],["경영진이 주주와 소통 안 하는 기업"]],
+["조엘 그린블랫","마법공식",["자본수익률(ROC)이 높은 기업","이익수익률(EBIT/기업가치)이 높은 기업","두 순위를 합쳐 기계적으로 고른다"],["감정으로 순위를 바꾸는 것"]],
+["아스워스 다모다란","가치평가의 교수",["모든 가치는 현금흐름·성장·위험에서 나온다","가정을 숫자로 드러내고 민감도를 본다","이야기와 숫자가 맞아야 한다"],["가정을 숨긴 목표주가"]]];
+$("masters").innerHTML=MASTERS.map((m,i)=>`
+ <div class="item" data-i="${i}"><div class="t">${m[0]}</div><div class="d">${m[1]}</div>
+ <div class="detail" id="master-${i}"><p><b>기준</b></p><ul>${m[2].map(x=>`<li>${x}</li>`).join("")}</ul>
+ <p class="warn">경계 신호</p><ul>${m[3].map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`).join("");
+$("masters").addEventListener("click",e=>{const it=e.target.closest(".item");
+  if(it)$("master-"+it.dataset.i).classList.toggle("open")});
+
+/* ---- glossary ---- */
+const GLOSSARY=[["PER","주가 ÷ 주당순이익. 이익의 몇 배 가격인지."],
+["EPS","주당순이익. 순이익을 주식 수로 나눈 값."],
+["ROE","자기자본이익률. 내 돈으로 얼마나 버는지."],
+["FCF","잉여현금흐름. 영업현금흐름 − 설비투자."],
+["안전마진","적정가와 현재가의 간격. 틀릴 여지를 흡수한다."],
+["해자","경쟁자가 쉽게 못 넘는 우위. 브랜드·네트워크 등."],
+["PEG","PER ÷ 이익성장률. 성장 대비 가격."],
+["DCF","미래 현금흐름을 할인해 현재 가치를 구하는 방법."],
+["BVPS","주당순자산. 장부가치 기준 한 주 값."],
+["배당성향","순이익 중 배당으로 주는 비율."],
+["이자보상배율","영업이익 ÷ 이자비용. 빚 이자를 감당하는 힘."],
+["가치함정","싸 보이지만 사업이 계속 나빠져 더 싸지는 주식."]];
+$("glossary").innerHTML=GLOSSARY.map(g=>`<div class="kv"><span style="color:#fff;font-weight:600">${g[0]}</span><span style="text-align:right;max-width:70%">${g[1]}</span></div>`).join("");
+
+/* ---- quiz ---- */
+const QUIZ=[
+["안전마진이 25%라는 뜻은?",["적정가보다 25% 싸다","25% 오를 보장","배당이 25%"],0,"적정가 대비 할인 폭이 25%라는 뜻입니다."],
+["PER이 가장 싸게 보이는 시점은 사이클 기업에서 언제인가?",["이익 바닥","이익 정점","상관없다"],1,"정점 이익으로 나누면 PER이 낮아 보여 함정이 됩니다."],
+["그레이엄 넘버 공식은?",["√(22.5×EPS×BVPS)","EPS×PER","주가÷매출"],0,"방어적 매수 상한을 구하는 공식입니다."],
+["PEG가 0.7이면 린치 기준으로는?",["비싸다","성장 대비 싸다","판단 불가"],1,"PEG 1 아래를 싸다고 봤습니다."],
+["이익은 늘는데 영업현금흐름이 계속 마이너스면?",["좋은 신호","경계 신호","정상"],1,"현금이 안 들어오는 이익은 질이 낮습니다."],
+["버핏이 가장 중요하게 보는 것은?",["싼 가격만","해자와 오래가는 ROE","거래량"],1,"좋은 기업을 적당한 가격에 사는 것이 핵심입니다."],
+["DCF에서 할인율을 올리면 가치는?",["올라간다","내려간다","그대로"],1,"미래 돈을 더 깎아 보니 현재 가치가 낮아집니다."],
+["배당수익률이 갑자기 높아졌다면 먼저 볼 것은?",["주가 하락 때문인지","배당 인상인지","둘 다"],2,"주가 하락으로 높아진 경우 함정일 수 있습니다."],
+["매도 이유가 아닌 것은?",["적정가 도달","근거 붕괴","평단 회복"],2,"평단은 내 사정이지 기업의 가치가 아닙니다."],
+["ROE가 높아도 조심해야 하는 경우는?",["부채로 부풀렸을 때","현금이 많을 때","배당을 줄 때"],0,"빚으로 만든 ROE는 위기 때 무너집니다."]];
+let qIdx=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+  const best=store.get("quizBest",null);
+  $("st-quiz").textContent=best==null?"—":best+" / "+QUIZ.length;
+  if(qIdx>=QUIZ.length){
+    $("quiz").innerHTML=`<p style="font-size:20px;font-weight:700">${qScore} / ${QUIZ.length} 정답</p>
+    <button class="act" id="q-restart">다시 풀기</button>`;
+    if(best==null||qScore>best){store.set("quizBest",qScore);$("st-quiz").textContent=qScore+" / "+QUIZ.length}
+    $("q-restart").onclick=()=>{qIdx=0;qScore=0;renderQuiz()};return;}
+  const q=QUIZ[qIdx];qAnswered=false;
+  $("quiz").innerHTML=`<p class="sub">${qIdx+1} / ${QUIZ.length}</p>
+   <p style="font-weight:600;margin-top:6px">${q[0]}</p>
+   ${q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}
+   <div id="q-msg"></div>`;
+  $("quiz").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(qAnswered)return;qAnswered=true;
+    const pick=+b.dataset.i,right=pick===q[2];
+    if(right)qScore++;
+    $("quiz").querySelectorAll(".opt").forEach((x,i)=>{
+      if(i===q[2])x.classList.add("right");else if(i===pick)x.classList.add("wrong")});
+    $("q-msg").innerHTML=`<p class="sub" style="margin-top:12px">${q[3]}</p>
+     <button class="act" id="q-next">${qIdx===QUIZ.length-1?"결과 보기":"다음 문제"}</button>`;
+    $("q-next").onclick=()=>{qIdx++;renderQuiz()};
+  });
+}
+renderQuiz();
+$("notes").value=store.get("notes","");
+$("save-notes").onclick=()=>{store.set("notes",$("notes").value);
+  $("notes-msg").textContent=" 저장됐어요";setTimeout(()=>$("notes-msg").textContent="",2000)};
+
+/* ---- calculators ---- */
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:null};
+function fairCalc(){
+  const price=num("f-price"),eps=num("f-eps"),per=num("f-per"),out=$("f-out");
+  if(!price||!eps||!per){out.innerHTML='<p class="sub">현재가·EPS·PER을 입력하면 적정가와 안전마진이 나옵니다.</p>';return null}
+  const fair=eps*per,margin=(fair-price)/fair*100,upside=(fair-price)/price*100;
+  const verdict=margin>=25?["안전마진 충분","up"]:margin>=10?["다소 싸다","up"]:margin>=-10?["적정 구간",""]:["비싸다","down"];
+  out.innerHTML=`<div class="big ${verdict[1]}">${fmt(fair)}</div>
+   <div class="kv"><span>판정</span><span class="${verdict[1]}" style="font-weight:700">${verdict[0]}</span></div>
+   <div class="kv"><span>안전마진</span><span>${fmt(margin,1)}%</span></div>
+   <div class="kv"><span>적정가까지 여력</span><span>${upside>=0?"+":""}${fmt(upside,1)}%</span></div>
+   <div class="kv"><span>매수 검토선 (마진 30%)</span><span>${fmt(fair*.7)}</span></div>
+   <div class="kv"><span>매수 검토선 (마진 20%)</span><span>${fmt(fair*.8)}</span></div>`;
+  return{price,eps,per,fair,margin};
+}
+["f-price","f-eps","f-per"].forEach(id=>$(id).addEventListener("input",fairCalc));fairCalc();
+let evals=store.get("evals",[]);
+function renderEvals(){
+  $("st-evals").textContent=evals.length+"개";
+  $("evals").innerHTML=evals.length?`<h2>저장한 평가</h2>`+evals.map((e,i)=>`
+   <div class="row" style="cursor:default"><div class="l"><div class="t">${e.name||"이름 없음"}</div>
+   <div class="n">${e.date} · 현재가 ${fmt(e.price)} · 적정가 ${fmt(e.fair)}</div></div>
+   <div class="r"><span class="pill ${e.margin>=10?"up":e.margin<=-10?"down":""}" style="${e.margin>-10&&e.margin<10?"background:#3a3a3c":""}">마진 ${fmt(e.margin,0)}%</span>
+   <div><button class="ghost" data-del="${i}" style="border:0;border-radius:6px;padding:3px 10px;margin-top:5px;font:inherit;font-size:13px;cursor:pointer">삭제</button></div></div></div>`).join(""):"";
+}
+$("evals").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;
+  evals.splice(+b.dataset.del,1);store.set("evals",evals);renderEvals()});
+$("f-save").onclick=()=>{const r=fairCalc();if(!r)return;
+  evals.unshift({name:$("f-name").value.trim(),date:now.toLocaleDateString("ko-KR"),...r});
+  store.set("evals",evals);renderEvals()};
+renderEvals();
+
+function grahamCalc(){
+  const eps=num("g-eps"),bvps=num("g-bvps"),price=num("g-price"),out=$("g-out");
+  if(!eps||!bvps||eps<=0||bvps<=0){out.innerHTML='<p class="sub">EPS와 주당순자산을 입력하세요. 둘 다 양수여야 합니다.</p>';return}
+  const g=Math.sqrt(22.5*eps*bvps);
+  out.innerHTML=`<div class="big">${fmt(g)}</div>`+(price?
+   `<div class="kv"><span>현재가 대비</span><span class="${price<g?"up":"down"}">${price<g?"그레이엄 기준 아래":"그레이엄 기준 위"} (${fmt((g-price)/price*100,1)}%)</span></div>`:"");
+}
+["g-eps","g-bvps","g-price"].forEach(id=>$(id).addEventListener("input",grahamCalc));grahamCalc();
+
+function pegCalc(){
+  const per=num("p-per"),g=num("p-growth"),out=$("p-out");
+  if(!per||!g||g<=0){out.innerHTML='<p class="sub">PER과 이익성장률을 입력하세요.</p>';return}
+  const peg=per/g,verdict=peg<1?["성장 대비 싸다","up"]:peg<1.5?["적정",""]:["성장 대비 비싸다","down"];
+  out.innerHTML=`<div class="big ${verdict[1]}">${fmt(peg)}</div>
+   <div class="kv"><span>린치 기준 판정</span><span class="${verdict[1]}" style="font-weight:700">${verdict[0]}</span></div>`;
+}
+["p-per","p-growth"].forEach(id=>$(id).addEventListener("input",pegCalc));pegCalc();
+
+function dcfValue(fcf,g,r,years=10,term=3){
+  let v=0,f=fcf;const gg=g/100,rr=r/100;
+  for(let t=1;t<=years;t++){f*=1+gg;v+=f/Math.pow(1+rr,t)}
+  const tv=f*(1+term/100)/(rr-term/100);
+  return v+tv/Math.pow(1+rr,years);
+}
+function dcfCalc(){
+  const fcf=num("d-fcf"),g=num("d-growth"),r=num("d-rate"),price=num("d-price"),out=$("d-out");
+  if(!fcf||g==null||!r||r<=3){out.innerHTML='<p class="sub">주당 FCF·성장률·할인율을 입력하세요. 할인율은 3%보다 커야 합니다.</p>';return}
+  const v=dcfValue(fcf,g,r);
+  let html=`<div class="big">${fmt(v)}</div>`;
+  if(price)html+=`<div class="kv"><span>안전마진</span><span class="${v>price?"up":"down"}">${fmt((v-price)/v*100,1)}%</span></div>`;
+  html+=`<table><tr><th>성장률 \\ 할인율</th>${[r-2,r,r+2].map(x=>`<th>${fmt(x,0)}%</th>`).join("")}</tr>`;
+  [g-4,g,g+4].forEach(gg=>{html+=`<tr><td>${fmt(gg,0)}%</td>${[r-2,r,r+2].map(rr=>
+    `<td>${rr>3?fmt(dcfValue(fcf,gg,rr),0):"—"}</td>`).join("")}</tr>`});
+  out.innerHTML=html+"</table>";
+}
+["d-fcf","d-growth","d-rate","d-price"].forEach(id=>$(id).addEventListener("input",dcfCalc));dcfCalc();
+
+/* ---- checklist ---- */
+const CHECKS=[
+["사업을 한 문장으로 설명할 수 있다","이해 못 하면 사지 않는다","buffett"],
+["해자가 있다 (브랜드·네트워크·전환비용)","경쟁자가 쉽게 못 넘는가","buffett"],
+["ROE 15% 이상이 오래 유지된다","부채로 부풀린 것 제외","buffett"],
+["영업현금흐름이 이익과 비슷하거나 크다","현금이 실제로 들어오는가","graham"],
+["FCF가 꾸준히 양수다","설비투자 후에도 남는가","buffett"],
+["부채가 감당 가능한 수준이다","이자보상배율 3배 이상","graham"],
+["안전마진 20% 이상이다","적정가보다 충분히 싼가","graham"],
+["PER이 과거·업종 평균보다 낮다","싸게 사는 구간인가","graham"],
+["이익이 성장 중이고 스토리가 분명하다","왜 크는지 설명 가능한가","lynch"],
+["PEG 1 아래다","성장 대비 가격","lynch"],
+["경영진이 정직하고 주주와 소통한다","피셔의 기준","lynch"],
+["사이클 정점 이익이 아니다","정점 이익 × 낮은 PER 함정 피하기","graham"]];
+let answers=store.get("checks",{});
+function renderChecks(){
+  $("checks").innerHTML=CHECKS.map((c,i)=>`
+   <div class="check"><div class="q">${i+1}. ${c[0]}</div><div class="hint">${c[1]}</div>
+   <div class="seg" data-i="${i}">
+    ${[["yes","그렇다"],["mid","보통"],["no","아니다"]].map(([v,t])=>
+     `<button data-v="${v}" class="${answers[i]===v?"on":""}">${t}</button>`).join("")}
+   </div></div>`).join("");
+  scoreChecks();
+}
+function scoreChecks(){
+  const pts={yes:1,mid:.5,no:0},lens={graham:[0,0],buffett:[0,0],lynch:[0,0]};
+  let total=0,answered=0;
+  CHECKS.forEach((c,i)=>{const a=answers[i];if(!a)return;answered++;total+=pts[a];
+    lens[c[2]][0]+=pts[a];lens[c[2]][1]++});
+  const names={graham:"그레이엄 렌즈",buffett:"버핏 렌즈",lynch:"린치 렌즈"};
+  $("k-out").innerHTML=answered===0?'<p class="sub">항목을 눌러 점검하면 점수가 나옵니다.</p>':
+   `<div class="big">${fmt(total/answered*100,0)}점</div>
+    <div class="gauge"><i style="width:${total/answered*100}%"></i></div>
+    <p class="sub">${answered} / 12 항목 응답</p>`+
+    Object.keys(lens).filter(k=>lens[k][1]>0).map(k=>
+     `<div class="kv"><span>${names[k]}</span><span>${fmt(lens[k][0]/lens[k][1]*100,0)}점</span></div>`).join("");
+}
+$("checks").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const seg=b.closest(".seg"),i=seg.dataset.i;
+  answers[i]=answers[i]===b.dataset.v?undefined:b.dataset.v;
+  if(!answers[i])delete answers[i];
+  store.set("checks",answers);renderChecks();
+});
+renderChecks();
+drawChart();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
