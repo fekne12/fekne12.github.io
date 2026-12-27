@@ -132,12 +132,18 @@ def main(out):
             # previous close = second-to-last daily close when available
             if len(closes) >= 2:
                 prev = closes[-2]
+            def last_of(key):
+                vals = [v for v in ind.get(key, []) if v is not None]
+                return round(vals[-1], 2) if vals else None
             quotes[item["symbol"]] = {
                 "price": price,
                 "prevClose": prev,
                 "changePct": round((price - prev) / prev * 100, 2) if price and prev else None,
                 "time": meta.get("regularMarketTime"),
-                "open": meta.get("regularMarketOpen"),
+                # meta.regularMarketOpen is usually absent; take last daily bar
+                "open": last_of("open") if last_of("open") is not None else meta.get("regularMarketOpen"),
+                "dayHigh": meta.get("regularMarketDayHigh") if meta.get("regularMarketDayHigh") is not None else last_of("high"),
+                "dayLow": meta.get("regularMarketDayLow") if meta.get("regularMarketDayLow") is not None else last_of("low"),
                 "volume": meta.get("regularMarketVolume"),
                 "high52": meta.get("fiftyTwoWeekHigh"),
                 "low52": meta.get("fiftyTwoWeekLow"),
@@ -171,6 +177,34 @@ def main(out):
             if len(pts) >= 2:
                 q["intraday"] = pts
                 q["intradayTimes"] = ts
+                opens = [v for v in ind.get("open", []) if v is not None]
+                highs = [v for v in ind.get("high", []) if v is not None]
+                lows = [v for v in ind.get("low", []) if v is not None]
+                if opens:
+                    q["open"] = round(opens[0], 2)
+                if highs:
+                    q["dayHigh"] = round(max(highs), 2)
+                if lows:
+                    q["dayLow"] = round(min(lows), 2)
+    # open/day high/low: spark has close only, chart endpoint has OHLC (last bar)
+    for sym in SYMBOLS:
+        q = quotes.get(sym)
+        if not q:
+            continue
+        try:
+            url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+                   + urllib.parse.quote(sym, safe="") + "?range=5d&interval=1d")
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                res = (json.load(r).get("chart", {}).get("result") or [None])[0]
+            ind = ((res or {}).get("indicators", {}).get("quote") or [{}])[0]
+            for key, field in (("open", "open"), ("high", "dayHigh"), ("low", "dayLow")):
+                vals = [v for v in ind.get(key, []) if v is not None]
+                if vals:
+                    q[field] = round(vals[-1], 2)
+        except Exception as e:
+            print("ohlc skip", sym, e, file=sys.stderr)
+        time.sleep(0.1)
     fundamentals = fetch_fundamentals()
     payload = {"generated_at": int(time.time()), "source": "Yahoo Finance (delayed)",
                "quotes": quotes, "fundamentals": fundamentals}
