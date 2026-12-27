@@ -571,6 +571,7 @@ body,input,button,select{font-variant-numeric:tabular-nums}
 .watch-nm{font-size:12px;color:#8B95A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .watch-spark{flex:1;min-width:52px}
 .watch-spark svg{width:100%;height:30px;display:block}
+.spark-none{height:30px;display:flex;align-items:center;justify-content:center;color:#5C6672;font-size:10.5px;font-weight:600}
 .watch-price{flex:0 0 98px;text-align:right}
 .watch-price b{display:block;font-size:15px;color:#FFFFFF}
 .watch-price span{font-size:12.5px;font-weight:700}
@@ -1143,7 +1144,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.20";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.21";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1226,16 +1227,31 @@ function genSeries(seed,base,drift,vol,n){
   for(let i=0;i<n;i++){p*=1+drift+(rnd()-.5)*2*vol;pts.push(p)}
   const k=base/pts[n-1];return pts.map(v=>v*k);
 }
-function sparkSVG(pts,w=120,h=34,upOverride){
-  const min=Math.min(...pts),max=Math.max(...pts),pad=(max-min)*.15||1;
+function sparkSVG(pts,w=120,h=34,upOverride,base){
+  const all=base!=null?pts.concat([base]):pts;
+  const min=Math.min(...all),max=Math.max(...all),pad=(max-min)*.15||1;
   const X=i=>(i/(pts.length-1)*w).toFixed(1),Y=v=>(h-3-((v-min+pad)/(max-min+2*pad))*(h-6)).toFixed(1);
   /* 색 규칙 통일: 상승=빨강, 하락=파랑. 등락률(당일) 부호가 있으면 그걸 따르고, 없으면 구간 방향 */
   const up=upOverride!=null?upOverride:pts[pts.length-1]>=pts[0],col=up?"#F04452":"#3182F6";
   const line=pts.map((v,i)=>X(i)+","+Y(v)).join(" ");
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-   <line x1="0" x2="${w}" y1="${Y(pts[0])}" y2="${Y(pts[0])}" stroke="#48484a" stroke-width="1" stroke-dasharray="3 3"/>
+   <line x1="0" x2="${w}" y1="${Y(base!=null?base:pts[0])}" y2="${Y(base!=null?base:pts[0])}" stroke="#48484a" stroke-width="1" stroke-dasharray="3 3"/>
    <polygon points="0,${h} ${line} ${w},${h}" fill="${up?"rgba(240,68,82,.14)":"rgba(49,130,246,.14)"}"/>
    <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+/* 하루 움직임 스파크라인: 5분봉 intraday만 사용. 없으면 null(그래프 생략).
+   점선 기준선은 전일 종가라 등락률 부호와 그래프 방향이 일치한다. */
+function daySpark(q){
+  if(!q||!q.intraday||q.intraday.length<2)return null;
+  const pts=q.intraday.slice();
+  if(q.price&&Math.abs(pts[pts.length-1]-q.price)>0.001)pts.push(q.price);
+  return {pts:pts,base:q.prevClose!=null?q.prevClose:null};
+}
+function daySparkHTML(q,w,h,pct){
+  const d=daySpark(q);
+  if(!d)return '<div class="spark-none">하루 데이터 없음</div>';
+  return sparkSVG(d.pts,w,h,pct!=null?pct>=0:null,d.base);
 }
 
 /* ---- risk index gauge (VIX-based when live) ---- */
@@ -1298,12 +1314,12 @@ function renderIndex(){
   renderFxTape();
   $("index-cards").innerHTML=INDEX.map(x=>{
     const q=LIVE.quotes[x.sym];
-    const pts=q&&q.series&&q.series.length>1?q.series.slice(-40):null;
+    const ds=daySpark(q);const pts=ds?ds.pts:null;
     const price=q&&q.price?q.price:null;
     const pct=q&&q.changePct!=null?q.changePct:null;
     return `<div class="icard" data-sym="${x.sym}" data-name="${x.nm}" style="cursor:pointer"><div class="nm">${x.nm}</div>
      <div class="pr"><span class="pr-num">${price!=null?fmt(price):"시세 없음"}</span>${pct!=null?`<small class="${pct>=0?"up":"down"}">${pct>=0?"+":""}${fmt(pct)}%</small>`:""}</div>
-     ${pts?sparkSVG(pts,200,56,pct!=null?pct>=0:null):'<div style="height:56px"></div>'}</div>`;
+     ${pts?sparkSVG(pts,200,56,pct!=null?pct>=0:null,ds.base):'<div class="spark-none" style="height:56px">하루 데이터 없음</div>'}</div>`;
   }).join("");
 }
 $("index-cards").addEventListener("click",e=>{
@@ -1368,7 +1384,9 @@ async function refreshLiveProxy(){
         open:m.regularMarketOpen,volume:m.regularMarketVolume,
         high52:m.fiftyTwoWeekHigh,low52:m.fiftyTwoWeekLow,
         name:m.longName||m.shortName,series:closes.slice(-252),
-        times:pairs.map(x=>x[1]).slice(-252)};
+        times:pairs.map(x=>x[1]).slice(-252),
+        intraday:(LIVE.quotes[item.symbol]||{}).intraday,
+        intradayTimes:(LIVE.quotes[item.symbol]||{}).intradayTimes};
       n++;
     });
     if(!n)return;
@@ -3626,7 +3644,7 @@ if(!watch||!Array.isArray(watch)||!watch.length){
   store.set("watchlist-v2",watch);
 }
 var watchSec=document.createElement("div");watchSec.id="watchlist";
-watchSec.innerHTML='<div class="watch-head"><h2>관심 주식</h2><span class="sub">보유 스쿼드와 분리</span></div>'+
+watchSec.innerHTML= '<div class="watch-head"><h2>관심 주식</h2><span class="sub">그래프는 하루 움직임 · 점선은 전일 종가</span></div>'+
  '<div id="watch-groups"></div>'+
  '<div class="watch-add"><input id="watch-input" placeholder="티커 추가 (예: AVGO)" autocapitalize="characters">'+
  '<select id="watch-group">'+watch.map(function(g,i){return '<option value="'+i+'">'+esc(g.name)+'</option>'}).join("")+'</select>'+
@@ -3643,10 +3661,10 @@ function renderWatch(){
       var q=LIVE.quotes[t];
       var price=q&&q.price?q.price:null;
       var pct=q&&q.changePct!=null?q.changePct:null;
-      var pts=q&&q.series&&q.series.length>1?q.series.slice(-30):null;
+      
       return '<div class="watch-row" data-watch="'+esc(t)+'">'+logoHTML(t)+
        '<div class="watch-main"><div class="watch-tk">'+esc(t)+'</div><div class="watch-nm">'+esc(NAMES[t]||(q&&q.name)||t)+'</div></div>'+
-       '<div class="watch-spark">'+(pts?sparkSVG(pts,120,30,pct!=null?pct>=0:null):"")+'</div>'+
+       '<div class="watch-spark">'+daySparkHTML(q,120,30,pct)+'</div>'+
        '<div class="watch-price"><b>'+(price?"$"+fmt(price):"시세 없음")+'</b>'+
        (pct!=null?'<span class="'+(pct>=0?"up":"down")+'">'+(pct>=0?"+":"")+fmt(pct)+'%</span>':"")+'</div>'+
        '<button class="watch-del" data-watch-del="'+gi+':'+esc(t)+'" aria-label="삭제">×</button></div>';
@@ -4405,7 +4423,7 @@ if(club&&!club.querySelector(".quick-menu")){
 /* --- holdings list with 시세/평가 toggle --- */
 var holdMode=store.get("hold-mode","quote");
 var holdSec=document.createElement("div");holdSec.id="holdings-domino";
-holdSec.innerHTML='<div class="holdings-head"><h2>보유 종목</h2>'+
+holdSec.innerHTML='<div class="holdings-head"><h2>보유 종목</h2><span class="sub">그래프는 하루 움직임 · 점선은 전일 종가</span>'+
  '<div class="mode-seg"><button data-hold-mode="quote">시세</button>'+
  '<button data-hold-mode="value">평가</button></div></div>'+
  '<div class="watch-list" id="holdings-list" style="margin-top:10px"></div>';
@@ -4421,7 +4439,7 @@ function renderHoldings(){
     var q=LIVE.quotes[x.ticker];
     var price=q&&q.price?q.price:null;
     var pct=q&&q.changePct!=null?q.changePct:null;
-    var pts=q&&q.series&&q.series.length>1?q.series.slice(-30):null;
+    
     var weight=total?x.amount/total*100:0;
     var profitPct=x.hasCost&&x.cost?(x.amount-x.cost)/x.cost*100:null;
     var right=holdMode==="quote"
@@ -4434,7 +4452,7 @@ function renderHoldings(){
      '<div class="watch-main"><div class="watch-tk">'+esc(x.ticker)+'</div>'+
      '<div class="watch-nm">'+esc((q&&q.name)||x.ticker)+
      (sharesText(x.ticker,x.amount,x.shares)?' · '+sharesText(x.ticker,x.amount,x.shares):"")+'</div></div>'+
-     '<div class="watch-spark">'+(pts?sparkSVG(pts,120,30,pct!=null?pct>=0:null):"")+'</div>'+
+     '<div class="watch-spark">'+daySparkHTML(q,120,30,pct)+'</div>'+
      '<div class="watch-price">'+right+'</div></div>';
   }).join(""):'<div class="watch-row"><span class="sub">스쿼드에 선수를 배치하면 여기에 나옵니다.</span></div>';
 }

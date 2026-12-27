@@ -9,9 +9,9 @@ SYMBOLS = ["^GSPC","^NDX","^DJI","^VIX","^TNX","KRW=X","JPY=X","EURUSD=X","CNY=X
  "SGOV","BIL","SHY","TLT","IEF","GLD","IAU","LLY","JNJ","CAT","LMT","RTX","ASTS","IONQ","RGTI","ARKK","SOXX","SMH","MSTR","TQQQ",
  "BABA","JD","BIDU","PDD","ROKU","CRSP","CMG","HLT","QSR","BN","GEV","HOOD","RKLB","TSM","ASML","COST","WMT","JPM","V","MA","UNH","XOM","PG","HD"]
 
-def fetch(symbols):
+def fetch(symbols, range_="1y", interval="1d"):
     q = urllib.parse.quote(",".join(symbols), safe=",")
-    url = f"https://query1.finance.yahoo.com/v7/finance/spark?symbols={q}&range=1y&interval=1d"
+    url = f"https://query1.finance.yahoo.com/v7/finance/spark?symbols={q}&range={range_}&interval={interval}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
@@ -148,6 +148,29 @@ def main(out):
     if not quotes:
         print("no quotes fetched", file=sys.stderr)
         return 1
+    # intraday (5m, last session) for day-movement sparklines; best-effort
+    for i in range(0, len(SYMBOLS), 20):
+        chunk = SYMBOLS[i:i+20]
+        try:
+            data = fetch(chunk, "1d", "5m")
+        except Exception as e:
+            print("intraday skip", chunk[0], e, file=sys.stderr)
+            continue
+        for item in data.get("spark", {}).get("result", []):
+            resp = (item.get("response") or [None])[0]
+            q = quotes.get(item["symbol"])
+            if not resp or not q:
+                continue
+            ind = (resp.get("indicators", {}).get("quote") or [{}])[0]
+            stamps = resp.get("timestamp") or []
+            pts, ts = [], []
+            for j, c in enumerate(ind.get("close", [])):
+                if c is not None:
+                    pts.append(round(c, 2))
+                    ts.append(stamps[j] if j < len(stamps) else None)
+            if len(pts) >= 2:
+                q["intraday"] = pts
+                q["intradayTimes"] = ts
     fundamentals = fetch_fundamentals()
     payload = {"generated_at": int(time.time()), "source": "Yahoo Finance (delayed)",
                "quotes": quotes, "fundamentals": fundamentals}
