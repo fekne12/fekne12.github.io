@@ -463,6 +463,40 @@ async function loadQuotes(){
   renderIndex();
   if(typeof renderAsset==="function")renderAsset();
   if(dCur)drawDetail();
+  refreshLiveProxy();
+}
+/* best-effort fresher quotes via CORS proxy; snapshot stays if it fails */
+let proxyTried=false;
+async function refreshLiveProxy(){
+  if(proxyTried)return;proxyTried=true;
+  const syms=["^GSPC","^NDX","^VIX","KRW=X"];
+  try{combinedItems().forEach(p=>{if(!syms.includes(p.ticker))syms.push(p.ticker)})}catch(e){}
+  const target="https://query1.finance.yahoo.com/v7/finance/spark?symbols="+
+    encodeURIComponent(syms.join(","))+"&range=1y&interval=1d";
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(target),{signal:ctl.signal});
+    if(!r.ok)return;
+    const d=await r.json();let n=0;
+    (d.spark&&d.spark.result||[]).forEach(item=>{
+      const resp=item.response&&item.response[0];if(!resp)return;
+      const m=resp.meta||{},closes=((resp.indicators.quote[0]||{}).close||[]).filter(c=>c!=null);
+      if(!m.regularMarketPrice||closes.length<2)return;
+      const prev=closes[closes.length-2];
+      LIVE.quotes[item.symbol]={price:m.regularMarketPrice,prevClose:prev,
+        changePct:(m.regularMarketPrice-prev)/prev*100,time:m.regularMarketTime,
+        open:m.regularMarketOpen,volume:m.regularMarketVolume,
+        high52:m.fiftyTwoWeekHigh,low52:m.fiftyTwoWeekLow,
+        name:m.longName||m.shortName,series:closes.slice(-252)};
+      n++;
+    });
+    if(!n)return;
+    LIVE.ok=true;LIVE.generatedAt=Math.floor(Date.now()/1000);
+    $("quote-note").textContent="지연 시세 · 기준 "+quoteTimeText();
+    const vix=LIVE.quotes["^VIX"];
+    if(vix&&vix.price){drawGauge(Math.max(2,Math.min(98,50+(20-vix.price)*2.2)));$("fg-tag").textContent="VIX 기반"}
+    renderIndex();if(typeof renderAsset==="function")renderAsset();if(dCur)drawDetail();
+  }catch(e){/* snapshot remains */}
 }
 
 /* ---- watchlist + Apple-style detail ---- */
