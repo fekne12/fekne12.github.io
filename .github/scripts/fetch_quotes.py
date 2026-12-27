@@ -3,7 +3,7 @@
 Runs in GitHub Actions every 20 min; the app reads the JSON same-origin."""
 import json, sys, time, urllib.parse, urllib.request
 
-SYMBOLS = ["^GSPC","^NDX","^VIX","KRW=X",
+SYMBOLS = ["^GSPC","^NDX","^DJI","^VIX","KRW=X",
  "AAPL","MSFT","NVDA","GOOGL","AMZN","META","TSLA","AVGO","AMD","MU","SNDK","INTC","NFLX","CRM","ORCL","PLTR","COIN",
  "VOO","SPY","QQQ","SCHD","SPYM","JEPI","JEPQ","O","MAIN","MO","KO","AXP","BAC","CVX","OXY","BRK-B",
  "BABA","JD","BIDU","PDD","ROKU","CRSP","CMG","HLT","QSR","BN","GEV","HOOD","RKLB","TSM","ASML","COST","WMT","JPM","V","MA","UNH","XOM","PG","HD"]

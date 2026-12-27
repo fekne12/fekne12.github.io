@@ -184,7 +184,7 @@ section.tab{display:none}section.tab.on{display:block}
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect x="112" y="312" width="64" height="120" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="212" y="242" width="64" height="190" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="312" y="162" width="64" height="270" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="412" y="72" width="64" height="360" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="96" y="296" width="64" height="120" rx="32" fill="#1f9d4d"/><rect x="196" y="226" width="64" height="190" rx="32" fill="#27b857"/><rect x="296" y="146" width="64" height="270" rx="32" fill="#30d158"/><rect x="396" y="56" width="64" height="360" rx="32" fill="#4be37a"/><path class="rise-line" d="M72 372 L168 318 L240 342 L336 248 L440 150" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle class="rise-dot" cx="440" cy="150" r="11" fill="#ffffff" fill-opacity="0.5"/></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g transform="translate(256 256) scale(0.72) translate(-256 -256)"><rect x="112" y="312" width="64" height="120" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="212" y="242" width="64" height="190" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="312" y="162" width="64" height="270" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="412" y="72" width="64" height="360" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="96" y="296" width="64" height="120" rx="32" fill="#1f9d4d"/><rect x="196" y="226" width="64" height="190" rx="32" fill="#27b857"/><rect x="296" y="146" width="64" height="270" rx="32" fill="#30d158"/><rect x="396" y="56" width="64" height="360" rx="32" fill="#4be37a"/><path class="rise-line" d="M72 372 L168 318 L240 342 L336 248 L440 150" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle class="rise-dot" cx="440" cy="150" r="11" fill="#ffffff" fill-opacity="0.5"/></g></svg>
 <div class="sname">주식 공부</div>
 
 </div>
@@ -421,6 +421,7 @@ const LIVE={ok:false,quotes:{},generatedAt:null};
 const INDEX=[
  {nm:"S&P 500",sym:"^GSPC",base:7430.93,seed:5,drift:.0016,vol:.007},
  {nm:"나스닥 100",sym:"^NDX",base:28003.51,seed:9,drift:.0011,vol:.009},
+ {nm:"다우존스",sym:"^DJI",base:48000,seed:19,drift:.001,vol:.006},
  {nm:"VIX",sym:"^VIX",base:14.82,seed:13,drift:-.002,vol:.03},
  {nm:"USD/KRW",sym:"KRW=X",base:1332.78,seed:17,drift:-.0006,vol:.003}];
 function renderIndex(){
@@ -474,7 +475,7 @@ async function loadQuotes(){
 let proxyTried=false;
 async function refreshLiveProxy(){
   if(proxyTried)return;proxyTried=true;
-  const syms=["^GSPC","^NDX","^VIX","KRW=X"];
+  const syms=["^GSPC","^NDX","^DJI","^VIX","KRW=X"];
   try{combinedItems().forEach(p=>{if(!syms.includes(p.ticker))syms.push(p.ticker)})}catch(e){}
   const target="https://query1.finance.yahoo.com/v7/finance/spark?symbols="+
     encodeURIComponent(syms.join(","))+"&range=1y&interval=1d";
