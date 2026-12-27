@@ -832,6 +832,8 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 #tab-asset>.asset-cta:first-child{margin-top:4px}
 #asset-top-donut{margin-top:16px;padding-top:16px;border-top:1px solid #262930}
 #asset-top-donut .aw-flex{margin-top:0}
+.manual-fold{margin-top:18px;border:1px solid #262930;border-radius:14px;padding:4px 14px 14px}
+.manual-fold summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:12px 0 4px;color:#D1D6DB}
 .fa-chart{margin-top:16px;background:#0D0E10;border:1px solid #262930;border-radius:14px;padding:12px 8px 6px}
 .fa-chart svg{display:block;width:100%;height:auto}
 .fa-chart .fa-cap{font-size:11.5px;color:#8B95A1;line-height:1.55;padding:4px 6px 6px}
@@ -998,6 +1000,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 
   <div id="more-calc">
     <h2>적정가 · 안전마진</h2>
+    <details class="manual-fold"><summary>수동으로 계산하기 (직접 입력)</summary>
     <label>종목 이름 (선택)</label><input id="f-name" placeholder="예: 애플">
     <label>현재가 ($)</label><input id="f-price" type="number" inputmode="decimal" placeholder="150">
     <label>주당순이익 EPS ($)</label><input id="f-eps" type="number" inputmode="decimal" placeholder="10">
@@ -1005,6 +1008,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
     <div class="result" id="f-out"></div>
     <button class="act" id="f-save">평가 저장</button>
     <div id="evals"></div>
+    </details>
     <h2>그레이엄 넘버</h2>
     <p class="sub">√(22.5 × EPS × 주당순자산). 그레이엄이 본 방어적 매수 상한입니다.</p>
     <label>EPS ($)</label><input id="g-eps" type="number" inputmode="decimal">
@@ -1102,7 +1106,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.8";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.9";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
@@ -3736,10 +3740,19 @@ function renderFairAnalysis(ticker,f){
       {lab:"적정가",val:fair,col:"#F59E0B"},
       {lab:"최저",val:f.targetLow,col:"#F04452"}].filter(function(t){return t.val&&isFinite(t.val)});
     if(price&&targets.length){
-      var W=340,H=212,padT=14,padB=24,x0=8,xNow=214,xEnd=262;
+      var W=340,H=236,padT=14,padB=24,x0=40,xNow=202,xEnd=252;
       var vals=series.concat([price],targets.map(function(t){return t.val}));
-      var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
-      var pad=(mx-mn)*0.08||mx*0.05;mn-=pad;mx+=pad;
+      var rawMn=Math.min.apply(null,vals),rawMx=Math.max.apply(null,vals);
+      /* 바닥 기준: 최저 목표가 아래 둥근 숫자 (예: 최저 250 -> 바닥 200) */
+      var lowT=Math.min.apply(null,targets.map(function(t){return t.val}));
+      var mag=Math.pow(10,Math.floor(Math.log10(lowT)));
+      var step=lowT/mag<2?mag/5:(lowT/mag<5?mag/2:mag);
+      var floorVal=Math.floor(lowT/step)*step-step;
+      if(floorVal<0)floorVal=0;
+      var mn=Math.min(floorVal,Math.floor(rawMn/step)*step);
+      var mx=Math.ceil(rawMx/step)*step;
+      if(mx<=rawMx)mx+=step;
+      if(mx-mn<step*3)mx=mn+step*3;
       var Y=function(v){return padT+(mx-v)/(mx-mn)*(H-padT-padB)};
       var up=series.length>1?series[series.length-1]>=series[0]:(f.targetMean||price)>=price;
       var lineCol=up?"#F04452":"#3182F6";
@@ -3752,9 +3765,16 @@ function renderFairAnalysis(ticker,f){
       /* label positions with min gap */
       var labs=targets.map(function(t){return {lab:t.lab,val:t.val,col:t.col,y:Y(t.val),ly:Y(t.val)}})
         .sort(function(a,b){return a.y-b.y});
-      for(var i=1;i<labs.length;i++)if(labs[i].ly<labs[i-1].ly+27)labs[i].ly=labs[i-1].ly+27;
-      for(var j=labs.length-2;j>=0;j--)if(labs[j].ly>labs[j+1].ly-27)labs[j].ly=labs[j+1].ly-27;
-      labs.forEach(function(t){t.ly=Math.max(padT+8,Math.min(H-padB-12,t.ly))});
+      var GAP=29,topLim=padT+10,botLim=H-padB-14;
+      for(var i=1;i<labs.length;i++)if(labs[i].ly<labs[i-1].ly+GAP)labs[i].ly=labs[i-1].ly+GAP;
+      if(labs.length&&labs[labs.length-1].ly>botLim){
+        labs[labs.length-1].ly=botLim;
+        for(var j=labs.length-2;j>=0;j--)if(labs[j].ly>labs[j+1].ly-GAP)labs[j].ly=labs[j+1].ly-GAP;
+      }
+      if(labs.length&&labs[0].ly<topLim){
+        labs[0].ly=topLim;
+        for(var k=1;k<labs.length;k++)if(labs[k].ly<labs[k-1].ly+GAP)labs[k].ly=labs[k-1].ly+GAP;
+      }
       var fan=labs.map(function(t){
         return '<line x1="'+xNow+'" y1="'+Y(price).toFixed(1)+'" x2="'+xEnd+'" y2="'+t.y.toFixed(1)+
          '" stroke="'+t.col+'" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.9"/>'+
@@ -3765,8 +3785,15 @@ function renderFairAnalysis(ticker,f){
          'font-weight="700">$'+fmt(t.val)+'</text>'}).join("");
       var startLab=times.length?new Date(times[0]*1000):null;
       var startTxt=startLab?(String(startLab.getFullYear()).slice(2)+"."+(startLab.getMonth()+1)):"과거";
+      var tickStep=(mx-mn)/step>6?step*2:step,grid="";
+      for(var gv=mn;gv<=mx+0.001;gv+=tickStep){
+        grid+='<line x1="'+x0+'" y1="'+Y(gv).toFixed(1)+'" x2="'+xEnd+'" y2="'+Y(gv).toFixed(1)+
+         '" stroke="#262930" stroke-width="1"/>'+
+         '<text x="'+(x0-5)+'" y="'+(Y(gv)+3.5).toFixed(1)+'" text-anchor="end" fill="#8B95A1" '+
+         'font-size="10">$'+fmt(gv,gv%1?1:0)+'</text>';
+      }
       chartHTML='<div class="fa-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" '+
-       'aria-label="'+esc(ticker)+' 주가 그래프와 목표가 예측 점선">'+
+       'aria-label="'+esc(ticker)+' 주가 그래프와 목표가 예측 점선">'+grid+
        '<line x1="'+xNow+'" y1="'+padT+'" x2="'+xNow+'" y2="'+(H-padB)+'" stroke="#3A3F47" stroke-dasharray="3 4"/>'+
        area+past+fan+
        '<circle cx="'+xNow+'" cy="'+Y(price).toFixed(1)+'" r="3.6" fill="#FFFFFF" stroke="#0D0E10" stroke-width="1.6"/>'+
@@ -3795,7 +3822,7 @@ function renderFairAnalysis(ticker,f){
    kv("매수 검토선 (안전마진 20%)",fair?"$"+fmt(fair*.8):"—")+
    '<p class="fa-note">산식: 내년 EPS 전망 $'+fmt(fwdEps)+' × 적정 PER '+fmt(fairPer,1)+
    '배. 적정 PER은 EPS 성장률 '+fmt(growth,1)+'%에 PEG 2.0을 적용해 12~40배로 제한한 값이에요. '+
-   '성장 가정이 바뀌면 적정가도 바뀌니, 아래 입력칸에서 EPS·PER을 직접 조정해 보세요.</p>'+
+   '성장 가정이 바뀌면 적정가도 바뀌니, 필요하면 아래 수동 계산에서 EPS·PER을 직접 조정해 보세요.</p>'+
    '<h4>재무제표 근거 (최근 12개월)</h4>'+
    kv("매출",moneyB(f.revenue)+" · 성장 "+pctText(f.revenueGrowth))+
    kv("영업이익률 / 순이익률",pctText(f.operatingMargin)+" / "+pctText(f.profitMargin))+
