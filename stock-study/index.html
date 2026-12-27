@@ -839,6 +839,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .slot.cash-cover .jersey{opacity:.92;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 .slot.cash-cover .s-lab{color:#FFE9A8}
 .tool-btn.danger{color:#FF8A94;border-color:rgba(240,68,82,.45)}
+#sheet{transition:transform .38s cubic-bezier(.22,1,.36,1),bottom .25s cubic-bezier(.22,1,.36,1)}
 .cur-seg{display:flex;background:#0D0E10;border:1px solid #262930;border-radius:999px;padding:3px;gap:2px}
 .cur-seg button{border:0;background:none;color:#8B95A1;font:inherit;font-size:13px;font-weight:800;
  padding:5px 11px;border-radius:999px;cursor:pointer;transition:all .25s cubic-bezier(.22,1,.36,1)}
@@ -1101,7 +1102,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.7";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.8";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
@@ -1109,8 +1110,9 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("ss-"+k);return v?JSON.parse(v):d}catch(e){return d}},
 set(k,v){try{localStorage.setItem("ss-"+k,JSON.stringify(v))}catch(e){}}};
 const fmt=(n,d=2)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
-function sharesText(ticker,amount){
+function sharesText(ticker,amount,shares){
   if(ticker==="현금"||ticker==="CASH")return "";
+  if(shares!=null&&shares>0)return Math.round(shares).toLocaleString("en-US")+"주";
   try{
     const q=LIVE.quotes[ticker]||LIVE.quotes[ticker.replace(".","-")];
     if(!q||!q.price)return "";
@@ -1484,8 +1486,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function combinedItems(){
   const map={};
   portfolios.filter(p=>p.on).forEach(p=>p.items.forEach(it=>{
-    const m=map[it.ticker]||(map[it.ticker]={ticker:it.ticker,amount:0,cost:0,hasCost:false});
+    const m=map[it.ticker]||(map[it.ticker]={ticker:it.ticker,amount:0,cost:0,hasCost:false,shares:null});
     m.amount+=+it.amount||0;
+    if(it.shares!=null)m.shares=(m.shares||0)+(+it.shares||0);
     if(it.cost!=null&&it.cost!==""){m.cost+=+it.cost||0;m.hasCost=true}
   }));
   return Object.values(map).sort((a,b)=>b.amount-a.amount);
@@ -1541,7 +1544,7 @@ function renderAsset(){
       return `<circle cx="66" cy="66" r="${R}" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="17" stroke-dasharray="${Math.max(dash-2,0)} ${C-dash+2}" stroke-dashoffset="${off}" transform="rotate(-90 66 66)"/>`}).join("")}</svg>
       <div class="dc">${won(total)}</div>`;
     $("comp-list").innerHTML=items.slice(0,11).map((it,i)=>
-      `<div class="comp-row"><i style="background:${PAL[i%PAL.length]}"></i><span class="ct">${esc(it.ticker)}</span><span class="cw">${fmt(it.amount/total*100,1)}%${sharesText(it.ticker,it.amount)?" · "+sharesText(it.ticker,it.amount):""}</span></div>`).join("");
+      `<div class="comp-row"><i style="background:${PAL[i%PAL.length]}"></i><span class="ct">${esc(it.ticker)}</span><span class="cw">${fmt(it.amount/total*100,1)}%${sharesText(it.ticker,it.amount,it.shares)?" · "+sharesText(it.ticker,it.amount,it.shares):""}</span></div>`).join("");
     const annualDiv=items.reduce((sum,it)=>sum+it.amount*(DIVY[it.ticker]||0)/100,0);
     $("stat-div-y").textContent=won(annualDiv);
     const costAll=items.filter(it=>it.hasCost).reduce((sum,it)=>sum+it.cost,0);
@@ -3493,6 +3496,22 @@ var _renderAssetV2=renderAsset;
 renderAsset=function(){_renderAssetV2();renderClubV2();renderDividendList();decorateLogos()};
 renderAsset();
 
+/* 키보드가 올라오면 시트를 키보드 위로 올린다 (검색 결과 가림 방지) */
+(function(){
+  var vv=window.visualViewport;if(!vv)return;
+  function fitSheet(){
+    var sheet=$("sheet");if(!sheet)return;
+    var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+    sheet.style.bottom=kb+"px";
+    sheet.style.maxHeight=Math.round(vv.height*0.94)+"px";
+  }
+  vv.addEventListener("resize",fitSheet);
+  vv.addEventListener("scroll",fitSheet);
+  document.addEventListener("focusin",function(e){
+    if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setTimeout(fitSheet,60)});
+  document.addEventListener("focusout",function(){setTimeout(fitSheet,60)});
+})();
+
 /* empty slot -> global symbol search sheet */
 var ROLE_KO2={ST:"공격수",CAM:"공격형 미드필더",CM:"미드필더",WB:"윙백",CB:"수비수",GK:"골키퍼"};
 function recLabel(t,name,type){
@@ -4034,7 +4053,7 @@ function renderHoldings(){
     return '<div class="watch-row" data-holding="'+esc(x.ticker)+'">'+logoHTML(x.ticker)+
      '<div class="watch-main"><div class="watch-tk">'+esc(x.ticker)+'</div>'+
      '<div class="watch-nm">'+esc((q&&q.name)||x.ticker)+
-     (sharesText(x.ticker,x.amount)?' · '+sharesText(x.ticker,x.amount):"")+'</div></div>'+
+     (sharesText(x.ticker,x.amount,x.shares)?' · '+sharesText(x.ticker,x.amount,x.shares):"")+'</div></div>'+
      '<div class="watch-spark">'+(pts?sparkSVG(pts,120,30):"")+'</div>'+
      '<div class="watch-price">'+right+'</div></div>';
   }).join(""):'<div class="watch-row"><span class="sub">스쿼드에 선수를 배치하면 여기에 나옵니다.</span></div>';
@@ -4262,6 +4281,57 @@ if(assetTab&&club){
       savePorts();
     }
   }catch(e){}
+  /* 가이드 구성은 정수 주로 나눈다. 남는 돈은 현금(GK)으로. */
+  function guideAlloc(plan,total){
+    var fx=fxRate(),leftover=0,items=[];
+    plan.items.forEach(function(it,i){
+      var alloc=Math.round(total*it[1]/100);
+      if(it[0]==="현금"){items.push({ticker:it[0],target:it[1],amount:alloc,cost:alloc,slot:i,roleOverride:it[3],shares:null});return}
+      var q=null;try{q=LIVE.quotes[it[0]]||LIVE.quotes[it[0].replace(".","-")]}catch(e){}
+      if(!q||!q.price){items.push({ticker:it[0],target:it[1],amount:alloc,cost:alloc,slot:i,roleOverride:it[3],shares:null});return}
+      var sh=Math.floor(alloc/fx/q.price);
+      if(sh<=0){leftover+=alloc;return}
+      var amount=Math.round(sh*q.price*fx);
+      leftover+=alloc-amount;
+      items.push({ticker:it[0],target:it[1],amount:amount,cost:amount,slot:i,roleOverride:it[3],shares:sh});
+    });
+    if(leftover>0){
+      var gk=items.find(function(x){return x.roleOverride==="GK"});
+      if(gk){gk.amount+=leftover;gk.cost+=leftover;if(gk.ticker!=="현금")gk.shares=null}
+      else items.push({ticker:"현금",target:0,amount:leftover,cost:leftover,slot:10,roleOverride:"GK",shares:null});
+    }
+    var tot=items.reduce(function(a,x){return a+x.amount},0)||1;
+    items.forEach(function(x){x.target=Math.round(x.amount/tot*1000)/10});
+    return items;
+  }
+  /* 이미 만든 가이드 포트도 한 번 정수 주로 정리 (총액 유지, 잔돈은 현금).
+     시세가 로드된 뒤에 실행한다. */
+  (function(){
+    if(store.get("int-shares-v48",false))return;
+    var tries=0;
+    var timer=setInterval(function(){
+      tries++;
+      var ready=false;
+      try{ready=!!(LIVE.ok&&LIVE.quotes&&LIVE.quotes["NVDA"])}catch(e){}
+      if(!ready&&tries<40)return;
+      clearInterval(timer);
+      store.set("int-shares-v48",true);
+      if(!ready)return;
+      var changed=false;
+      portfolios.forEach(function(p){
+        if(!(p.guide||p.name==="가이드 포트")||!p.items||!p.items.length)return;
+        var total=p.items.reduce(function(a,x){return a+(+x.amount||0)},0);
+        var plan={items:p.items.map(function(x){
+          return [x.ticker,total?x.amount/total*100:0,"",x.roleOverride||"CM"]})};
+        var alloc=guideAlloc(plan,total);
+        alloc.forEach(function(a){
+          var orig=p.items.find(function(x){return x.ticker===a.ticker});
+          if(orig&&orig.slot!=null)a.slot=orig.slot});
+        p.items=alloc;changed=true;
+      });
+      if(changed){savePorts();renderAsset()}
+    },400);
+  })();
   function startGuide(){
     var step=0,answers=[];
     function renderStep(){
@@ -4301,9 +4371,11 @@ if(assetTab&&club){
       openSheet('<h2 style="margin-top:2px">'+plan.name+'</h2>'+
        '<p class="sub">'+plan.desc+' 포메이션 '+plan.formation+' · '+
        (uiMode()==="formation"?"포메이션 모드":"일반 주식형 모드")+'</p>'+
-       '<div style="margin-top:14px">'+plan.items.map(function(it){
-         return '<div class="kv"><span>'+it[0]+' <span class="sub">'+it[2]+'</span></span><span>'+it[1]+'% · '+
-          won(Math.round(total*it[1]/100))+'</span></div>'}).join("")+'</div>'+
+       '<div style="margin-top:14px">'+guideAlloc(plan,total).map(function(it){
+         return '<div class="kv"><span>'+it.ticker+' <span class="sub">'+
+          (it.shares?it.shares.toLocaleString("en-US")+"주":"현금")+'</span></span><span>'+it.target+'% · '+
+          won(it.amount)+'</span></div>'}).join("")+'</div>'+
+       '<p class="sub" style="margin-top:8px">정수 주로 나눈 구성이라 남는 돈은 현금으로 들어가요.</p>'+
        '<p class="sub" style="margin-top:12px">공부용 예시 구성이에요. 실제 매수가 아니고, 만든 뒤에 종목·비중을 자유롭게 바꾸거나 초기화할 수 있어요.</p>'+
        '<button class="guide-opt" id="guide-make" style="text-align:center;background:#FFFFFF;color:#0D0E10">이 포트로 시작하기 ›</button>'+
        '<button class="guide-opt" id="guide-retry" style="text-align:center">다시 하기</button>');
@@ -4313,9 +4385,7 @@ if(assetTab&&club){
           if(!portfolios[i].items||!portfolios[i].items.length)portfolios.splice(i,1);
         var taken=portfolios.some(function(p){return p.name==="내 스쿼드"});
         portfolios.push({name:taken?"내 스쿼드 2":"내 스쿼드",guide:true,on:true,formation:plan.formation,
-          items:plan.items.map(function(it,i){
-            var amount=Math.round(total*it[1]/100);
-            return {ticker:it[0],target:it[1],amount:amount,cost:amount,slot:i,roleOverride:it[3]}})});
+          items:guideAlloc(plan,total)});
         selPort=portfolios.length-1;
         store.set("selPort",selPort);savePorts();closeSheet();renderAsset();
         if(uiMode()==="formation")openPort("formation");
@@ -4447,7 +4517,7 @@ if(assetTab&&club){
       }).join("");
       /* 종목 수가 적으면(11개 이하, 포메이션 한 팀) 기타로 묶지 않고 티커를 전부 표시한다 */
       var legend=items.slice(0,11).map(function(it,i){
-        return {tk:it.ticker+(sharesText(it.ticker,it.amount)?" "+sharesText(it.ticker,it.amount):""),
+        return {tk:it.ticker+(sharesText(it.ticker,it.amount,it.shares)?" "+sharesText(it.ticker,it.amount,it.shares):""),
           pct:it.amount/total*100,col:PAL[i%PAL.length]}});
       if(items.length>11)legend.push({tk:"기타 "+(items.length-11)+"종목",
         pct:items.slice(11).reduce(function(a,x){return a+x.amount},0)/total*100,col:"#8B95A1"});
