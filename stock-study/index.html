@@ -1020,7 +1020,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v3.3";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v3.4";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
@@ -3109,9 +3109,12 @@ var NAMES={AAPL:"Apple",MSFT:"Microsoft",GOOGL:"Alphabet",AMZN:"Amazon",META:"Me
  SCHD:"Schwab Dividend",O:"Realty Income",KO:"Coca-Cola","BRK.B":"Berkshire Hathaway",PLTR:"Palantir",RKLB:"Rocket Lab",
  VOO:"Vanguard S&P 500",QQQ:"Invesco QQQ",SGOV:"iShares 0-3M Treasury",MAIN:"Main Street",JEPI:"JPMorgan Equity Premium"};
 (window.__squadCandidates||[]).forEach(function(c){NAMES[c[0]]=c[1]});
+var DEFAULT_WATCH=[{name:"기본",items:["AAPL","MSFT","NVDA","GOOGL","AMZN","META","AVGO",
+ "TSLA","BRK.B","LLY","JPM","V","MA","UNH","XOM"]}];
+window.__defaultWatch=DEFAULT_WATCH;
 var watch=store.get("watchlist-v2",null);
-if(!watch||!Array.isArray(watch)){
-  watch=[{name:"관심종목",items:[]}];
+if(!watch||!Array.isArray(watch)||!watch.length){
+  watch=JSON.parse(JSON.stringify(DEFAULT_WATCH));
   store.set("watchlist-v2",watch);
 }
 var watchSec=document.createElement("div");watchSec.id="watchlist";
@@ -3476,27 +3479,42 @@ function applyMetrics(m,src,msg){
                    :"불러올 재무 데이터가 없어요. 직접 입력하세요.";
 }
 function loadCalc(ticker,msg){
-  ticker=ticker.trim().toUpperCase();if(!ticker)return;
+  ticker=(ticker||"").trim().toUpperCase();
+  if(!ticker){msg.textContent="티커를 입력하세요. 예: AAPL";return}
   msg.textContent=ticker+" 불러오는 중…";
   var key=store.get("finnhub-key","");
+  var manual=function(extra){
+    msg.textContent=(extra?extra+" ":"")+
+      "EPS·PER·BVPS·FCF는 직접 입력하세요. (연구실 설정에 Finnhub 키를 넣으면 자동 입력돼요)";
+  };
+  var priceOnly=function(price,src){
+    var n=0;
+    if(setField("f-price",price))n++;
+    if(setField("g-price",price))n++;
+    if(setField("d-price",price))n++;
+    if(n)manual(src+" 현재가 $"+fmt(price)+"만 불러왔어요.");
+    else manual("불러올 현재가가 없어요. 현재가부터 직접 입력하세요.");
+  };
   var yahoo=function(){
-    var target="https://query1.finance.yahoo.com/v10/finance/quoteSummary/"+
-      encodeURIComponent(ticker)+"?modules=price,summaryDetail,defaultKeyStatistics,financialData";
+    /* Yahoo quoteSummary now requires a crumb (401), so use the delayed
+       snapshot already loaded in the app first, then the spark proxy. */
+    var q=LIVE.quotes[ticker]||LIVE.quotes[ticker.replace(/^([A-Z]+)\.([A-Z])$/,"$1-$2")];
+    if(q&&q.price){priceOnly(q.price,"지연 시세");return}
+    var sym=ticker.replace(/^([A-Z]+)\.([A-Z])$/,"$1-$2");
+    var target="https://query1.finance.yahoo.com/v7/finance/spark?symbols="+
+      encodeURIComponent(sym)+"&range=5d&interval=1d";
     var ctl=new AbortController();setTimeout(function(){ctl.abort()},12000);
     fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(target),{signal:ctl.signal})
      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
      .then(function(d){
-       var r=d.quoteSummary&&d.quoteSummary.result&&d.quoteSummary.result[0];
-       if(!r)throw new Error("empty");
-       var ks=r.defaultKeyStatistics||{},fd=r.financialData||{},sd=r.summaryDetail||{},pr=r.price||{};
-       var shares=raw(ks.sharesOutstanding),fcf=raw(fd.freeCashflow);
-       applyMetrics({
-         price:raw(pr.regularMarketPrice)||raw(fd.currentPrice),
-         eps:raw(ks.trailingEps),per:raw(sd.trailingPE),bvps:raw(ks.bookValue),
-         fcf:(fcf!=null&&shares)?fcf/shares:null,
-         growth:raw(fd.earningsGrowth)!=null?raw(fd.earningsGrowth)*100:null
-       },"Yahoo Finance",msg);
-     }).catch(function(){msg.textContent="연동 실패 · 현재가·EPS·PER·BVPS·FCF를 직접 입력하세요."});
+       var item=d.spark&&d.spark.result&&d.spark.result[0];
+       var resp=item&&item.response&&item.response[0];
+       var price=resp&&resp.meta&&resp.meta.regularMarketPrice;
+       if(!price)throw new Error("empty");
+       priceOnly(price,"Yahoo Finance");
+     }).catch(function(){
+       msg.textContent="연동 실패 · 현재가·EPS·PER·BVPS·FCF를 직접 입력하세요.";
+     });
   };
   if(!key){yahoo();return}
   Promise.all([
@@ -3722,12 +3740,17 @@ function moveInd(){
 tabbar.addEventListener("click",function(){requestAnimationFrame(moveInd)});
 window.addEventListener("resize",moveInd);
 
-/* migrate untouched hardcoded watch defaults -> single empty group */
+/* migrate only untouched defaults -> [기본] big-tech 15.
+   Any user-modified groups/items are preserved as-is. */
 try{
   var w=window.__watch;
-  if(w&&w.length===3&&w[0].name==="빅테크"&&w[1].name==="배당·방어"&&w[2].name==="성장·테마"&&
-     w[0].items.join()==="AAPL,MSFT,GOOGL,AMZN"&&w[2].items.join()==="NVDA,TSLA,PLTR,RKLB"){
-    window.__watch=[{name:"관심종목",items:[]}];
+  var untouched3=w&&w.length===3&&w[0].name==="빅테크"&&w[1].name==="배당·방어"&&w[2].name==="성장·테마"&&
+     w[0].items.join()==="AAPL,MSFT,GOOGL,AMZN"&&
+     w[1].items.join()==="SCHD,O,KO,BRK.B"&&
+     w[2].items.join()==="NVDA,TSLA,PLTR,RKLB";
+  var untouchedEmpty=w&&w.length===1&&w[0].name==="관심종목"&&!w[0].items.length;
+  if((untouched3||untouchedEmpty)&&window.__defaultWatch){
+    window.__watch=JSON.parse(JSON.stringify(window.__defaultWatch));
     store.set("watchlist-v2",window.__watch);
     if(window.__renderWatch)window.__renderWatch();
   }
