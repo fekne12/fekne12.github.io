@@ -2230,7 +2230,7 @@ function openEditSheet(ticker){
    </div>
    <label>포지션 역할</label>
    <select id="ew-role">${Object.keys(ROLE_KO).map(r=>`<option value="${r}" ${recOf(ticker)===r?"selected":""}>${ROLE_KO[r]} (${r})</option>`).join("")}</select>
-   <div class="sheet-actions"><button class="remove" id="ew-remove">빼기</button><button class="save" id="ew-save">저장</button></div>`);
+   <div class="sheet-actions"><button class="remove" id="ew-remove">이 종목 삭제</button><button class="save" id="ew-save">저장</button></div>`);
   const range=$("ew-range"),amount=$("ew-amount");
   range.addEventListener("input",()=>{
     $("ew-pct").textContent=range.value+"%";
@@ -2677,12 +2677,85 @@ $("tabbar").addEventListener("click",e=>{
   const end=()=>{
     if(startY==null)return;
     sheet.style.transform="";
-    if(dy>90)closeSheet();
+    if(dy>80)closeSheet();
     startY=null;dy=0;
   };
   sheet.addEventListener("pointerup",end);
   sheet.addEventListener("pointercancel",end);
 })();
+})();
+</script>
+
+
+<style>
+/* v1.3 UX fixes */
+body,#sheet{overscroll-behavior-y:contain}
+#sheet-grab{touch-action:none;cursor:grab;padding:6px 0}
+.fab-add{display:none!important}
+.sheet-actions{flex-wrap:wrap}
+.sheet-actions .remove{order:2;flex-basis:100%;background:#F04452;color:#fff}
+#sheet-close{position:absolute;top:10px;right:14px;width:34px;height:34px;border-radius:50%;
+ border:0;background:#EEF1F4;color:#4E5968;font-size:16px;font-weight:800;cursor:pointer;z-index:5;
+ display:none;align-items:center;justify-content:center}
+#sheet.open #sheet-close{display:flex}
+</style>
+<script>
+/* v1.3 UX fixes: back button, sheet close, no duplicate form */
+(function(){
+"use strict";
+document.querySelectorAll(".fab-add").forEach(el=>el.remove());
+const sheet=$("sheet");
+const x=document.createElement("button");x.id="sheet-close";x.textContent="✕";x.setAttribute("aria-label","닫기");
+sheet.appendChild(x);x.addEventListener("click",()=>closeSheet());
+
+/* history stack for sheet/detail/port */
+const stack=[];let popping=false;
+function pushModal(type){
+  if(stack[stack.length-1]===type)return;
+  stack.push(type);
+  try{history.pushState({modal:type},"")}catch(e){}
+}
+function dropModal(type){
+  const i=stack.lastIndexOf(type);
+  if(i<0)return false;
+  stack.splice(i,1);
+  if(!popping){popping=true;try{history.back()}catch(e){popping=false}}
+  return true;
+}
+window.addEventListener("popstate",()=>{
+  if(popping){popping=false;return}
+  const top=stack.pop();if(!top)return;
+  popping=true;
+  if(top==="sheet")_closeSheetRaw();
+  else if(top==="detail")_closeDetailRaw();
+  else if(top==="port")_closePortRaw();
+  popping=false;
+});
+const _openSheet=openSheet,_closeSheetRaw0=closeSheet;
+window.openSheet=function(html){const was=sheet.classList.contains("open");_openSheet(html);if(!was)pushModal("sheet")};
+function _closeSheetRaw(){_closeSheetRaw0()}
+window.closeSheet=function(){if(!popping)dropModal("sheet");_closeSheetRaw()};
+const _openDetail=openDetail,_closeDetail0=closeDetail;
+window.openDetail=function(s){const was=$("detail-view").style.display==="block";_openDetail(s);if(!was)pushModal("detail")};
+function _closeDetailRaw(){_closeDetail0()}
+window.closeDetail=function(){if(!popping)dropModal("detail");_closeDetailRaw()};
+const _openPort2=openPort,_closePort0=closePort;
+window.openPort=function(pane){const was=$("port-view").style.display==="block";_openPort2(pane);if(!was)pushModal("port")};
+function _closePortRaw(){_closePort0()}
+window.closePort=function(){if(!popping)dropModal("port");_closePortRaw()};
+
+/* swipe down from grab/header */
+let sy=null,dy=0;
+const grab=$("sheet-grab");
+[grab].forEach(el=>{
+ el.addEventListener("touchstart",e=>{sy=e.touches[0].clientY;dy=0},{passive:true});
+ el.addEventListener("touchmove",e=>{
+   if(sy==null)return;dy=e.touches[0].clientY-sy;
+   if(dy>0){sheet.style.transform="translateY("+dy+"px)";e.preventDefault()}
+ },{passive:false});
+ const end=()=>{sheet.style.transform="";if(dy>80)closeSheet();sy=null;dy=0};
+ el.addEventListener("touchend",end);el.addEventListener("touchcancel",end);
+});
 })();
 </script>
 
