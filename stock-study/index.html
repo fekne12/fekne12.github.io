@@ -561,7 +561,7 @@ body,input,button,select{font-variant-numeric:tabular-nums}
 .watch-nm{font-size:12px;color:#8B95A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .watch-spark{flex:1;min-width:52px}
 .watch-spark svg{width:100%;height:30px;display:block}
-.watch-price{flex:0 0 82px;text-align:right}
+.watch-price{flex:0 0 98px;text-align:right}
 .watch-price b{display:block;font-size:15px;color:#FFFFFF}
 .watch-price span{font-size:12.5px;font-weight:700}
 .watch-del{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#0D0E10;color:#8B95A1;font-size:15px;cursor:pointer}
@@ -835,6 +835,13 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .fa-chart{margin-top:16px;background:#0D0E10;border:1px solid #262930;border-radius:14px;padding:12px 8px 6px}
 .fa-chart svg{display:block;width:100%;height:auto}
 .fa-chart .fa-cap{font-size:11.5px;color:#8B95A1;line-height:1.55;padding:4px 6px 6px}
+/* v4.2: cash covers empty DF/GK, guide full XI, formation reset */
+.slot.cash-cover .jersey{opacity:.92;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.slot.cash-cover .s-lab{color:#FFE9A8}
+.tool-btn.danger{color:#FF8A94;border-color:rgba(240,68,82,.45)}
+.watch-price .weight-neutral{color:#8B95A1!important;font-weight:700}
+.guide-edit-note{margin-top:10px;background:rgba(0,200,117,.12);border:1px solid rgba(0,200,117,.35);
+ color:#D7F5E8;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -1067,7 +1074,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.1";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.2";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
@@ -2110,6 +2117,10 @@ function statsOf(items){
   return {atk,def,bal,divY,w};
 }
 function coachText(st){
+  /* 실제 포지션 구성을 먼저 본다: 수비·골키퍼가 없는데 "고르게 잡혔다"고 하면 안 된다 */
+  if(st.w.DF+st.w.GK<10)return "공격수·미드필더만 있고 <b>수비수·골키퍼가 비어 있어요</b> (DF "+Math.round(st.w.DF)+"% · GK "+Math.round(st.w.GK)+"%). 하락장이 오면 막아줄 선수가 없으니 SCHD·O 같은 수비수나 현금(GK)을 15% 이상 채워보세요.";
+  if(st.w.FW<10)return "수비는 있는데 <b>공격수가 비어 있어요</b> (FW "+Math.round(st.w.FW)+"%). 성장주 공격수를 조금 넣어 화력을 만들어보세요.";
+  if(st.w.MF<10)return "<b>미드필더가 비어 있어요</b> (MF "+Math.round(st.w.MF)+"%). 빅테크·지수 같은 미드필더가 있어야 공격과 수비가 연결됩니다.";
   if(st.w.FW>=45)return "공격수 비중 <b>"+Math.round(st.w.FW)+"%</b>로 화력은 최고지만 수비가 비어있어요. 하락장 대비해 DF(배당)나 GK(현금)를 15% 이상 채워보세요.";
   if(st.w.DF+st.w.GK>=50)return "수비가 단단해요. 대신 성장 동력이 약하니 MF(빅테크·지수) 비중을 조금 올려 균형을 맞춰보세요.";
   if(st.bal<45)return "한쪽으로 쏠려 있어요. 종목 수보다 포지션 분산이 먼저예요. 부족한 포지션부터 채워보세요.";
@@ -2344,6 +2355,8 @@ $("pp-formation").addEventListener("click",e=>{
   const ratio=Math.abs(dd)/Math.abs(c.sp);
   const grade=ratio<=.5?"S":ratio<=.75?"A":ratio<=.95?"B":ratio<=1.15?"C":"F";
   const word=grade==="S"?"클린시트!":grade==="A"?"철벽 수비":grade==="B"?"선방했어요":grade==="C"?"실점이 많아요":"대량 실점…";
+  if(!rows.length){openSheet('<h2>위기 방어전</h2><p class="sub">먼저 종목을 배치해주세요. 현재 포트 구성을 그대로 반영해 계산해요.</p>');return}
+  const cashW=rows.filter(r=>["SGOV","BIL","SHY","현금","CASH"].includes(r.t)).reduce((sum,r)=>sum+r.w,0);
   const mvp=rows.slice().sort((a,b2)=>b2.sh-a.sh)[0];
   const worst=rows.slice().sort((a,b2)=>(a.w*a.sh)-(b2.w*b2.sh))[0];
   const fb=grade==="S"||grade==="A"?"수비가 단단해요. 위기 때 리밸런싱으로 공격수를 싸게 사면 됩니다.":
@@ -2353,6 +2366,7 @@ $("pp-formation").addEventListener("click",e=>{
   openSheet(`<div class="sub">위기 방어전 · ${c.name}</div>
    <div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div class="grade-big">${grade}</div>
    <div><div style="font-size:19px;font-weight:800">${word}</div><div class="sub">예상 낙폭 ${dd.toFixed(1)}%</div></div></div>
+   <p class="sub" style="margin-top:10px">현재 포트 구성(${rows.length}개 종목) 비중을 그대로 반영했어요. 현금성 비중 <b>${cashW.toFixed(1)}%</b>는 충격 ${ci===2?"-2":"0"}%로 계산합니다.</p>
    <div style="margin-top:16px">${bar("내 스쿼드",dd,"#ff6961")}${bar("S&P 500",c.sp,"#8B95A1")}</div>
    <div class="coach" style="margin-top:6px"><b>MVP</b> ${esc(mvp.t)} (${mvp.sh}%) · <b>워스트</b> ${esc(worst.t)} (${worst.sh}%, 비중 ${worst.w.toFixed(0)}%)<br>${fb}</div>
    <p class="note">과거 데이터 및 포지션 성격 기반의 재미·공부용 추정치입니다.</p>`);
@@ -2555,6 +2569,9 @@ function statsLight(items,total){
   const bal=items.length?Math.round(Math.max(0,Math.min(100,(1-hhi)*115-Math.abs(w.FW-(w.DF+w.GK))*.25))):0;
   let coach;
   if(!items.length)coach="아래 종목 패널에서 선수를 끌어다 놓거나 더블탭하면 추천 자리에 배치돼요.";
+  else if(w.DF+w.GK<10)coach=`공격수·미드필더만 있고 수비수·골키퍼가 비어 있어요 (DF ${Math.round(w.DF)}% · GK ${Math.round(w.GK)}%). 하락장이 오면 막아줄 선수가 없으니 SCHD·O 같은 수비수나 현금(GK)을 15% 이상 채워보세요.`;
+  else if(w.FW<10)coach=`수비는 있는데 공격수가 비어 있어요 (FW ${Math.round(w.FW)}%). 성장주 공격수를 조금 넣어 화력을 만들어보세요.`;
+  else if(w.MF<10)coach=`미드필더가 비어 있어요 (MF ${Math.round(w.MF)}%). 빅테크·지수 같은 미드필더가 있어야 공격과 수비가 연결됩니다.`;
   else if(w.FW>=45)coach=`공격수 비중 ${Math.round(w.FW)}%로 화력은 최고지만 수비가 비어있어요. 하락장 대비 DF(배당)나 GK(현금)를 15% 이상 채워보세요.`;
   else if(w.DF+w.GK>=50)coach="수비가 단단해요. 대신 성장 동력이 약하니 MF(빅테크·지수)를 조금 올려 균형을 맞춰보세요.";
   else if(bal<45)coach="한쪽으로 쏠려 있어요. 종목 수보다 포지션 분산이 먼저예요. 부족한 포지션부터 채워보세요.";
@@ -2587,10 +2604,21 @@ window.renderFormation=function(){
   const items=p.items,total=items.reduce((s,x)=>s+(+x.amount||0),0);
   const st=statsLight(items,total);
   const slots=FORMATIONS[p.formation].slots;
+  const cashAmt=items.filter(x=>["현금","CASH","SGOV","BIL","SHY"].includes(x.ticker))
+    .reduce((sum,x)=>sum+(+x.amount||0),0);
+  const cashPct=total?cashAmt/total*100:0;
   const slotHTML=slots.map((s,i)=>{
     const it=items.find(x=>x.slot===i);
-    if(!it)return `<button class="slot empty" data-slot="${i}" data-role="${s[0]}" style="left:${s[1]}%;top:${s[2]}%">
+    if(!it){
+      /* 현금 비중이 크면 현금이 수비수·골키퍼 역할까지 맡은 것으로 표시해
+         포메이션에 빈 자리가 없게 한다. 눌러서 실제 종목을 넣을 수도 있다. */
+      if(cashPct>=10&&(ROLE_GROUP[s[0]]==="DF"||s[0]==="GK"))
+        return `<button class="slot empty cash-cover" data-slot="${i}" data-role="${s[0]}" style="left:${s[1]}%;top:${s[2]}%" aria-label="현금이 ${ROLE_KO[s[0]]} 역할, 눌러서 종목 추가">
+          ${jerseySVG(ROLE_GROUP[s[0]])}<div class="s-lab">현금 ${s[0]==="GK"?"GK":"수비"}</div>
+          <div class="s-w">${fmt(cashPct,0)}%</div></button>`;
+      return `<button class="slot empty" data-slot="${i}" data-role="${s[0]}" style="left:${s[1]}%;top:${s[2]}%">
       <span class="empty-dot">${s[0]}</span><div class="s-lab">${ROLE_KO[s[0]]}</div></button>`;
+    }
     const pct=total?it.amount/total*100:0;
     const rec=recOf(it.ticker),advanced=ROLE_GROUP[rec]==="MF"&&pct>=35;
     return `<div class="slot ${advanced?"advanced":""} ${chemOf(it.ticker,items)}" role="button" tabindex="0" aria-label="${esc(it.ticker)} 수정" data-slot="${i}" data-filled="${esc(it.ticker)}" style="left:${s[1]}%;top:${s[2]}%">
@@ -2609,8 +2637,10 @@ window.renderFormation=function(){
    </div><div class="builder-tools">
     <button class="tool-btn" id="form-change">포메이션 변경</button>
     <button class="tool-btn" id="port-rename">이름</button>
+    <button class="tool-btn danger" id="port-reset">초기화</button>
     <button class="tool-btn" id="port-delete">삭제</button>
    </div></div>
+   ${p.name==="가이드 포트"?'<div class="guide-edit-note">가이드로 짠 포트예요. 마음에 안 들면 유니폼을 눌러 비중·역할을 바꾸고, ✕로 빼고, 아래 종목 패널에서 추가하세요. 전부 비우려면 위 <b>초기화</b>를 누르면 됩니다.</div>':""}
    <div class="pitch2" id="pitch2">
     <div class="pl pl-outer"></div><div class="pl pl-half"></div><div class="pl pl-circle"></div>
     <div class="pl pl-box-t"></div><div class="pl pl-box-b"></div>
@@ -2759,6 +2789,13 @@ function bindBuilder(){
   if(rn)rn.onclick=()=>{
     const p=portfolios[selPort],name=prompt("스쿼드 이름",p.name);
     if(name&&name.trim()){p.name=name.trim();savePorts();renderAsset();$("port-name").textContent=p.name}
+  };
+  const rst=$("port-reset");
+  if(rst)rst.onclick=()=>{
+    const p=portfolios[selPort];if(!p)return;
+    if(!p.items.length){alert("이미 비어 있어요.");return}
+    if(!confirm("'"+p.name+"' 포메이션을 초기화할까요?\n배치한 종목이 전부 비워집니다. (포트 자체는 남아요)"))return;
+    p.items=[];savePorts();renderAsset();renderFormation();renderFeed();
   };
   const del=$("port-delete");
   if(del)del.onclick=()=>{
@@ -3887,9 +3924,9 @@ function renderHoldings(){
     var right=holdMode==="quote"
       ?'<b>'+(price?"$"+fmt(price):"시세 없음")+'</b>'+(pct!=null?'<span class="'+(pct>=0?"up":"down")+'">'+
         (pct>=0?"+":"")+fmt(pct)+'%</span>':"")
-      :'<b>'+(store.get("hide-amount",false)?"*".repeat(won(x.amount).length):won(x.amount))+'</b><span class="'+
-        (profitPct==null?"":profitPct>=0?"up":"down")+'">'+fmt(weight,1)+'%'+
-        (profitPct==null?"":" · "+(profitPct>=0?"+":"")+fmt(profitPct,1)+"%")+'</span>';
+      :'<b>'+(store.get("hide-amount",false)?"*".repeat(won(x.amount).length):won(x.amount))+'</b>'+
+        '<span class="weight-neutral">비중 '+fmt(weight,1)+'%</span>'+(profitPct==null?"":" · ")+
+        (profitPct==null?"":'<span class="'+(profitPct>=0?"up":"down")+'">수익 '+(profitPct>=0?"+":"")+fmt(profitPct,1)+'%</span>');
     return '<div class="watch-row" data-holding="'+esc(x.ticker)+'">'+logoHTML(x.ticker)+
      '<div class="watch-main"><div class="watch-tk">'+esc(x.ticker)+'</div>'+
      '<div class="watch-nm">'+esc((q&&q.name)||x.ticker)+'</div></div>'+
@@ -3932,18 +3969,18 @@ function moveInd(){
 tabbar.addEventListener("click",function(){requestAnimationFrame(moveInd)});
 window.addEventListener("resize",moveInd);
 
-/* migrate only untouched defaults -> [기본] big-tech 15.
-   Any user-modified groups/items are preserved as-is. */
+/* v4.2 강제 정리: 옛 기본 그룹(빅테크/배당·방어/성장·테마 등)을 제거하고
+   [기본] 하나에 주요 주식 15개만 남긴다. 한 번만 실행하고, 이후 사용자가
+   [+ 새그룹]으로 만든 그룹은 보존한다. */
 try{
-  var w=window.__watch;
-  var untouched3=w&&w.length===3&&w[0].name==="빅테크"&&w[1].name==="배당·방어"&&w[2].name==="성장·테마"&&
-     w[0].items.join()==="AAPL,MSFT,GOOGL,AMZN"&&
-     w[1].items.join()==="SCHD,O,KO,BRK.B"&&
-     w[2].items.join()==="NVDA,TSLA,PLTR,RKLB";
-  var untouchedEmpty=w&&w.length===1&&w[0].name==="관심종목"&&!w[0].items.length;
-  if((untouched3||untouchedEmpty)&&window.__defaultWatch){
-    window.__watch=JSON.parse(JSON.stringify(window.__defaultWatch));
+  if(!store.get("watch-reset-v42",false)&&window.__defaultWatch){
+    /* renderWatch 클로저가 같은 배열을 보므로 제자리에서 교체한다 */
+    var fresh=JSON.parse(JSON.stringify(window.__defaultWatch));
+    window.__watch.length=0;
+    fresh.forEach(function(g){window.__watch.push(g)});
+    window.__watchSelGroup=0;
     store.set("watchlist-v2",window.__watch);
+    store.set("watch-reset-v42",true);
     if(window.__renderWatch)window.__renderWatch();
   }
 }catch(e){}
@@ -3960,7 +3997,7 @@ if(watchSec){
     window.__watchSelGroup=selGroup;
     pills.innerHTML=w.map(function(g,i){
       return '<button data-wp="'+i+'" class="'+(i===selGroup?"on":"")+'">'+esc(g.name)+'</button>'}).join("")+
-      '<button class="wp-add" id="wp-add">+ 그룹</button>'+
+      '<button class="wp-add" id="wp-add">+ 새그룹</button>'+
       '<button id="watch-search-btn" aria-label="종목 검색">⌕ 검색</button>';
     document.querySelectorAll("#watch-groups .watch-group").forEach(function(el,i){
       el.style.display=(i===selGroup)?"":"none"});
@@ -4045,13 +4082,49 @@ if(assetTab&&club){
       ["매달 배당 현금이 좋아요",0],["배당과 성장을 반반요",1],["배당보다 주가 성장이요",2]]},
     {q:"종목은 어떻게 담고 싶어요?",opts:[
       ["넓게 분산해서 안전하게요",0],["핵심 종목 몇 개로요",1],["확신 있는 곳에 집중요",2]]}];
+  /* 가이드 포트는 포메이션 11자리를 전부 채운다 (공격형도 수비·골키퍼 포함).
+     items 순서 = 포메이션 슬롯 순서, [티커, 비중%, 역할명, 역할코드] */
   var GUIDE_PLANS=[
     {name:"철벽 배당형",formation:"5-3-2",desc:"수비를 두껍게, 배당과 현금으로 버티는 형이에요.",
-     items:[["SCHD",30],["O",20],["VOO",20],["MSFT",15],["SGOV",15]]},
+     items:[["MSFT",7,"공격수","ST"],["AAPL",7,"공격수","ST"],["VOO",12,"미드필더","CM"],
+      ["JEPI",8,"미드필더","CM"],["JEPQ",6,"미드필더","CM"],["O",10,"윙백","WB"],
+      ["SCHD",14,"수비수","CB"],["KO",7,"수비수","CB"],["BRK.B",8,"수비수","CB"],
+      ["MAIN",6,"윙백","WB"],["SGOV",15,"골키퍼","GK"]]},
     {name:"밸런스형",formation:"4-2-3-1",desc:"공격과 수비가 고른 기본형이에요.",
-     items:[["VOO",30],["MSFT",20],["AAPL",15],["SCHD",15],["NVDA",10],["SGOV",10]]},
-    {name:"공격 성장형",formation:"4-3-3",desc:"성장주 화력을 앞세우는 형이에요. 흔들림은 감수해야 해요.",
-     items:[["NVDA",25],["MSFT",20],["AVGO",15],["GOOGL",15],["AMZN",15],["QQQ",10]]}];
+     items:[["NVDA",12,"공격수","ST"],["AVGO",10,"공격형 미드필더","CAM"],
+      ["GOOGL",10,"공격형 미드필더","CAM"],["AMZN",8,"공격형 미드필더","CAM"],
+      ["MSFT",12,"미드필더","CM"],["VOO",14,"미드필더","CM"],["O",6,"윙백","WB"],
+      ["SCHD",10,"수비수","CB"],["BRK.B",6,"수비수","CB"],["MAIN",4,"윙백","WB"],
+      ["SGOV",8,"골키퍼","GK"]]},
+    {name:"공격 성장형",formation:"4-3-3",desc:"성장주 화력을 앞세우되, 수비와 현금 골키퍼는 챙기는 형이에요.",
+     items:[["NVDA",16,"공격수","ST"],["TSLA",10,"공격수","ST"],["PLTR",10,"공격수","ST"],
+      ["AVGO",12,"미드필더","CM"],["MSFT",12,"미드필더","CM"],["QQQ",12,"미드필더","CM"],
+      ["O",5,"윙백","WB"],["SCHD",7,"수비수","CB"],["BRK.B",5,"수비수","CB"],
+      ["MAIN",3,"윙백","WB"],["현금",8,"골키퍼","GK"]]}];
+  /* 옛 가이드 포트(공격수만 있던 5~6종목 구성)는 총액을 유지한 채
+     11자리 구성으로 교체한다. 사용자가 이미 바꾼 포트는 건드리지 않는다. */
+  try{
+    var OLD_GUIDE_SETS=[
+      ["SCHD","O","VOO","MSFT","SGOV"],
+      ["VOO","MSFT","AAPL","SCHD","NVDA","SGOV"],
+      ["NVDA","MSFT","AVGO","GOOGL","AMZN","QQQ"]];
+    var migrated=false;
+    portfolios.forEach(function(p){
+      if(p.name!=="가이드 포트"||!p.items)return;
+      var tickers=p.items.map(function(x){return x.ticker}).sort().join(",");
+      var idx=OLD_GUIDE_SETS.findIndex(function(set){
+        return set.slice().sort().join(",")===tickers});
+      if(idx<0)return;
+      var plan=GUIDE_PLANS[idx];
+      var total=p.items.reduce(function(sum,x){return sum+(+x.amount||0)},0)||10000000;
+      p.formation=plan.formation;
+      p.items=plan.items.map(function(it,i){
+        var amount=Math.round(total*it[1]/100);
+        return {ticker:it[0],target:it[1],amount:amount,cost:amount,slot:i,roleOverride:it[3]}});
+      migrated=true;
+    });
+    if(migrated)savePorts();
+  }catch(e){}
   function startGuide(){
     var step=0,answers=[];
     function renderStep(){
@@ -4092,17 +4165,17 @@ if(assetTab&&club){
        '<p class="sub">'+plan.desc+' 포메이션 '+plan.formation+' · '+
        (uiMode()==="formation"?"포메이션 모드":"일반 주식형 모드")+'</p>'+
        '<div style="margin-top:14px">'+plan.items.map(function(it){
-         return '<div class="kv"><span>'+it[0]+'</span><span>'+it[1]+'% · '+
+         return '<div class="kv"><span>'+it[0]+' <span class="sub">'+it[2]+'</span></span><span>'+it[1]+'% · '+
           won(Math.round(total*it[1]/100))+'</span></div>'}).join("")+'</div>'+
-       '<p class="sub" style="margin-top:12px">공부용 예시 구성이에요. 실제 매수가 아니고, 만든 뒤에 자유롭게 바꿀 수 있어요.</p>'+
+       '<p class="sub" style="margin-top:12px">공부용 예시 구성이에요. 실제 매수가 아니고, 만든 뒤에 종목·비중을 자유롭게 바꾸거나 초기화할 수 있어요.</p>'+
        '<button class="guide-opt" id="guide-make" style="text-align:center;background:#FFFFFF;color:#0D0E10">이 포트로 시작하기 ›</button>'+
        '<button class="guide-opt" id="guide-retry" style="text-align:center">다시 하기</button>');
       $("guide-retry").addEventListener("click",startGuide);
       $("guide-make").addEventListener("click",function(){
         portfolios.push({name:"가이드 포트",on:true,formation:plan.formation,
-          items:plan.items.map(function(it){
+          items:plan.items.map(function(it,i){
             var amount=Math.round(total*it[1]/100);
-            return {ticker:it[0],target:it[1],amount:amount,cost:amount,slot:null}})});
+            return {ticker:it[0],target:it[1],amount:amount,cost:amount,slot:i,roleOverride:it[3]}})});
         selPort=portfolios.length-1;
         store.set("selPort",selPort);savePorts();closeSheet();renderAsset();
         if(uiMode()==="formation")openPort("formation");
