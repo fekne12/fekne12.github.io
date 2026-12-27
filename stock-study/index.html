@@ -143,6 +143,28 @@ section.tab{display:none}section.tab.on{display:block}
 #splash svg{width:112px;height:112px}
 #splash .sname{font-size:34px;font-weight:700;letter-spacing:-.02em}
 #splash .ssub{color:#98989f;font-size:15px;font-weight:500;margin-top:-14px}
+
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar{overflow:hidden;position:relative}
+.avatar .init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.asset-total{font-size:40px;font-weight:700;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
+.asset-profit{font-size:16px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.port-toggles{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.ptog{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--sub);border-radius:999px;padding:7px 8px 7px 13px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.ptog.on{color:#fff;border-color:#48484a}
+.ptog .dot{width:8px;height:8px;border-radius:50%;background:#48484a}
+.ptog.on .dot{background:var(--green)}
+.ptog .ren{color:var(--sub);padding:2px 5px;font-size:13px}
+.ptog.sel{outline:2px solid #48484a}
+.treemap2{display:flex;height:300px;border-radius:14px;overflow:hidden;margin-top:14px;gap:2px;background:#000}
+.tm-sec{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tm-sec .sec-lab{font-size:12px;color:#d8d8de;background:rgba(255,255,255,.08);padding:4px 8px;white-space:nowrap;overflow:hidden}
+.tm-tile{padding:10px;min-width:0;overflow:hidden;color:#fff}
+.tm-tile .a{font-weight:700;font-size:19px;white-space:nowrap}
+.tm-tile .b{font-size:16px;font-weight:600;white-space:nowrap}
+.tm-tile .c{font-size:13.5px;opacity:.9;white-space:nowrap;font-variant-numeric:tabular-nums}
+.div-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:17px}
+.div-line b{font-size:19px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -169,8 +191,6 @@ section.tab{display:none}section.tab.on{display:block}
   <div class="cards" id="index-cards"></div>
   <p class="note">지수·환율·위험지수는 공부용 샘플 데이터입니다. 실제 시세가 아닙니다.</p>
 
-  <h2>관심 종목<span class="sample">샘플</span></h2>
-  <div id="watch"></div>
 
   <h2>부자들의 포트폴리오</h2>
   <p class="sub">눌러서 보유 종목·비중·평단 추정을 봅니다.</p>
@@ -183,29 +203,39 @@ section.tab{display:none}section.tab.on{display:block}
 </section>
 
 <section class="tab" id="tab-asset">
-  <h2 style="margin-top:14px">내 포트폴리오</h2>
-  <p class="sub">목표 비중을 정하고, 지금 금액을 넣으면 리밸런싱할 금액을 계산합니다. 이 폰에만 저장됩니다.</p>
+  <h2 style="margin-top:14px">내 자산</h2>
+  <p class="sub">포트를 켜고 끄면 위 지도가 바뀝니다. 이름 옆 연필로 이름을 바꿀 수 있어요. 이 폰에만 저장됩니다.</p>
+  <div class="port-toggles" id="port-toggles"></div>
   <div id="asset-empty">
-    <p class="sub" style="margin-top:18px">아직 종목이 없어요.</p>
+    <p class="sub" style="margin-top:18px">켜진 포트에 종목이 없어요.</p>
     <button class="act" id="load-example">예시 포트폴리오 불러오기</button>
   </div>
   <div id="asset-body" style="display:none">
-    <div class="treemap" id="treemap"></div>
+    <div class="asset-total" id="asset-total"></div>
+    <div class="asset-profit" id="asset-profit"></div>
+    <div class="treemap2" id="treemap"></div>
+    <p class="note">타일 등락은 공부용 샘플입니다. 실제 시세가 아닙니다.</p>
+    <div class="div-line"><span>월 예상 배당금 <span class="sample">추정</span></span><b id="asset-div"></b></div>
     <div id="asset-summary"></div>
-    <div id="asset-list"></div>
   </div>
 
+  <h2 id="asset-edit-title">종목 편집</h2>
+  <div id="asset-list"></div>
   <h2>종목 추가</h2>
   <div class="grid3">
     <div><label>티커</label><input id="a-ticker" placeholder="NVDA" autocapitalize="characters"></div>
     <div><label>목표 비중 %</label><input id="a-target" type="number" inputmode="decimal" placeholder="20"></div>
     <div><label>현재 금액 (원)</label><input id="a-amount" type="number" inputmode="numeric" placeholder="1000000"></div>
   </div>
+  <label>매입 금액 (원, 선택 — 수익 계산용)</label>
+  <input id="a-cost" type="number" inputmode="numeric" placeholder="900000">
   <button class="act" id="a-add">추가</button>
   <span class="sub" id="a-msg"></span>
   <div style="margin-top:26px">
+    <button class="act ghost small" id="port-add">포트 추가</button>
+    <button class="act ghost small" id="port-del">선택한 포트 삭제</button>
     <button class="act ghost small" id="load-example2">예시 불러오기</button>
-    <button class="act ghost small" id="asset-clear">전부 지우기</button>
+    <button class="act ghost small" id="asset-clear">선택한 포트 비우기</button>
   </div>
 </section>
 
@@ -379,15 +409,6 @@ const SAMPLE=[
  {sym:"AMZN",name:"Amazon",base:272.83,seed:43,drift:.0014,vol:.014,per:33.5,div:0,cap:"2.9조"},
  {sym:"O",name:"Realty Income",base:59.10,seed:53,drift:.0004,vol:.007,per:52.0,div:5.56,cap:"520억"},
  {sym:"SCHD",name:"Schwab Dividend ETF",base:28.40,seed:67,drift:-.0006,vol:.006,per:16.2,div:3.4,cap:"700억"}];
-$("watch").innerHTML=SAMPLE.map((s,i)=>{
-  const pts=genSeries(s.seed,s.base,s.drift,s.vol,60);
-  const pct=(pts[59]-pts[0])/pts[0]*100;
-  return `<div class="row" data-i="${i}"><div class="l"><div class="t">${s.sym}</div><div class="n">${s.name}</div></div>
-   ${sparkSVG(pts)}<div class="r"><div class="p">${fmt(s.base)}</div>
-   <span class="pill ${pct>=0?"up":"down"}">${pct>=0?"+":""}${fmt(pct)}%</span></div></div>`;
-}).join("");
-$("watch").addEventListener("click",e=>{const r=e.target.closest(".row");
-  if(r)openDetail(SAMPLE[+r.dataset.i])});
 
 const DPERIODS=[["1D",78],["1W",35],["1M",22],["3M",66],["6M",130],["YTD",180],["1Y",252]];
 let dCur=null,dPeriod=0;
@@ -453,25 +474,25 @@ window.addEventListener("resize",()=>{if($("detail-view").style.display==="block
 
 /* ---- rich portfolios (sample, avg = estimate) ---- */
 const RICH=[
- {name:"워런 버핏",sub:"버크셔",init:"버",rule:"해자 있는 기업을 적당한 가격에, 오래 보유",holds:[
+ {name:"워런 버핏",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg?width=200",sub:"버크셔",init:"버",rule:"해자 있는 기업을 적당한 가격에, 오래 보유",holds:[
   ["AAPL","Apple",24.5,178],["AXP","American Express",15.2,212],["KO","Coca-Cola",11.4,58],
   ["BAC","Bank of America",9.8,34],["CVX","Chevron",6.1,148],["OXY","Occidental",4.9,52]]},
- {name:"캐시 우드",sub:"아크인베스트",init:"캐",rule:"파괴적 혁신 기업에 집중, 하락 시 추가 매수",holds:[
+ {name:"캐시 우드",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Cathie_Wood_ARK_Invest_Photo.jpg?width=200",sub:"아크인베스트",init:"캐",rule:"파괴적 혁신 기업에 집중, 하락 시 추가 매수",holds:[
   ["TSLA","Tesla",11.8,246],["COIN","Coinbase",8.4,168],["ROKU","Roku",6.2,74],
   ["PLTR","Palantir",5.6,null],["CRSP","CRISPR Therapeutics",4.8,46]]},
  {name:"마이클 버리",sub:"사이언",init:"버",rule:"숫자로 싸다고 확인될 때만, 반대 방향 베팅",holds:[
   ["BABA","Alibaba",12.4,82],["JD","JD.com",9.6,31],["BIDU","Baidu",8.1,96],
   ["PDD","PDD Holdings",6.3,null]]},
- {name:"조지 소로스",sub:"소로스펀드",init:"소",rule:"시장의 오해를 읽고 크게, 틀리면 빠르게 정리",holds:[
+ {name:"조지 소로스",img:"https://commons.wikimedia.org/wiki/Special:FilePath/George_Soros,_Founder_and_Chairman_of_the_Open_Society_Foundations,_visits_the_EC_(3x4_cropped).jpg?width=200",sub:"소로스펀드",init:"소",rule:"시장의 오해를 읽고 크게, 틀리면 빠르게 정리",holds:[
   ["AMZN","Amazon",7.2,164],["GOOGL","Alphabet",6.5,141],["NVDA","NVIDIA",5.4,null],
   ["MSFT","Microsoft",4.8,338]]},
- {name:"빌 애크먼",sub:"퍼싱스퀘어",init:"애",rule:"소수 종목 집중, 경영에 개입해 가치 실현",holds:[
+ {name:"빌 애크먼",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Valeant_Pharmaceuticals%27_Business_Model_(headshot).jpg?width=200",sub:"퍼싱스퀘어",init:"애",rule:"소수 종목 집중, 경영에 개입해 가치 실현",holds:[
   ["CMG","Chipotle",16.8,42],["HLT","Hilton",14.2,158],["QSR","Restaurant Brands",12.6,64],
   ["GOOGL","Alphabet",11.3,132],["BN","Brookfield",9.7,null]]},
  {name:"피터 린치",sub:"마젤란",init:"린",rule:"아는 것에 투자, PEG 1 아래 성장주",holds:[
   ["—","현재 운용 포트폴리오 없음",0,null]]}];
 $("rich").innerHTML=RICH.map((p,i)=>`
- <div class="person" data-i="${i}"><div class="avatar">${p.init}</div>
+ <div class="person" data-i="${i}"><div class="avatar"><span class="init">${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">`:""}</div>
  <div class="pn">${p.name}</div><div class="ps">${p.sub}</div></div>`).join("");
 $("rich").addEventListener("click",e=>{
   const el=e.target.closest(".person");if(!el)return;
@@ -483,7 +504,7 @@ $("rich").addEventListener("click",e=>{
      <span class="hw">${h[2]?fmt(h[2],1)+"%":"—"}</span>
      <span class="ha">${h[3]?"$"+fmt(h[3],0):"추정 불가"}</span></div>
      ${h[2]?`<div class="wbar"><i style="width:${Math.min(100,h[2]*3.2)}%"></i></div>`:""}`).join("")}
-   <p class="note">비중·평단은 공부용 샘플입니다. 평단은 공시 분기 평균가 기준 추정으로 실제 매수가가 아닙니다.</p>`;
+   <p class="note">비중·평단은 공부용 샘플입니다. 평단은 공시 분기 평균가 기준 추정으로 실제 매수가가 아닙니다. 사진: 위키미디어 공용(버핏 공공저작물, 캐시 우드 Caroline Wood CC BY-SA 4.0, 소로스 유럽위원회 CC BY 4.0, 애크먼 Senate Democrats CC BY 2.0). 마이클 버리·피터 린치는 자유 라이선스 사진이 없어 이니셜로 표시합니다.</p>`;
   $("rich-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 const DAILY=["가격은 매일 흔들리고, 가치는 천천히 움직인다. — 그레이엄",
@@ -496,71 +517,156 @@ const DAILY=["가격은 매일 흔들리고, 가치는 천천히 움직인다. �
 "매도 기준을 사기 전에 정해두면, 흔들릴 때 기준이 나를 지킨다."];
 $("daily").textContent=DAILY[Math.floor(now/864e5)%DAILY.length];
 
-/* ---- asset: portfolio builder + rebalance ---- */
-let portfolio=store.get("portfolio",[]);
-const TM_COLORS=["#7a3b47","#31556e","#3d6b4f","#6e5a31","#54456e","#6e4131","#31635e","#5e3153"];
+/* ---- asset: multi-portfolio + treemap ---- */
+const SECTORS={NVDA:"첨단기술",MSFT:"IT",GOOGL:"IT",AAPL:"IT",AMZN:"소비",META:"IT",TSLA:"소비",VOO:"ETF",SPY:"ETF",QQQ:"ETF",SCHD:"ETF",O:"리츠",MAIN:"금융",JEPI:"ETF",JEPQ:"ETF",SPYM:"ETF",MO:"소비",CRM:"IT",ORCL:"IT",NFLX:"소비",AVGO:"첨단기술",MU:"첨단기술",SNDK:"첨단기술",BRK:"금융","BRK.B":"금융",KO:"소비",AXP:"금융",BAC:"금융",CVX:"에너지",COIN:"금융",PLTR:"IT"};
+const DIVY={O:5.56,SCHD:3.4,JEPI:7.0,JEPQ:9.0,MAIN:5.8,MO:7.0,VOO:1.3,SPY:1.3,SPYM:1.3,QQQ:.6,MSFT:.72,GOOGL:.28,AAPL:.44,NVDA:.03,AMZN:0,META:.3,CRM:0,ORCL:1.0,NFLX:0,AVGO:1.0,KO:3.0,AXP:1.0,BAC:2.4,CVX:4.2};
+const dayPct=tk=>{let h=0;for(const c of tk)h=(h*31+c.charCodeAt(0))%997;return ((h%41)-18)/10};
+let portfolios=store.get("portfolios",null);
+if(!portfolios){
+  const old=store.get("portfolio",[]);
+  portfolios=[{name:"주식",on:true,items:old},
+              {name:"엄마현포트",on:false,items:[]},
+              {name:"엄마미래포트",on:false,items:[]}];
+  store.set("portfolios",portfolios);
+}
+let selPort=0;
+const savePorts=()=>store.set("portfolios",portfolios);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function combinedItems(){
+  const map={};
+  portfolios.filter(p=>p.on).forEach(p=>p.items.forEach(it=>{
+    const m=map[it.ticker]||(map[it.ticker]={ticker:it.ticker,amount:0,cost:0,hasCost:false});
+    m.amount+=+it.amount||0;
+    if(it.cost!=null&&it.cost!==""){m.cost+=+it.cost||0;m.hasCost=true}
+  }));
+  return Object.values(map).sort((a,b)=>b.amount-a.amount);
+}
 function renderAsset(){
-  const has=portfolio.length>0;
+  if(selPort>=portfolios.length)selPort=0;
+  $("port-toggles").innerHTML=portfolios.map((p,i)=>
+   `<button class="ptog ${p.on?"on":""} ${i===selPort?"sel":""}" data-port="${i}">
+     <span class="dot"></span>${esc(p.name)}<span class="ren" data-ren="${i}">✎</span></button>`).join("");
+  const items=combinedItems();
+  const has=items.length>0;
   $("asset-empty").style.display=has?"none":"block";
   $("asset-body").style.display=has?"block":"none";
-  if(!has)return;
-  const total=portfolio.reduce((s,p)=>s+p.amount,0);
-  const targetSum=portfolio.reduce((s,p)=>s+p.target,0);
-  $("treemap").innerHTML=portfolio.map((p,i)=>{
-    const w=total?p.amount/total*100:0;
-    return `<div class="tm" style="flex:${Math.max(w,4)};background:${TM_COLORS[i%TM_COLORS.length]}">
-     <div class="a">${p.ticker}</div><div class="b">${fmt(w,1)}%</div><div class="b">${won(p.amount)}</div></div>`;
-  }).join("");
-  $("asset-summary").innerHTML=`
-   <div class="kv" style="margin-top:10px"><span>총 자산</span><span style="font-weight:700;font-size:19px">${won(total)}</span></div>
-   <div class="kv"><span>목표 비중 합계</span><span class="${Math.abs(targetSum-100)<.01?"up":"down"}" style="font-weight:700">${fmt(targetSum,1)}%${Math.abs(targetSum-100)<.01?"":" (100%가 돼야 해요)"}</span></div>`;
-  $("asset-list").innerHTML=portfolio.map((p,i)=>{
-    const cur=total?p.amount/total*100:0;
-    const targetAmt=total*p.target/100, diff=targetAmt-p.amount;
+  $("asset-edit-title").textContent="종목 편집 · "+portfolios[selPort].name;
+  if(has){
+    const total=items.reduce((s,p)=>s+p.amount,0);
+    $("asset-total").textContent=won(total);
+    const withCost=items.filter(p=>p.hasCost);
+    if(withCost.length){
+      const cost=withCost.reduce((s,p)=>s+p.cost,0);
+      const cur=withCost.reduce((s,p)=>s+p.amount,0);
+      const diff=cur-cost,pct=cost?diff/cost*100:0;
+      $("asset-profit").innerHTML=`총 수익 <span class="${diff>=0?"up":"down"}">${diff>=0?"+":"−"}${won(Math.abs(diff))} (${diff>=0?"+":""}${fmt(pct,1)}%)</span>`+
+        (withCost.length<items.length?' <span class="sample">매입금액 입력 종목만</span>':"");
+    }else{
+      $("asset-profit").innerHTML='총 수익 <span class="sub">매입 금액을 넣으면 계산해요</span>';
+    }
+    const secs={};
+    items.forEach(p=>{const s=SECTORS[p.ticker]||"기타";(secs[s]=secs[s]||[]).push(p)});
+    $("treemap").innerHTML=Object.entries(secs)
+      .sort((a,b)=>b[1].reduce((s,p)=>s+p.amount,0)-a[1].reduce((s,p)=>s+p.amount,0))
+      .map(([sec,list])=>{
+        const secTotal=list.reduce((s,p)=>s+p.amount,0);
+        return `<div class="tm-sec" style="flex:${Math.max(secTotal/total*100,6)}">
+         <div class="sec-lab">${sec}</div>
+         ${list.map(p=>{const d=dayPct(p.ticker);
+           const bg=d>=0?`rgba(214,69,65,${Math.min(.45+Math.abs(d)*.18,.92)})`:`rgba(49,90,214,${Math.min(.45+Math.abs(d)*.18,.92)})`;
+           return `<div class="tm-tile" style="flex:${Math.max(p.amount/secTotal*100,8)};background:${bg}">
+            <div class="a">${esc(p.ticker)}</div>
+            <div class="b">${d>=0?"+":""}${fmt(d,1)}%</div>
+            <div class="c">${won(p.amount)}</div></div>`}).join("")}
+        </div>`}).join("");
+    const monthly=items.reduce((s,p)=>s+p.amount*(DIVY[p.ticker]||0)/100/12,0);
+    $("asset-div").textContent=won(monthly);
+    const sel=portfolios[selPort];
+    const targetSum=sel.items.reduce((s,p)=>s+(+p.target||0),0);
+    $("asset-summary").innerHTML=sel.items.length?
+     `<div class="kv" style="margin-top:10px"><span>${esc(sel.name)} 목표 비중 합계</span><span class="${Math.abs(targetSum-100)<.01?"up":"down"}" style="font-weight:700">${fmt(targetSum,1)}%${Math.abs(targetSum-100)<.01?"":" (100%가 돼야 해요)"}</span></div>`:"";
+  }
+  const sel=portfolios[selPort];
+  const selTotal=sel.items.reduce((s,p)=>s+(+p.amount||0),0);
+  $("asset-list").innerHTML=sel.items.length?sel.items.map((p,i)=>{
+    const cur=selTotal?p.amount/selTotal*100:0;
+    const targetAmt=selTotal*(+p.target||0)/100,diff=targetAmt-p.amount;
     const need=Math.abs(diff)>=10000;
     return `<div class="asset-row">
-     <div class="top"><span class="tk">${p.ticker}</span>
+     <div class="top"><span class="tk">${esc(p.ticker)}</span>
       <button class="del" data-del="${i}">삭제</button></div>
-     <div class="kv"><span>현재 비중 / 목표</span><span>${fmt(cur,1)}% / ${fmt(p.target,1)}%</span></div>
+     <div class="kv"><span>현재 비중 / 목표</span><span>${fmt(cur,1)}% / ${fmt(+p.target||0,1)}%</span></div>
      <div class="kv"><span>현재 금액</span><span>${won(p.amount)}</span></div>
      <div class="kv"><span>리밸런싱</span><span class="${need?(diff>0?"up":"down"):""}" style="font-weight:700">${
        need?(diff>0?won(diff)+" 더 사기":won(-diff)+" 덜어내기"):"맞아 있어요"}</span></div>
-     <div class="grid2">
+     <div class="grid3">
       <div><label>목표 비중 %</label><input type="number" inputmode="decimal" value="${p.target}" data-edit="target" data-i="${i}"></div>
       <div><label>현재 금액 (원)</label><input type="number" inputmode="numeric" value="${p.amount}" data-edit="amount" data-i="${i}"></div>
+      <div><label>매입 금액 (원)</label><input type="number" inputmode="numeric" value="${p.cost??""}" data-edit="cost" data-i="${i}"></div>
      </div></div>`;
-  }).join("");
+  }).join(""):'<p class="sub" style="margin-top:10px">이 포트에는 종목이 없어요.</p>';
 }
+$("port-toggles").addEventListener("click",e=>{
+  const ren=e.target.closest("[data-ren]");
+  if(ren){
+    const i=+ren.dataset.ren;
+    const name=prompt("포트 이름",portfolios[i].name);
+    if(name&&name.trim()){portfolios[i].name=name.trim();savePorts();renderAsset()}
+    return;
+  }
+  const b=e.target.closest("[data-port]");if(!b)return;
+  const i=+b.dataset.port;
+  if(i===selPort){portfolios[i].on=!portfolios[i].on}
+  else{selPort=i;portfolios[i].on=true}
+  savePorts();renderAsset();renderFeed();
+});
 $("asset-list").addEventListener("change",e=>{
   const inp=e.target.closest("[data-edit]");if(!inp)return;
-  const v=parseFloat(inp.value);if(!isFinite(v)||v<0)return;
-  portfolio[+inp.dataset.i][inp.dataset.edit]=v;
-  store.set("portfolio",portfolio);renderAsset();renderFeed();
+  const v=inp.value===""?null:parseFloat(inp.value);
+  if(v!==null&&(!isFinite(v)||v<0))return;
+  portfolios[selPort].items[+inp.dataset.i][inp.dataset.edit]=v;
+  savePorts();renderAsset();renderFeed();
 });
 $("asset-list").addEventListener("click",e=>{
   const b=e.target.closest("[data-del]");if(!b)return;
-  portfolio.splice(+b.dataset.del,1);store.set("portfolio",portfolio);renderAsset();renderFeed();
+  portfolios[selPort].items.splice(+b.dataset.del,1);
+  savePorts();renderAsset();renderFeed();
 });
 $("a-add").addEventListener("click",()=>{
   const t=$("a-ticker").value.trim().toUpperCase();
   const target=parseFloat($("a-target").value),amount=parseFloat($("a-amount").value);
+  const cost=$("a-cost").value===""?null:parseFloat($("a-cost").value);
   if(!t||!isFinite(target)||!isFinite(amount)){
     $("a-msg").textContent=" 티커·목표 비중·금액을 모두 넣어주세요.";return;}
-  const ex=portfolio.find(p=>p.ticker===t);
-  if(ex){ex.target=target;ex.amount=amount}else portfolio.push({ticker:t,target,amount});
-  store.set("portfolio",portfolio);
-  $("a-ticker").value="";$("a-target").value="";$("a-amount").value="";$("a-msg").textContent="";
+  const items=portfolios[selPort].items;
+  const ex=items.find(p=>p.ticker===t);
+  if(ex){ex.target=target;ex.amount=amount;if(cost!==null)ex.cost=cost}
+  else items.push({ticker:t,target,amount,cost});
+  portfolios[selPort].on=true;
+  savePorts();
+  $("a-ticker").value="";$("a-target").value="";$("a-amount").value="";$("a-cost").value="";$("a-msg").textContent="";
   renderAsset();renderFeed();
 });
-const EXAMPLE=[{ticker:"VOO",target:40,amount:4200000},{ticker:"GOOGL",target:25,amount:3100000},
- {ticker:"MSFT",target:15,amount:1300000},{ticker:"NVDA",target:10,amount:1600000},
- {ticker:"O",target:10,amount:800000}];
-const loadExample=()=>{portfolio=JSON.parse(JSON.stringify(EXAMPLE));
-  store.set("portfolio",portfolio);renderAsset();renderFeed()};
+const EXAMPLE=[{ticker:"VOO",target:40,amount:4200000,cost:3900000},{ticker:"GOOGL",target:25,amount:3100000,cost:2800000},
+ {ticker:"MSFT",target:15,amount:1300000,cost:1250000},{ticker:"NVDA",target:10,amount:1600000,cost:1800000},
+ {ticker:"O",target:10,amount:800000,cost:760000}];
+const loadExample=()=>{portfolios[selPort].items=JSON.parse(JSON.stringify(EXAMPLE));
+  portfolios[selPort].on=true;savePorts();renderAsset();renderFeed()};
 $("load-example").addEventListener("click",loadExample);
 $("load-example2").addEventListener("click",loadExample);
 $("asset-clear").addEventListener("click",()=>{
-  portfolio=[];store.set("portfolio",portfolio);renderAsset();renderFeed()});
+  portfolios[selPort].items=[];savePorts();renderAsset();renderFeed()});
+$("port-add").addEventListener("click",()=>{
+  const name=prompt("새 포트 이름","새 포트");
+  if(!name||!name.trim())return;
+  portfolios.push({name:name.trim(),on:true,items:[]});
+  selPort=portfolios.length-1;savePorts();renderAsset();renderFeed();
+});
+$("port-del").addEventListener("click",()=>{
+  if(portfolios.length<=1){alert("포트가 하나뿐이라 지울 수 없어요.");return}
+  if(!confirm("'"+portfolios[selPort].name+"' 포트를 지울까요?"))return;
+  portfolios.splice(selPort,1);selPort=0;savePorts();renderAsset();renderFeed();
+});
 
 /* ---- feed: curated examples ---- */
 const FEED=[
@@ -590,7 +696,7 @@ const FEED=[
   b:"배당 인상이 현금흐름 안에서 이뤄지는지, 배당성향을 확인합니다."}];
 let feedFilter="all";
 function renderFeed(){
-  const mine=new Set(portfolio.map(p=>p.ticker));
+  const mine=new Set(combinedItems().map(p=>p.ticker));
   const list=FEED.filter(f=>feedFilter==="all"||f.tags.some(t=>mine.has(t)));
   $("feed-list").innerHTML=list.length?list.map(f=>`
    <div class="feed-card"><div class="meta">
