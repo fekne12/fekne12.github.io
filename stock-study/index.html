@@ -3196,7 +3196,7 @@ if(club){
     club.appendChild(split);
   }
 }
-function mask(v){return hideAmt?"******":v}
+function mask(v){v=String(v);return hideAmt?"*".repeat(v.length):v}
 function renderClubV2(){
   if(!club)return;
   club.style.display=portfolios.length?"block":"none";
