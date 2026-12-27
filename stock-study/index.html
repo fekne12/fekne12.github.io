@@ -787,6 +787,26 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .asset-cta button:active{transform:scale(.97)}
 #tab-asset>h2,#tab-asset>p.sub{display:none!important}
 .pill.up,.pill.down{color:#FFFFFF!important;font-weight:800}
+.port-incl{background:#17191D;border:1px solid #262930;border-radius:20px;padding:16px 18px;margin-top:14px}
+.port-incl h3{font-size:15px;font-weight:800;color:#FFFFFF}
+.port-incl .pi-sub{font-size:12.5px;color:#8B95A1;margin-top:3px}
+.pi-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #262930}
+.pi-row:last-child{border-bottom:0;padding-bottom:2px}
+.pi-name{flex:1;min-width:0;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi-amt{color:#8B95A1;font-size:13px;font-variant-numeric:tabular-nums}
+.pi-sw{flex:none;width:46px;height:27px;border-radius:999px;border:0;background:#3A3F47;position:relative;cursor:pointer;padding:0;transition:background .25s cubic-bezier(.22,1,.36,1)}
+.pi-sw .knob{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.pi-sw.on{background:#00C875}.pi-sw.on .knob{transform:translateX(19px)}
+.asset-weight{background:#17191D;border:1px solid #262930;border-radius:20px;padding:16px 18px;margin-top:14px}
+.asset-weight h3{font-size:15px;font-weight:800;color:#FFFFFF}
+.aw-flex{display:flex;align-items:center;gap:18px;margin-top:12px}
+.aw-donut{flex:none;width:132px;height:132px;position:relative}
+.aw-donut .dc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;color:#FFFFFF;text-align:center;font-variant-numeric:tabular-nums}
+.aw-list{flex:1;min-width:0}
+.aw-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13.5px;color:#D1D6DB}
+.aw-row i{flex:none;width:10px;height:10px;border-radius:3px}
+.aw-row .aw-tk{flex:1;font-weight:700;color:#FFFFFF}
+.aw-row .aw-pct{font-variant-numeric:tabular-nums;color:#8B95A1;font-weight:700}
 
 </style>
 </head>
@@ -1020,7 +1040,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v3.4";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v3.5";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
@@ -2405,7 +2425,6 @@ function syncTargets(p){
   p.items.forEach(x=>x.target=total?Math.round(x.amount/total*1000)/10:0);
 }
 function createWithFormation(code){
-  portfolios.forEach(p=>p.on=false);
   const name=portfolios.length?"새 스쿼드":"내 스쿼드";
   portfolios.push({name,on:true,formation:code,items:[]});
   selPort=portfolios.length-1;savePorts();renderAsset();closeSheet();openPort("formation");
@@ -2463,7 +2482,7 @@ function assignToSlot(ticker,slotIdx){
     it={ticker,target:0,amount,cost:amount,slot:slotIdx};
     p.items.push(it);
   }else it.slot=slotIdx;
-  syncTargets(p);savePorts();renderAsset();renderFormation();renderFeed();
+  p.on=true;syncTargets(p);savePorts();renderAsset();renderFormation();renderFeed();
 }
 window.__squadAssign=assignToSlot;window.__squadCandidates=CANDIDATES;window.__squadRec=recOf;
 function autoAssign(ticker){
@@ -3660,6 +3679,8 @@ if(club&&!club.querySelector(".quick-menu")){
       return;
     }
     if(k==="trend"){openPort("sim");return}
+    if(k==="weight"){var aw=$("asset-weight");
+      if(aw)aw.scrollIntoView({behavior:"smooth",block:"start"});return}
     openPort("comp");
     setTimeout(function(){
       var target=k==="div"?$("div-list-card"):document.querySelector("#pp-comp .donut");
@@ -3842,7 +3863,8 @@ if(assetTab&&club){
           if(saved!=null&&portfolios[saved])selPort=saved;}
         if(selPort>=portfolios.length)selPort=0;
         var onHas=portfolios.some(function(p){return p.on&&p.items&&p.items.length});
-        if(!onHas){
+        if(!onHas&&!store.get("asset-recovered-v33",false)){
+          store.set("asset-recovered-v33",true);
           var withItems=portfolios.findIndex(function(p){return p.items&&p.items.length});
           if(withItems>=0&&!(portfolios[selPort].items&&portfolios[selPort].items.length))
             selPort=withItems;
@@ -3873,7 +3895,50 @@ if(assetTab&&club){
         else{var ob=$("onboard");if(ob)ob.scrollIntoView({behavior:"smooth",block:"start"})}});
     }
     var anyItems=portfolios.some(function(p){return p.items&&p.items.length});
-    cta.style.display=(!anyItems&&portfolios.length)?"block":"none";};
+    cta.style.display=(!anyItems&&portfolios.length)?"block":"none";
+    /* 총자산 반영 포트 토글 + 비중 도넛 (별도 탭 없이 자산 탭에 바로) */
+    var incl=$("port-incl");
+    if(!incl){incl=document.createElement("div");incl.id="port-incl";incl.className="port-incl";
+      club.after(incl);
+      incl.addEventListener("click",function(e){
+        var sw=e.target.closest&&e.target.closest("[data-incl]");if(!sw)return;
+        var i=+sw.dataset.incl;if(!portfolios[i])return;
+        portfolios[i].on=!portfolios[i].on;
+        store.set("asset-recovered-v33",true);
+        savePorts();renderAsset();
+      });}
+    incl.style.display=portfolios.length?"block":"none";
+    incl.innerHTML='<h3>총자산에 반영할 포트</h3>'+
+     '<div class="pi-sub">켠 포트만 총자산·비중에 반영돼요. 다 켜면 전부 반영됩니다.</div>'+
+     portfolios.map(function(p,i){
+       var tot=(p.items||[]).reduce(function(a,x){return a+(+x.amount||0)},0);
+       return '<div class="pi-row"><span class="pi-name">'+esc(p.name)+'</span>'+
+        '<span class="pi-amt">'+(store.get("hide-amount",false)?"*".repeat(won(tot).length):won(tot))+'</span>'+
+        '<button type="button" class="pi-sw'+(p.on?" on":"")+'" data-incl="'+i+'" role="switch" '+
+        'aria-checked="'+(p.on?"true":"false")+'" aria-label="'+esc(p.name)+' 총자산 반영"><span class="knob"></span></button></div>';
+     }).join("");
+    var aw=$("asset-weight");
+    if(!aw){aw=document.createElement("div");aw.id="asset-weight";aw.className="asset-weight";
+      if(hs&&hs.parentNode)hs.after(aw);else assetTab.appendChild(aw);}
+    aw.style.display=portfolios.length?"block":"none";
+    var items=combinedItems(),total=items.reduce(function(a,x){return a+(+x.amount||0)},0);
+    var PAL=["#12b5a5","#2F80ED","#F04452","#F59E0B","#8B5CF6","#00A86B","#FFD60A","#FF7A45","#5B9BFF","#E879A6"];
+    var R=54,C=2*Math.PI*R,acc=0;
+    var circles=total?items.map(function(it,i){
+      var f=it.amount/total,dash=f*C,off=-acc*C;acc+=f;
+      return '<circle cx="66" cy="66" r="'+R+'" fill="none" stroke="'+PAL[i%PAL.length]+
+       '" stroke-width="17" stroke-dasharray="'+Math.max(dash-2,0)+' '+(C-dash+2)+
+       '" stroke-dashoffset="'+off+'" transform="rotate(-90 66 66)"/>';
+    }).join(""):'<circle cx="66" cy="66" r="'+R+'" fill="none" stroke="#2A2E35" stroke-width="17"/>';
+    aw.innerHTML='<h3>비중</h3><div class="aw-flex"><div class="aw-donut">'+
+     '<svg viewBox="0 0 132 132" width="132" height="132">'+circles+'</svg>'+
+     '<div class="dc">'+(total?(store.get("hide-amount",false)?"*".repeat(won(total).length):won(total)):"종목 없음")+'</div></div>'+
+     '<div class="aw-list">'+(items.length?items.slice(0,8).map(function(it,i){
+       return '<div class="aw-row"><i style="background:'+PAL[i%PAL.length]+'"></i>'+
+        '<span class="aw-tk">'+esc(it.ticker)+'</span>'+
+        '<span class="aw-pct">'+fmt(total?it.amount/total*100:0,1)+'%</span></div>';
+     }).join(""):'<div class="aw-row"><span class="aw-pct">켠 포트에 종목이 없어요.</span></div>')+
+     '</div></div>';};
   $("ah-refresh").addEventListener("click",function(){location.reload()});
   $("ah-formation").addEventListener("click",function(){
     if(portfolios.length)openPort("formation");
@@ -3888,9 +3953,7 @@ if(assetTab&&club){
   });
   document.addEventListener("click",function(e){
     var p=e.target.closest&&e.target.closest("[data-ah-port]");
-    if(p){selPort=+p.dataset.ahPort;
-      portfolios.forEach(function(x,i){x.on=i===selPort});
-      store.set("portfolios",portfolios);store.set("selPort",selPort);
+    if(p){selPort=+p.dataset.ahPort;store.set("selPort",selPort);
       closeSheet();renderAsset();return}
     if(e.target.closest&&e.target.closest("[data-ah-new]")){closeSheet();
       var nb=$("new-port");if(nb)nb.click();return}
