@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#000000"/><rect class="bar bar1" x="92" y="398" width="62" height="46" rx="10" fill="#4b505b"/><rect class="bar bar2" x="182" y="356" width="62" height="88" rx="10" fill="#6b7280"/><rect class="bar bar3" x="272" y="314" width="62" height="130" rx="10" fill="#9299a6"/><g class="runner" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"><path class="limb arm-b" d="M342 142 L248 162 L202 232" stroke-width="46"/><path class="limb leg-b" d="M278 248 L196 300 L104 302" stroke-width="54"/><path d="M362 128 L278 248" stroke-width="70"/><path class="limb leg-f" d="M278 248 L362 292 L338 368" stroke-width="54"/><path class="limb arm-f" d="M356 158 L428 206 L474 146" stroke-width="46"/><circle cx="406" cy="86" r="40" fill="#ffffff" stroke="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#F5F6F8"/><g transform="translate(20,14) scale(.92)"><g class="layer-bar1"><polygon points="78,356 154,356 154,444 78,444" fill="#B7C9D6"/></g>
+<g class="layer-bar2"><polygon points="182,294 258,294 258,444 182,444" fill="#FFFFFF" stroke="#D6DAE0" stroke-width="6"/></g><g class="layer-runner">
+<polygon class="runner-lower" points="344,232 386,272 286,338 166,362 158,322 252,292" fill="#7FA6C9"/>
+<polygon class="runner-lower" points="330,238 386,222 470,292 430,404 390,388 414,308" fill="#191F28"/>
+<polygon class="runner-upper" points="356,138 388,168 322,224 282,282 244,258 288,190" fill="#4E5968"/>
+<polygon class="runner-upper" points="348,126 424,166 362,268 286,226" fill="#191F28"/>
+<polygon class="runner-upper" points="386,138 438,178 472,118 504,158 474,228 414,190" fill="#00A86B"/>
+<polygon class="runner-head" points="380,84 418,68 448,96 444,136 410,158 378,140 368,108" fill="#191F28"/>
+</g></g></svg>

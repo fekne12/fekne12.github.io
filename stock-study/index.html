@@ -429,14 +429,38 @@ input[type=range]{padding:0;border:0;accent-color:#2F80ED;height:34px}
 .sheet-actions .save{background:#191F28;color:#fff}
 .sheet-actions .remove{background:#FDECEC;color:#D92D3A}
 
+
+/* splash v1.1 angular runner */
+#splash{background:#F5F6F8;transition:opacity .35s ease}
+#splash svg{width:262px;height:262px;overflow:visible}
+#splash .layer-bar1,#splash .layer-bar2{transform-box:fill-box;transform-origin:50% 100%}
+#splash .layer-bar1{animation:splashBar1 .35s cubic-bezier(.2,.8,.2,1) both}
+#splash .layer-bar2{animation:splashBar2 .35s cubic-bezier(.2,.8,.2,1) .15s both}
+#splash .layer-runner{transform-box:fill-box;transform-origin:50% 60%;animation:splashRunner .75s cubic-bezier(.3,.7,.3,1) .25s both}
+@keyframes splashBar1{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes splashBar2{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes splashRunner{
+ 0%{transform:translate(-168px,86px) rotate(-5deg)}
+ 23%{transform:translate(-118px,-6px) rotate(2deg)}
+ 47%{transform:translate(-82px,42px) rotate(-2deg)}
+ 73%{transform:translate(-38px,-22px) rotate(3deg)}
+ 100%{transform:translate(0,0) rotate(0)}}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect class="bar bar1" x="92" y="398" width="62" height="46" rx="10" fill="#C7D2DE"/><rect class="bar bar2" x="182" y="356" width="62" height="88" rx="10" fill="#8FB8D8"/><rect class="bar bar3" x="272" y="314" width="62" height="130" rx="10" fill="#2F80ED"/><g class="runner" fill="none" stroke="#191F28" stroke-linecap="round" stroke-linejoin="round"><path class="limb arm-b" d="M342 142 L248 162 L202 232" stroke-width="46"/><path class="limb leg-b" d="M278 248 L196 300 L104 302" stroke-width="54"/><path d="M362 128 L278 248" stroke-width="70"/><path class="limb leg-f" d="M278 248 L362 292 L338 368" stroke-width="54"/><path class="limb arm-f" d="M356 158 L428 206 L474 146" stroke-width="46"/><circle cx="406" cy="86" r="40" fill="#191F28" stroke="none"/></g></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20,14) scale(.92)"><g class="layer-bar1"><polygon points="78,356 154,356 154,444 78,444" fill="#B7C9D6"/></g>
+<g class="layer-bar2"><polygon points="182,294 258,294 258,444 182,444" fill="#FFFFFF" stroke="#D6DAE0" stroke-width="6"/></g><g class="layer-runner">
+<polygon class="runner-lower" points="344,232 386,272 286,338 166,362 158,322 252,292" fill="#7FA6C9"/>
+<polygon class="runner-lower" points="330,238 386,222 470,292 430,404 390,388 414,308" fill="#191F28"/>
+<polygon class="runner-upper" points="356,138 388,168 322,224 282,282 244,258 288,190" fill="#4E5968"/>
+<polygon class="runner-upper" points="348,126 424,166 362,268 286,226" fill="#191F28"/>
+<polygon class="runner-upper" points="386,138 438,178 472,118 504,158 474,228 414,190" fill="#00A86B"/>
+<polygon class="runner-head" points="380,84 418,68 448,96 444,136 410,158 378,140 368,108" fill="#191F28"/>
+</g></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.0";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -1570,7 +1594,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 <script>
 (function(){var s=document.getElementById("splash");if(!s)return;
 var done=false;function hide(){if(done)return;done=true;s.classList.add("hide");setTimeout(function(){s.remove()},500);}
-setTimeout(hide,1500);s.addEventListener("click",hide);})();
+setTimeout(hide,1400);s.addEventListener("click",hide);})();
 </script>
 
 <script>
