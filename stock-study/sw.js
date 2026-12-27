@@ -1,4 +1,4 @@
-const CACHE = "stock-study-v43";
+const CACHE = "stock-study-v45";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "symbols.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
