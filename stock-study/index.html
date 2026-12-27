@@ -626,8 +626,8 @@ button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
 .club-card .cc-total{font-size:32px}
 #cc-line{font-size:14px;font-weight:700;margin-top:4px}
 #cc-line .sub{font-weight:600}
-.quick-menu{grid-template-columns:repeat(5,1fr)!important}
-.quick-menu button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 2px!important}
+.quick-menu{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.quick-menu button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 2px!important;min-width:0;width:100%}
 .quick-menu svg{width:20px;height:20px;fill:none;stroke:#D1D6DB;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #port-cards,#new-port{display:none!important}
 .mode-seg{position:relative}
@@ -1110,7 +1110,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.10";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.11";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
