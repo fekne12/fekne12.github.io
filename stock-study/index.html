@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#F5F6F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>스쿼드</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--bg:#000;--card:#1c1c1e;--card2:#141416;--line:#2c2c2e;--text:#fff;--sub:#98989f;--green:#30d158;--red:#ff453a;--gold:#e8b34b}
+:root{--bg:#000;--card:#1c1c1e;--card2:#141416;--line:#2c2c2e;--text:#fff;--sub:#8B95A1;--green:#00A86B;--red:#F04452;--gold:#e8b34b}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15.5px;line-height:1.4;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header{padding:18px 0 2px;display:flex;justify-content:space-between;align-items:flex-end}
@@ -172,10 +172,10 @@ section.tab{display:none}section.tab.on{display:block}
 .treemap2{display:flex;height:230px;border-radius:14px;overflow:hidden;margin-top:14px;gap:2px;background:#000}
 .tm-sec{display:flex;flex-direction:column;gap:2px;min-width:0}
 .tm-sec .sec-lab{font-size:12px;color:#d8d8de;background:rgba(255,255,255,.08);padding:4px 8px;white-space:nowrap;overflow:hidden}
-.tm-tile{padding:10px;min-width:0;overflow:hidden;color:#fff}
+.tm-tile{padding:8px;min-width:0;overflow:hidden;color:#fff}
 .tm-tile .a{font-weight:700;font-size:16px;white-space:nowrap}
 .tm-tile .b{font-size:14px;font-weight:600;white-space:nowrap}
-.tm-tile .c{font-size:13.5px;opacity:.9;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tm-tile .c{font-size:11.5px;opacity:.9;white-space:nowrap;font-variant-numeric:tabular-nums}
 .div-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:17px}
 .div-line b{font-size:19px;font-variant-numeric:tabular-nums}
 
@@ -266,13 +266,13 @@ nav button.on{color:#fff}
 .pitch-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 0;position:relative;z-index:1;min-height:74px;align-items:center}
 .pitch-row.FW{transform:scale(.86)}.pitch-row.MF{transform:scale(.94)}.pitch-row.GK{transform:scale(1.06)}
 .pitch-lab{position:absolute;left:4px;font-size:11px;font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.badge-pos{width:66px;border-radius:12px;background:linear-gradient(180deg,rgba(28,28,30,.96),rgba(12,12,14,.96));border:1.5px solid #30d158;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;padding:7px 2px 6px;box-shadow:0 8px 14px rgba(0,0,0,.5)}
-.badge-pos .bp{font-size:9.5px;font-weight:800;letter-spacing:.06em;background:#30d158;color:#04150a;border-radius:4px;padding:1px 5px;line-height:1.25}
+.badge-pos{width:66px;border-radius:12px;background:linear-gradient(180deg,rgba(28,28,30,.96),rgba(12,12,14,.96));border:1.5px solid #00A86B;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;padding:7px 2px 6px;box-shadow:0 8px 14px rgba(0,0,0,.5)}
+.badge-pos .bp{font-size:9.5px;font-weight:800;letter-spacing:.06em;background:#00A86B;color:#04150a;border-radius:4px;padding:1px 5px;line-height:1.25}
 .badge-pos .bt{font-size:13px;font-weight:800;line-height:1.15;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge-pos .bw{font-size:11px;color:#ffd60a;font-weight:700;font-variant-numeric:tabular-nums}
-.badge-pos.MF{border-color:#5ac8fa}.badge-pos.MF .bp{background:#5ac8fa;color:#04121c}
+.badge-pos.MF{border-color:#2F80ED}.badge-pos.MF .bp{background:#2F80ED;color:#04121c}
 .badge-pos.DF{border-color:#ffd60a}.badge-pos.DF .bp{background:#ffd60a;color:#1c1602}
-.badge-pos.GK{border-color:#bf5af2}.badge-pos.GK .bp{background:#bf5af2;color:#170826}
+.badge-pos.GK{border-color:#8B5CF6}.badge-pos.GK .bp{background:#8B5CF6;color:#170826}
 .statbar{margin-top:14px}
 .statbar .sb-top{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700}
 .statbar .sb-track{height:8px;background:#1c1c1e;border:1px solid #2c2c2e;border-radius:5px;margin-top:6px;overflow:hidden}
@@ -299,14 +299,144 @@ details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
 .crisis-btn span{display:block;color:#ff6961;font-size:12px;margin-top:3px;font-weight:600}
 .grade-big{font-size:54px;font-weight:900;line-height:1}
 .dd-bar{height:12px;background:#1c1c1e;border-radius:6px;overflow:hidden;margin:6px 0 12px}.dd-bar i{display:block;height:100%;border-radius:6px}
+
+/* ===== v1.0 Apple light mode + squad builder ===== */
+:root{--bg:#F5F6F8;--card:#FFFFFF;--card2:#FFFFFF;--line:#EAECEF;--text:#191F28;--sub:#8B95A1;--green:#00A86B;--red:#F04452;--gold:#E8930C;--blue:#2F80ED}
+body{background:#F5F6F8;color:#191F28}
+h1,h2{color:#191F28}.date,.sub,.note{color:#8B95A1}
+.sample{background:#EEF1F4;color:#8B95A1}
+.icard,.fg,.comp-card,.sim-card,.asset-row,.port-card,.coach,.crisis-card,.preset-btn{
+ background:#FFFFFF;border:1px solid #EAECEF;border-radius:19px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.icard{border-radius:19px}.fg{border-radius:20px}
+.fg-word{color:#E8930C}.fg-row b{color:#191F28}
+.row,.hold,.kv,.feed-card,.item,.check,.menu-row{border-bottom-color:#EAECEF}
+.avatar{background:#EEF1F4;border-color:#F2C94C;color:#B7791F}
+.wbar{background:#EEF1F4}.wbar i{background:#2F80ED}
+button.act{background:#191F28;color:#fff;border-radius:12px}
+button.ghost{background:#EEF1F4;color:#191F28}
+input,textarea,select{background:#FFFFFF;border:1px solid #EAECEF;color:#191F28;border-radius:12px}
+input:focus,textarea:focus,select:focus{border-color:#2F80ED;box-shadow:0 0 0 3px rgba(47,128,237,.14)}
+label{color:#8B95A1}
+.ptog{background:#fff;border-color:#EAECEF;color:#8B95A1}.ptog.on{color:#191F28;border-color:#C9D2DC}
+.ptog .dot{background:#D6DAE0}.ptog.sel{outline-color:#B9C7D6}
+.treemap2{background:#fff}.tm-sec .sec-lab{background:#F5F6F8;color:#6B7684}
+.scen div{background:#F5F6F8;border:1px solid #EAECEF}
+.sim-entry{background:#fff;border:1px solid #EAECEF;color:#191F28;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.sim-entry .se-ic{background:#E8F7F0}
+.ptabs{border-bottom-color:#EAECEF}.ptabs button.on{color:#191F28;border-bottom-color:#191F28}
+.stat3 div{border-left-color:#EAECEF}
+.div-bars .bar{background:#C7D8EA}.div-bars .bar.hot{background:#F5A623}
+.chip{border-color:#E2E7EC;color:#6B7684;background:#fff}.chip.on{color:#191F28;border-color:#191F28}
+.tag{background:#EEF1F4;color:#4E5968}
+.impact.good{background:#E8F7F0;color:#00A86B}.impact.bad{background:#FDECEC;color:#F04452}.impact.mid{background:#FFF4DE;color:#B7791F}
+.feed-card .fd{color:#B0B8C1}
+.seg{background:#E9EDF1}.seg button.on{background:#fff;color:#191F28;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.opt{background:#fff;border:1px solid #EAECEF;color:#191F28}.opt.right{background:#E8F7F0}.opt.wrong{background:#FDECEC}
+.gauge{background:#E9EDF1}
+.back{color:#2F80ED}
+.periods{border-color:#EAECEF}.periods button.on{color:#191F28}.periods button.on span{background:#E9EDF1}
+.pill.up{background:#00A86B;color:#fff}.pill.down{background:#F04452;color:#fff}
+nav{background:rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid #EAECEF}
+nav button{color:#8B95A1}nav button.on{color:#191F28}
+#splash{background:#F5F6F8}#splash-version{color:#B0B8C1}
+.style-badge{background:#FFF4DE;border:1px solid #F6DFB2;color:#B7791F}
+.new-port{background:#fff;border:1.5px dashed #C9D2DC;color:#191F28;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+#sheet-back{background:rgba(25,31,40,.32)}
+#sheet{background:rgba(255,255,255,.96);backdrop-filter:blur(22px) saturate(1.3);border-top:1px solid #EAECEF;box-shadow:0 -8px 32px rgba(0,0,0,.10)}
+#sheet .grab{background:#D6DAE0}
+.statbar .sb-track{background:#EEF1F4;border-color:#EAECEF}
+.coach b{color:#B7791F}
+.fab-add{background:#191F28;color:#fff}.fab-add svg{stroke:#fff}
+.preset-grid{display:none!important}
+.crisis-btn{background:#F5F6F8;border:1px solid #EAECEF;color:#191F28}
+.crisis-btn span{color:#F04452}
+.dd-bar{background:#EEF1F4}
+details.basis summary,details.basis p{color:#8B95A1}
+.asset-row .del{color:#8B95A1}
+.result{border-top-color:#EAECEF}
+th,td{border-bottom-color:#EAECEF}
+.trend-legend{color:#8B95A1}
+
+/* onboarding */
+.onboard{margin-top:6px}
+.onboard h2{font-size:23px;margin:16px 0 6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.form-card{background:#fff;border:1px solid #EAECEF;border-radius:20px;padding:14px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.04);transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+.form-card:active{transform:scale(.97)}
+.form-card .fc-code{font-size:19px;font-weight:800;color:#191F28}
+.form-card .fc-name{font-size:13px;font-weight:700;color:#2F80ED;margin-top:1px}
+.form-card .fc-desc{font-size:12px;color:#8B95A1;line-height:1.45;margin-top:6px;min-height:34px}
+.mini-pitch{position:relative;height:104px;border-radius:12px;margin-top:10px;overflow:hidden;
+ background:repeating-linear-gradient(180deg,#3E9B4F 0 13px,#379146 13px 26px)}
+.mini-pitch:before{content:"";position:absolute;inset:7px;border:1.5px solid rgba(255,255,255,.75);border-radius:4px}
+.mini-pitch:after{content:"";position:absolute;left:7px;right:7px;top:50%;border-top:1.5px solid rgba(255,255,255,.75)}
+.mini-dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid rgba(25,31,40,.25);transform:translate(-50%,-50%);z-index:1}
+.mini-dot.gk{background:#FFD60A}
+
+/* top-down pitch */
+.builder-head{display:block}.builder-head .sub{white-space:nowrap;font-size:12.5px}
+.builder-tools{display:flex;gap:6px;margin-top:10px}.builder-tools .tool-btn{flex:1}
+.tool-btn{background:#fff;border:1px solid #EAECEF;color:#4E5968;border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;cursor:pointer}
+.pitch2{position:relative;height:505px;border-radius:20px;margin-top:14px;overflow:hidden;
+ background:repeating-linear-gradient(180deg,#3E9B4F 0 44px,#379146 44px 88px);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.pitch2 .pl{position:absolute;border:2px solid rgba(255,255,255,.82);pointer-events:none}
+.pitch2 .pl-outer{inset:14px;border-radius:6px}
+.pitch2 .pl-half{left:14px;right:14px;top:50%;border:0;border-top:2px solid rgba(255,255,255,.82)}
+.pitch2 .pl-circle{left:50%;top:50%;width:104px;height:104px;border-radius:50%;transform:translate(-50%,-50%)}
+.pitch2 .pl-box-t{left:50%;top:14px;width:46%;height:66px;border-top:0;transform:translateX(-50%)}
+.pitch2 .pl-box-b{left:50%;bottom:14px;width:46%;height:66px;border-bottom:0;transform:translateX(-50%)}
+.pitch2 .pl-small-t{left:50%;top:14px;width:22%;height:28px;border-top:0;transform:translateX(-50%)}
+.pitch2 .pl-small-b{left:50%;bottom:14px;width:22%;height:28px;border-bottom:0;transform:translateX(-50%)}
+.slot{position:absolute;width:74px;transform:translate(-50%,-50%);background:none;border:0;font:inherit;cursor:pointer;z-index:2;padding:0;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.slot .jersey{width:44px;height:40px;margin:0 auto;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.28))}
+.slot .s-lab{margin-top:2px;text-align:center;color:#fff;font-size:10.5px;font-weight:800;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.55);white-space:nowrap}
+.slot .s-w{text-align:center;color:#FFE9A8;font-size:11px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}
+.slot.empty .empty-dot{width:40px;height:40px;margin:0 auto;border:2px dashed rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;background:rgba(255,255,255,.14)}
+.slot.empty .s-lab{opacity:.92}
+.slot.drop-hot .empty-dot,.slot.drop-hot .jersey{outline:3px solid #FFD60A;outline-offset:2px;border-radius:50%}
+.slot.advanced{transform:translate(-50%,-78%)}
+.slot .adv-tag{display:inline-block;background:#F04452;color:#fff;font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px;margin-left:3px;vertical-align:1px}
+.slot.chem-fire .jersey{filter:drop-shadow(0 0 7px rgba(255,159,10,.95))}
+.slot.chem-mint .jersey{filter:drop-shadow(0 0 7px rgba(99,230,190,.95))}
+
+/* stock panel */
+.panel-card{background:#fff;border:1px solid #EAECEF;border-radius:20px;padding:15px 16px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.panel-card h3{font-size:16px;font-weight:800}
+.stock-search{margin-top:11px}
+.stock-list{margin-top:8px;max-height:386px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.stock-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #F0F2F5;cursor:pointer;user-select:none;-webkit-user-select:none}
+.stock-row:last-child{border-bottom:0}
+.stock-row.sel{background:#EFF5FE;border-radius:12px;padding-left:8px;padding-right:8px}
+.stock-row.in-squad{opacity:.45}
+.tk-badge{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
+.stock-row .sr-main{flex:1;min-width:0}
+.stock-row .sr-tk{font-weight:800;font-size:15px;color:#191F28}
+.stock-row .sr-nm{color:#8B95A1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-badge{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:5px 9px;background:#EEF1F4;color:#4E5968}
+.rec-badge.FW{background:#FDECEC;color:#D92D3A}.rec-badge.MF{background:#EAF2FE;color:#1B64C8}
+.rec-badge.DF{background:#E8F7F0;color:#00875A}.rec-badge.GK{background:#FFF4DE;color:#B7791F}
+.drag-handle{flex:none;color:#B0B8C1;font-size:17px;padding:8px 4px;touch-action:none;cursor:grab}
+.drag-ghost{position:fixed;z-index:99;pointer-events:none;background:#191F28;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:8px 13px;transform:translate(-50%,-130%);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.custom-row{display:flex;gap:8px;margin-top:11px}
+.custom-row input{flex:1;text-transform:uppercase}
+.custom-row button{flex:none;background:#191F28;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+.warn-list{margin-top:10px}
+.warn-item{background:#FFF4DE;border:1px solid #F6DFB2;color:#8A5A00;border-radius:13px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:8px;line-height:1.45}
+.edit-weight{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;border:0;accent-color:#2F80ED;height:34px}
+.sheet-actions{display:flex;gap:9px;margin-top:18px}
+.sheet-actions button{flex:1;border-radius:13px;font:inherit;font-weight:800;padding:13px;cursor:pointer;border:0}
+.sheet-actions .save{background:#191F28;color:#fff}
+.sheet-actions .remove{background:#FDECEC;color:#D92D3A}
+
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect class="bar bar1" x="92" y="398" width="62" height="46" rx="10" fill="#4b505b"/><rect class="bar bar2" x="182" y="356" width="62" height="88" rx="10" fill="#6b7280"/><rect class="bar bar3" x="272" y="314" width="62" height="130" rx="10" fill="#9299a6"/><g class="runner" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"><path class="limb arm-b" d="M342 142 L248 162 L202 232" stroke-width="46"/><path class="limb leg-b" d="M278 248 L196 300 L104 302" stroke-width="54"/><path d="M362 128 L278 248" stroke-width="70"/><path class="limb leg-f" d="M278 248 L362 292 L338 368" stroke-width="54"/><path class="limb arm-f" d="M356 158 L428 206 L474 146" stroke-width="46"/><circle cx="406" cy="86" r="40" fill="#ffffff" stroke="none"/></g></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect class="bar bar1" x="92" y="398" width="62" height="46" rx="10" fill="#C7D2DE"/><rect class="bar bar2" x="182" y="356" width="62" height="88" rx="10" fill="#8FB8D8"/><rect class="bar bar3" x="272" y="314" width="62" height="130" rx="10" fill="#2F80ED"/><g class="runner" fill="none" stroke="#191F28" stroke-linecap="round" stroke-linejoin="round"><path class="limb arm-b" d="M342 142 L248 162 L202 232" stroke-width="46"/><path class="limb leg-b" d="M278 248 L196 300 L104 302" stroke-width="54"/><path d="M362 128 L278 248" stroke-width="70"/><path class="limb leg-f" d="M278 248 L362 292 L338 368" stroke-width="54"/><path class="limb arm-f" d="M356 158 L428 206 L474 146" stroke-width="46"/><circle cx="406" cy="86" r="40" fill="#191F28" stroke="none"/></g></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.9";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.0";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -337,7 +467,7 @@ details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
   <p class="sub">포트를 눌러 포메이션·구성·시뮬레이션을 봅니다. 이 폰에만 저장됩니다.</p>
   <div id="port-cards"></div><button class="new-port" id="new-port">+ 새 포트폴리오 만들기</button>
   <button class="sim-entry legacy-hide" id="sim-open">
-    <span class="se-ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 L9 11 L13 14 L21 5" fill="none" stroke="#30d158" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="se-ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 L9 11 L13 14 L21 5" fill="none" stroke="#00A86B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span><span class="se-t">자산 시뮬레이션</span><div class="se-s">추이 · 지수 비교 · 미래 시나리오</div></span>
     <span class="se-go">›</span>
   </button>
@@ -358,7 +488,7 @@ details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
       <div><div class="sl2">시가 배당률</div><div class="sv2" id="stat-div-mkt">—</div></div>
     </div>
     <div class="comp-card">
-      <div style="font-weight:700;font-size:15.5px">자산 구성<span class="sample">예시 계산</span></div>
+      <div style="font-weight:700;font-size:15.5px">자산 구성</div>
       <div class="comp-flex" style="margin-top:12px">
         <div class="donut" id="donut"></div>
         <div class="comp-list" id="comp-list"></div>
@@ -492,12 +622,12 @@ details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
     <div class="trend-total" id="trend-total">—</div>
     <div class="sub" id="trend-sub" style="margin-top:3px"></div>
     <canvas id="trend-chart"></canvas>
-    <div class="trend-legend"><span><i style="background:#ff6b5e"></i>자산</span><span><i style="background:#98989f"></i>원금</span><span id="trend-idx-leg" style="display:none"><i id="trend-idx-dot" style="background:#ffd60a"></i><span id="trend-idx-name"></span></span></div>
+    <div class="trend-legend"><span><i style="background:#F04452"></i>자산</span><span><i style="background:#8B95A1"></i>원금</span><span id="trend-idx-leg" style="display:none"><i id="trend-idx-dot" style="background:#ffd60a"></i><span id="trend-idx-name"></span></span></div>
     <p class="note" id="trend-tip">그래프를 문지르면 날짜별 자산·원금을 봅니다.</p>
     <h2 style="font-size:16px;margin-top:20px">내 투자원금을 지수에 투자했다면?</h2>
     <div class="chips" id="idx-chips">
       <button class="chip" data-idx="sp"><i style="background:#ffd60a"></i>S&amp;P 500</button>
-      <button class="chip" data-idx="ndx"><i style="background:#bf5af2"></i>나스닥 100</button>
+      <button class="chip" data-idx="ndx"><i style="background:#8B5CF6"></i>나스닥 100</button>
     </div>
     <div class="seg" id="trend-periods" style="margin-top:14px">
       <button data-m="0" class="on">올해</button><button data-m="1">1달</button><button data-m="6">6달</button><button data-m="12">1년</button><button data-m="60">5년</button>
@@ -567,7 +697,7 @@ function genSeries(seed,base,drift,vol,n){
 function sparkSVG(pts,w=120,h=34){
   const min=Math.min(...pts),max=Math.max(...pts),pad=(max-min)*.15||1;
   const X=i=>(i/(pts.length-1)*w).toFixed(1),Y=v=>(h-3-((v-min+pad)/(max-min+2*pad))*(h-6)).toFixed(1);
-  const up=pts[pts.length-1]>=pts[0],col=up?"#30d158":"#ff453a";
+  const up=pts[pts.length-1]>=pts[0],col=up?"#00A86B":"#F04452";
   const line=pts.map((v,i)=>X(i)+","+Y(v)).join(" ");
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
    <line x1="0" x2="${w}" y1="${Y(pts[0])}" y2="${Y(pts[0])}" stroke="#48484a" stroke-width="1" stroke-dasharray="3 3"/>
@@ -577,14 +707,14 @@ function sparkSVG(pts,w=120,h=34){
 
 /* ---- risk index gauge (VIX-based when live) ---- */
 function drawGauge(v){
-  const cols=["#ff453a","#ff7a45","#ffb340","#ffd60a","#a6e34d","#30d158"];
+  const cols=["#F04452","#ff7a45","#ffb340","#ffd60a","#a6e34d","#00A86B"];
   const cx=84,cy=88,r=72;let g="";
   for(let i=0;i<6;i++){
     const a0=Math.PI-(i/6)*Math.PI-.035,a1=Math.PI-((i+1)/6)*Math.PI+.035;
     g+=`<path d="M ${cx+r*Math.cos(a0)} ${cy-r*Math.sin(a0)} A ${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy-r*Math.sin(a1)}" fill="none" stroke="${cols[i]}" stroke-width="11" stroke-linecap="round"/>`;
   }
   const a=Math.PI-(Math.max(0,Math.min(100,v))/100)*Math.PI;
-  g+=`<line x1="${cx}" y1="${cy}" x2="${cx+(r-16)*Math.cos(a)}" y2="${cy-(r-16)*Math.sin(a)}" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/>
+  g+=`<line x1="${cx}" y1="${cy}" x2="${cx+(r-16)*Math.cos(a)}" y2="${cy-(r-16)*Math.sin(a)}" stroke="#F04452" stroke-width="5" stroke-linecap="round"/>
       <circle cx="${cx}" cy="${cy}" r="6" fill="#1c1c1e" stroke="#fff" stroke-width="2.5"/>`;
   $("fg-gauge").innerHTML=g;
   $("fg-num").textContent=Math.round(v);
@@ -717,7 +847,7 @@ function drawDetail(scrub){
   const pts=livePts||genSeries((dCur.seed||7)+dPeriod*3,dCur.base||100,dCur.drift||.001,dCur.vol||.01,DPERIODS[dPeriod][1]);
   const min=Math.min(...pts),max=Math.max(...pts),pad=(max-min)*.12||1;
   const X=i=>i/(pts.length-1)*w,Y=v=>h-16-((v-min+pad)/(max-min+2*pad))*(h-32);
-  const up=pts[pts.length-1]>=pts[0],col=up?"#30d158":"#ff453a";
+  const up=pts[pts.length-1]>=pts[0],col=up?"#00A86B":"#F04452";
   ctx.strokeStyle="#48484a";ctx.setLineDash([3,4]);ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(0,Y(pts[0]));ctx.lineTo(w,Y(pts[0]));ctx.stroke();ctx.setLineDash([]);
   ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
@@ -877,7 +1007,7 @@ function renderAsset(){
     const targetSum=sel.items.reduce((s,p)=>s+(+p.target||0),0);
 
     /* composition: donut, weights, monthly dividends, sectors */
-    const PAL=["#12b5a5","#1c5d99","#0a2a6b","#d61c4e","#f59e0b","#5ac8fa","#bf5af2","#30d158","#ffd60a","#ff7a45"];
+    const PAL=["#12b5a5","#1c5d99","#0a2a6b","#d61c4e","#f59e0b","#2F80ED","#8B5CF6","#00A86B","#ffd60a","#ff7a45"];
     const R=54,C=2*Math.PI*R;let acc=0;
     $("donut").innerHTML=`<svg viewBox="0 0 132 132" width="132" height="132">${items.map((it,i)=>{
       const f=it.amount/total,dash=f*C,off=-acc*C;acc+=f;
@@ -953,7 +1083,7 @@ setInterval(loadQuotes,20*60*1000);
 /* ---- port view + simulation (trend style) ---- */
 let simYears=5,trendMonths=0,trendIdx=null,trendHover=null;
 const IDXPATH={sp:{name:"S&P 500",col:"#ffd60a",drift:.0075,vol:.028,seed:7},
-               ndx:{name:"나스닥 100",col:"#bf5af2",drift:.0105,vol:.036,seed:11}};
+               ndx:{name:"나스닥 100",col:"#8B5CF6",drift:.0105,vol:.036,seed:11}};
 function trendData(){
   const items=combinedItems();
   const total=items.reduce((s,p)=>s+p.amount,0);
@@ -1040,13 +1170,13 @@ function drawTrend(d){
     ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.lineJoin="round";ctx.stroke();
   };
   if(t.idx)line(t.idx,IDXPATH[trendIdx].col,null);
-  line(t.principal,"#98989f",null);
-  line(t.asset,"#ff6b5e","rgba(255,107,94,.13)");
+  line(t.principal,"#8B95A1",null);
+  line(t.asset,"#F04452","rgba(255,107,94,.13)");
   const hi=trendHover!=null?Math.max(0,Math.min(t.take-1,trendHover)):t.take-1;
   const hx=X(hi);
   ctx.strokeStyle="#48484a";ctx.setLineDash([4,4]);ctx.beginPath();
   ctx.moveTo(hx,T-8);ctx.lineTo(hx,h-B);ctx.stroke();ctx.setLineDash([]);
-  [[t.asset[hi],"#ff6b5e"],[t.principal[hi],"#98989f"]].forEach(([v,col])=>{
+  [[t.asset[hi],"#F04452"],[t.principal[hi],"#8B95A1"]].forEach(([v,col])=>{
     ctx.fillStyle=col;ctx.beginPath();ctx.arc(hx,Y(v),4.5,0,7);ctx.fill();
     ctx.strokeStyle="#000";ctx.lineWidth=1.5;ctx.stroke();
   });
@@ -1540,7 +1670,7 @@ window.renderFormation=function(){
    <div class="form-title">${fm.code} ${fm.name}</div>
    <div class="sub">FW ${Math.round(fm.w.FW)}% · MF ${Math.round(fm.w.MF)}% · DF ${Math.round(fm.w.DF)}% · GK ${Math.round(fm.w.GK)}% · 뱃지를 누르면 포지션이 바뀝니다</div>
    <div class="pitch"><div class="pitch-bg"><div class="pitch-line"></div><div class="pitch-box top"></div><div class="pitch-box bot"></div></div>${rows}</div>
-   ${bar("공격력 ATK",st.atk,"#ff453a")}${bar("방어력 DEF",st.def,"#30d158")}${bar("밸런스 BAL",st.bal,"#5ac8fa")}
+   ${bar("공격력 ATK",st.atk,"#F04452")}${bar("방어력 DEF",st.def,"#00A86B")}${bar("밸런스 BAL",st.bal,"#2F80ED")}
    <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마</div>
    <div class="coach"><b>감독 한마디</b><br>${coachText(st)}</div>
    <div class="crisis-card"><b>위기 방어전</b><div class="sub" style="margin-top:4px">과거 위기 충격을 내 스쿼드에 적용해봅니다.</div>
@@ -1581,7 +1711,7 @@ const _renderAsset=renderAsset;
 renderAsset=function(){_renderAsset();renderPortCards();
   const ab=$("asset-body");if(ab&&ab.style.display!=="none"){
     const items=combinedItems(),total=items.reduce((s,p)=>s+p.amount,0);
-    countUp($("asset-total"),total,v=>won(v));}};
+    $("asset-total").textContent=won(total);}};
 const _openPort=openPort;
 openPort=function(pane){
   if(pane==="asset")pane="formation";if(pane==="div")pane="comp";
@@ -1755,7 +1885,7 @@ $("pp-formation").addEventListener("click",e=>{
   openSheet(`<div class="sub">위기 방어전 · ${c.name}</div>
    <div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div class="grade-big">${grade}</div>
    <div><div style="font-size:19px;font-weight:800">${word}</div><div class="sub">예상 낙폭 ${dd.toFixed(1)}%</div></div></div>
-   <div style="margin-top:16px">${bar("내 스쿼드",dd,"#ff6961")}${bar("S&P 500",c.sp,"#98989f")}</div>
+   <div style="margin-top:16px">${bar("내 스쿼드",dd,"#ff6961")}${bar("S&P 500",c.sp,"#8B95A1")}</div>
    <div class="coach" style="margin-top:6px"><b>MVP</b> ${esc(mvp.t)} (${mvp.sh}%) · <b>워스트</b> ${esc(worst.t)} (${worst.sh}%, 비중 ${worst.w.toFixed(0)}%)<br>${fb}</div>
    <p class="note">과거 데이터 및 포지션 성격 기반의 재미·공부용 추정치입니다.</p>`);
 });
@@ -1763,5 +1893,397 @@ $("pp-formation").addEventListener("click",e=>{
 renderAsset();renderPortCards();fetchFinnhub();setTimeout(()=>{if(LIVE.ok)shortQuoteNote(false)},2500);
 })();
 </script>
+
+<script>
+/* ===== v1.0 light mode + formation builder ===== */
+(function(){
+"use strict";
+/* one-time reset: remove default/example portfolios, start empty */
+if(!store.get("light-v1-reset",false)){
+  portfolios=[];selPort=0;
+  store.set("portfolios",portfolios);store.set("light-v1-reset",true);
+}
+const FORMATIONS={
+ "4-2-3-1":{label:"밸런스",desc:"공격과 수비가 고른 기본형. 처음이면 이걸 고르세요.",slots:[
+   ["ST",50,10],["CAM",18,27],["CAM",50,24],["CAM",82,27],["CM",34,45],["CM",66,45],
+   ["WB",13,66],["CB",38,70],["CB",62,70],["WB",87,66],["GK",50,90]]},
+ "4-3-3":{label:"공격형",desc:"공격수 3명. 성장주 비중을 높게 가져갈 때.",slots:[
+   ["ST",16,12],["ST",50,9],["ST",84,12],["CM",24,38],["CM",50,44],["CM",76,38],
+   ["WB",13,66],["CB",38,70],["CB",62,70],["WB",87,66],["GK",50,90]]},
+ "4-4-2":{label:"클래식",desc:"미드필더 4명. 빅테크·지수 중심으로 안정적으로.",slots:[
+   ["ST",32,11],["ST",68,11],["CAM",14,36],["CM",38,42],["CM",62,42],["CAM",86,36],
+   ["WB",13,66],["CB",38,70],["CB",62,70],["WB",87,66],["GK",50,90]]},
+ "5-3-2":{label:"철벽수비",desc:"수비수 5명. 배당·리츠로 현금을 지키는 형.",slots:[
+   ["ST",32,11],["ST",68,11],["CM",24,38],["CM",50,44],["CM",76,38],
+   ["WB",10,62],["CB",30,70],["CB",50,73],["CB",70,70],["WB",90,62],["GK",50,90]]}
+};
+const ROLE_KO={ST:"공격수",CAM:"공격형 미드필더",CM:"미드필더",WB:"윙백",CB:"수비수",GK:"골키퍼"};
+const ROLE_GROUP={ST:"FW",CAM:"MF",CM:"MF",WB:"DF",CB:"DF",GK:"GK"};
+const REC={NVDA:"ST",TSLA:"ST",AMD:"ST",MU:"ST",SNDK:"ST",COIN:"ST",RKLB:"ST",ASTS:"ST",IONQ:"ST",RGTI:"ST",SMCI:"ST",
+ PLTR:"CAM",AVGO:"CAM",HOOD:"CAM",GOOGL:"CAM",GOOG:"CAM",AMZN:"CAM",META:"CAM",QQQ:"CAM",NFLX:"CAM",
+ AAPL:"CM",MSFT:"CM",VOO:"CM",SPY:"CM",SPYM:"CM",CRM:"CM",ORCL:"CM",TSM:"CM",JEPI:"CM",JEPQ:"CM",
+ SCHD:"CB",KO:"CB","BRK.B":"CB",BRK:"CB",PG:"CB",WMT:"CB",MO:"CB",CVX:"CB",WM:"CB",CAT:"CB",
+ O:"WB",MAIN:"WB",SGOV:"GK",BIL:"GK",SHY:"GK","현금":"GK",CASH:"GK"};
+const recOf=t=>(portfolios[selPort]&&portfolios[selPort].items.find(p=>p.ticker===t)||{}).roleOverride||REC[t]||"CM";
+const CANDIDATES=[
+ ["NVDA","NVIDIA"],["TSLA","Tesla"],["PLTR","Palantir"],["AVGO","Broadcom"],["MU","Micron"],["SNDK","SanDisk"],
+ ["RKLB","Rocket Lab"],["IONQ","IonQ"],["COIN","Coinbase"],["HOOD","Robinhood"],
+ ["AAPL","Apple"],["MSFT","Microsoft"],["GOOGL","Alphabet"],["AMZN","Amazon"],["META","Meta"],
+ ["VOO","Vanguard S&P 500"],["QQQ","Invesco QQQ"],["JEPI","JPMorgan Equity Premium"],["JEPQ","JPMorgan Nasdaq Premium"],
+ ["SCHD","Schwab Dividend"],["KO","Coca-Cola"],["BRK.B","Berkshire Hathaway"],["O","Realty Income"],["MAIN","Main Street Capital"],
+ ["SGOV","iShares 0-3M Treasury"],["BIL","SPDR 1-3M T-Bill"],["현금","현금"]];
+let customTickers=store.get("custom-tickers",[]);
+let selectedTicker=null,lastTap={t:null,time:0},pickerNew=false;
+
+const THEME_MINI={NVDA:"ai",AVGO:"ai",MU:"ai",SNDK:"ai",TSM:"ai",MSFT:"big",GOOGL:"big",AAPL:"big",AMZN:"big",META:"big",
+ RKLB:"space",ASTS:"space",IONQ:"quantum",PLTR:"quantum",TSLA:"quantum",SCHD:"div",O:"div",MAIN:"div",JEPI:"div",JEPQ:"div",
+ KO:"staple","BRK.B":"staple",VOO:"index",QQQ:"index",SGOV:"index",BIL:"index","현금":"index",COIN:"fin",HOOD:"fin"};
+const CHEM_OK=[["ai","big"],["ai","div"],["quantum","index"],["space","index"],["big","staple"],["div","index"]];
+function chemOf(ticker,items){
+  const me=THEME_MINI[ticker];if(!me)return "";
+  let mint=false;
+  for(const p of items){if(p.ticker===ticker)continue;const o=THEME_MINI[p.ticker];if(!o)continue;
+    if(o===me)return "chem-fire";
+    if(CHEM_OK.some(pr=>pr.includes(me)&&pr.includes(o)))mint=true;}
+  return mint?"chem-mint":"";
+}
+function jerseySVG(group){
+  const col=group==="GK"?"#FFD60A":group==="FW"?"#F04452":group==="MF"?"#2F80ED":"#123B7A";
+  const trim=group==="GK"?"#191F28":"#FFFFFF";
+  return `<svg class="jersey" viewBox="0 0 48 44"><path d="M16 5 L6 12 L11 21 L15 18 L15 39 L33 39 L33 18 L37 21 L42 12 L32 5 C29 9 19 9 16 5 Z" fill="${col}" stroke="rgba(25,31,40,.25)" stroke-width="1.2" stroke-linejoin="round"/><path d="M19 6 C21 9 27 9 29 6" fill="none" stroke="${trim}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+function miniPitch(code){
+  return `<div class="mini-pitch">${FORMATIONS[code].slots.map(s=>
+    `<span class="mini-dot ${s[0]==="GK"?"gk":""}" style="left:${s[1]}%;top:${s[2]}%"></span>`).join("")}</div>`;
+}
+function formationCardsHTML(change){
+  return `<div class="form-grid">${Object.keys(FORMATIONS).map(code=>`
+   <button class="form-card" ${change?"data-form-change":"data-form"}="${code}">
+    <div class="fc-code">${code}</div><div class="fc-name">${FORMATIONS[code].label}</div>
+    ${miniPitch(code)}<div class="fc-desc">${FORMATIONS[code].desc}</div>
+   </button>`).join("")}</div>`;
+}
+/* onboarding container */
+const onboard=document.createElement("div");onboard.className="onboard";onboard.id="onboard";
+onboard.innerHTML=`<h2>포메이션을 골라주세요</h2>
+ <p class="sub">축구 몰라도 괜찮아요. 성향에 맞는 모양을 고르면, 그 자리에 종목을 배치하면 됩니다.</p>
+ ${formationCardsHTML()}`;
+const portCardsEl=$("port-cards");
+portCardsEl.parentNode.insertBefore(onboard,portCardsEl);
+
+function ensureFormation(p){
+  if(!p.formation||!FORMATIONS[p.formation])p.formation="4-2-3-1";
+  const slots=FORMATIONS[p.formation].slots,used=new Set();
+  p.items.forEach(it=>{if(it.slot!=null&&slots[it.slot]&&!used.has(it.slot))used.add(it.slot);else it.slot=null});
+  p.items.forEach(it=>{
+    if(it.slot!=null)return;
+    const rec=recOf(it.ticker);
+    let idx=slots.findIndex((s,i)=>!used.has(i)&&s[0]===rec);
+    if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i)&&ROLE_GROUP[s[0]]===ROLE_GROUP[rec]);
+    if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i));
+    if(idx>=0){it.slot=idx;used.add(idx)}
+  });
+}
+function syncTargets(p){
+  const total=p.items.reduce((s,x)=>s+(+x.amount||0),0);
+  p.items.forEach(x=>x.target=total?Math.round(x.amount/total*1000)/10:0);
+}
+function createWithFormation(code){
+  portfolios.forEach(p=>p.on=false);
+  const name=portfolios.length?"새 스쿼드":"내 스쿼드";
+  portfolios.push({name,on:true,formation:code,items:[]});
+  selPort=portfolios.length-1;savePorts();renderAsset();closeSheet();openPort("formation");
+}
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-form]");
+  if(f){createWithFormation(f.dataset.form);return}
+  if(e.target.closest("#new-port")){
+    e.preventDefault();e.stopPropagation();
+    pickerNew=true;
+    openSheet(`<h2>포메이션을 골라주세요</h2><p class="sub">새 스쿼드의 모양을 정합니다.</p>${formationCardsHTML()}`);
+    return;
+  }
+  const card=e.target.closest("[data-card]");
+  if(card){const i=+card.dataset.card;portfolios.forEach((p,j)=>p.on=j===i)}
+},true);
+
+/* asset tab render: empty -> onboarding only */
+const _renderAssetLight=renderAsset;
+renderAsset=function(){
+  const empty=!portfolios.length;
+  onboard.style.display=empty?"block":"none";
+  document.querySelectorAll("#tab-asset > h2, #tab-asset > p.sub").forEach(el=>el.style.display=empty?"none":"");
+  portCardsEl.style.display=empty?"none":"block";
+  $("new-port").style.display=empty?"none":"block";
+  if(empty){
+    const ab=$("asset-body");if(ab)ab.style.display="none";
+    if(typeof renderFeed==="function")renderFeed();
+    return;
+  }
+  _renderAssetLight();
+};
+window.renderPortCards=function(){
+  $("port-cards").innerHTML=portfolios.map((p,i)=>{
+    ensureFormation(p);
+    const total=p.items.reduce((s,x)=>s+(+x.amount||0),0);
+    return `<div class="port-card" data-card="${i}">
+     <div class="pc-top"><span class="pc-name">${esc(p.name)}</span>
+     <span class="style-badge">${p.formation} ${FORMATIONS[p.formation].label}</span></div>
+     <div class="pc-total">${total?won(total):"선수를 배치해보세요"}</div>
+     <div class="pc-sub">${p.items.length}개 종목</div></div>`}).join("");
+};
+
+function assignToSlot(ticker,slotIdx){
+  const p=portfolios[selPort];if(!p)return;
+  ensureFormation(p);
+  const slots=FORMATIONS[p.formation].slots;
+  if(slotIdx==null||!slots[slotIdx])return;
+  const total=p.items.reduce((s,x)=>s+(+x.amount||0),0);
+  const occupant=p.items.find(x=>x.slot===slotIdx&&x.ticker!==ticker);
+  if(occupant)p.items=p.items.filter(x=>x!==occupant);
+  let it=p.items.find(x=>x.ticker===ticker);
+  if(!it){
+    const amount=total>0&&p.items.length?Math.round(total/Math.max(p.items.length,1)):1000000;
+    it={ticker,target:0,amount,cost:amount,slot:slotIdx};
+    p.items.push(it);
+  }else it.slot=slotIdx;
+  syncTargets(p);savePorts();renderAsset();renderFormation();renderFeed();
+}
+function autoAssign(ticker){
+  const p=portfolios[selPort];if(!p)return;
+  ensureFormation(p);
+  const slots=FORMATIONS[p.formation].slots;
+  const used=new Set(p.items.filter(x=>x.ticker!==ticker).map(x=>x.slot));
+  const rec=recOf(ticker);
+  let idx=slots.findIndex((s,i)=>!used.has(i)&&s[0]===rec);
+  if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i)&&ROLE_GROUP[s[0]]===ROLE_GROUP[rec]);
+  if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i));
+  if(idx>=0)assignToSlot(ticker,idx);
+}
+function statsLight(items,total){
+  const w={FW:0,MF:0,DF:0,GK:0};const warnings=[];
+  items.forEach(it=>{
+    const pct=total?it.amount/total*100:0;
+    const rec=recOf(it.ticker);let g=ROLE_GROUP[rec];
+    if(g==="MF"&&pct>=35){g="FW";warnings.push(`${it.ticker} 비중 ${fmt(pct,0)}% — 미드필더가 공격까지 가담 중이에요. 한 종목 집중 리스크를 보세요.`)}
+    if(rec==="WB"&&pct>25)warnings.push(`${it.ticker} 비중 ${fmt(pct,0)}% — 리츠 윙백은 금리 오를 때 흔들려요. 25% 아래가 편합니다.`);
+    w[g]+=pct;
+  });
+  const divY=total?items.reduce((s,p)=>s+p.amount*(DIVY[p.ticker]||0)/100,0)/total*100:0;
+  const shares=items.map(p=>total?p.amount/total:0);
+  const hhi=shares.reduce((s,x)=>s+x*x,0);
+  const atk=Math.round(Math.max(0,Math.min(100,w.FW*1.25+w.MF*.55)));
+  const def=Math.round(Math.max(0,Math.min(100,(w.DF+w.GK)*1.15+divY*4)));
+  const bal=items.length?Math.round(Math.max(0,Math.min(100,(1-hhi)*115-Math.abs(w.FW-(w.DF+w.GK))*.25))):0;
+  let coach;
+  if(!items.length)coach="아래 종목 패널에서 선수를 끌어다 놓거나 더블탭하면 추천 자리에 배치돼요.";
+  else if(w.FW>=45)coach=`공격수 비중 ${Math.round(w.FW)}%로 화력은 최고지만 수비가 비어있어요. 하락장 대비 DF(배당)나 GK(현금)를 15% 이상 채워보세요.`;
+  else if(w.DF+w.GK>=50)coach="수비가 단단해요. 대신 성장 동력이 약하니 MF(빅테크·지수)를 조금 올려 균형을 맞춰보세요.";
+  else if(bal<45)coach="한쪽으로 쏠려 있어요. 종목 수보다 포지션 분산이 먼저예요. 부족한 포지션부터 채워보세요.";
+  else coach="공격과 수비가 고르게 잡혀 있어요. 지금 포메이션을 유지하면서 리밸런싱만 챙기면 돼요.";
+  return {w,atk,def,bal,coach,warnings};
+}
+function stockPanelHTML(p){
+  const inSquad=new Set(p.items.map(x=>x.ticker));
+  const all=[...CANDIDATES,...customTickers.filter(t=>!CANDIDATES.some(c=>c[0]===t)).map(t=>[t,"직접 추가"])];
+  return `<div class="panel-card"><h3>종목 선택</h3>
+   <p class="sub" style="margin-top:4px">≡를 끌어 구장에 놓거나, 더블탭하면 추천 자리에 자동 배치돼요. 한 번 탭해 고른 뒤 빈 자리를 눌러도 됩니다.</p>
+   <input class="stock-search" id="stock-search" placeholder="티커·이름 검색" autocapitalize="characters">
+   <div class="stock-list" id="stock-list">${all.map(([t,n])=>{
+     const rec=recOf(t),g=ROLE_GROUP[rec];
+     return `<div class="stock-row ${inSquad.has(t)?"in-squad":""} ${selectedTicker===t?"sel":""}" data-stock="${esc(t)}" data-name="${esc(n)}">
+      <span class="tk-badge" style="background:${g==="FW"?"#F04452":g==="MF"?"#2F80ED":g==="DF"?"#123B7A":"#E8A400"}">${esc(t.slice(0,4))}</span>
+      <span class="sr-main"><span class="sr-tk">${esc(t)}</span><div class="sr-nm">${esc(n)}</div></span>
+      <span class="rec-badge ${g}">${ROLE_KO[rec]}(추천)</span>
+      <span class="drag-handle" data-drag="${esc(t)}">≡</span></div>`}).join("")}
+   </div>
+   <div class="custom-row"><input id="custom-ticker" placeholder="티커 직접 입력" autocapitalize="characters">
+   <button id="custom-add">추가</button></div></div>`;
+}
+window.renderFormation=function(){
+  const p=portfolios[selPort],box=$("pp-formation");
+  if(!p){box.innerHTML="";return}
+  ensureFormation(p);
+  const items=p.items,total=items.reduce((s,x)=>s+(+x.amount||0),0);
+  const st=statsLight(items,total);
+  const slots=FORMATIONS[p.formation].slots;
+  const slotHTML=slots.map((s,i)=>{
+    const it=items.find(x=>x.slot===i);
+    if(!it)return `<button class="slot empty" data-slot="${i}" style="left:${s[1]}%;top:${s[2]}%">
+      <span class="empty-dot">${s[0]}</span><div class="s-lab">${ROLE_KO[s[0]]}</div></button>`;
+    const pct=total?it.amount/total*100:0;
+    const rec=recOf(it.ticker),advanced=ROLE_GROUP[rec]==="MF"&&pct>=35;
+    return `<button class="slot ${advanced?"advanced":""} ${chemOf(it.ticker,items)}" data-slot="${i}" data-filled="${esc(it.ticker)}" style="left:${s[1]}%;top:${s[2]}%">
+      ${jerseySVG(ROLE_GROUP[s[0]])}
+      <div class="s-lab">${esc(it.ticker)}${advanced?'<span class="adv-tag">공격 가담</span>':""}</div>
+      <div class="s-w">${fmt(pct,0)}%</div></button>`;
+  }).join("");
+  const bar=(lab,v,col)=>`<div class="statbar"><div class="sb-top"><span>${lab}</span><span>${v}</span></div>
+    <div class="sb-track"><div class="sb-fill" style="width:0;background:${col}" data-w="${v}"></div></div></div>`;
+  box.innerHTML=`
+   <div class="builder-head"><div>
+    <div class="sub">포메이션</div>
+    <div class="form-title">${p.formation} ${FORMATIONS[p.formation].label}</div>
+    <div class="sub">FW ${Math.round(st.w.FW)}% · MF ${Math.round(st.w.MF)}% · DF ${Math.round(st.w.DF)}% · GK ${Math.round(st.w.GK)}%</div>
+   </div><div class="builder-tools">
+    <button class="tool-btn" id="form-change">포메이션 변경</button>
+    <button class="tool-btn" id="port-rename">이름</button>
+    <button class="tool-btn" id="port-delete">삭제</button>
+   </div></div>
+   <div class="pitch2" id="pitch2">
+    <div class="pl pl-outer"></div><div class="pl pl-half"></div><div class="pl pl-circle"></div>
+    <div class="pl pl-box-t"></div><div class="pl pl-box-b"></div>
+    <div class="pl pl-small-t"></div><div class="pl pl-small-b"></div>
+    ${slotHTML}
+   </div>
+   <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마 · 유니폼을 누르면 비중 수정</div>
+   ${stockPanelHTML(p)}
+   ${bar("공격력 ATK",st.atk,"#F04452")}${bar("방어력 DEF",st.def,"#00A86B")}${bar("밸런스 BAL",st.bal,"#2F80ED")}
+   ${st.warnings.length?`<div class="warn-list">${st.warnings.map(x=>`<div class="warn-item">⚠ ${esc(x)}</div>`).join("")}</div>`:""}
+   <div class="coach"><b>감독 한마디</b><br>${st.coach}</div>
+   <div class="crisis-card"><b>위기 방어전</b><div class="sub" style="margin-top:4px">과거 위기 충격을 내 스쿼드에 적용해봅니다.</div>
+   <div class="crisis-grid">
+    <button class="crisis-btn" data-crisis="0">2008 리먼<span>S&P 500 -50%</span></button>
+    <button class="crisis-btn" data-crisis="1">2020 코로나<span>S&P 500 -34%</span></button>
+    <button class="crisis-btn" data-crisis="2">2022 금리인상<span>S&P 500 -25%</span></button>
+    <button class="crisis-btn" data-crisis="3">2025 트럼프 관세 쇼크<span>S&P 500 -19%</span></button>
+   </div></div>`;
+  requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
+  bindBuilder();
+};
+function openEditSheet(ticker){
+  const p=portfolios[selPort],it=p.items.find(x=>x.ticker===ticker);if(!it)return;
+  const total=p.items.reduce((s,x)=>s+(+x.amount||0),0);
+  const pct=total?it.amount/total*100:100;
+  openSheet(`<h2>${esc(ticker)}</h2>
+   <p class="sub">${ROLE_KO[recOf(ticker)]}(추천) · 비중을 조절하면 공격·수비 스탯이 바로 바뀝니다.</p>
+   <div class="edit-weight" id="ew-pct">${fmt(pct,0)}%</div>
+   <input type="range" id="ew-range" min="1" max="90" step="1" value="${Math.round(pct)}">
+   <div class="grid2">
+    <div><label>현재 금액 (원)</label><input id="ew-amount" type="number" inputmode="numeric" value="${Math.round(it.amount)}"></div>
+    <div><label>매입 금액 (원)</label><input id="ew-cost" type="number" inputmode="numeric" value="${it.cost??""}"></div>
+   </div>
+   <label>포지션 역할</label>
+   <select id="ew-role">${Object.keys(ROLE_KO).map(r=>`<option value="${r}" ${recOf(ticker)===r?"selected":""}>${ROLE_KO[r]} (${r})</option>`).join("")}</select>
+   <div class="sheet-actions"><button class="remove" id="ew-remove">빼기</button><button class="save" id="ew-save">저장</button></div>`);
+  const range=$("ew-range"),amount=$("ew-amount");
+  range.addEventListener("input",()=>{
+    $("ew-pct").textContent=range.value+"%";
+    const others=total-it.amount,w=+range.value/100;
+    amount.value=others>0?Math.round(others*w/(1-w)):Math.round(it.amount);
+  });
+  amount.addEventListener("input",()=>{
+    const v=parseFloat(amount.value)||0,others=total-it.amount;
+    const np=others+v>0?v/(others+v)*100:0;
+    $("ew-pct").textContent=fmt(np,0)+"%";range.value=Math.max(1,Math.min(90,Math.round(np)));
+  });
+  $("ew-save").onclick=()=>{
+    const v=parseFloat(amount.value);
+    if(isFinite(v)&&v>=0)it.amount=v;
+    const c=$("ew-cost").value;it.cost=c===""?null:parseFloat(c);
+    it.roleOverride=$("ew-role").value;
+    /* move to a free compatible slot if role changed and one exists */
+    const slots=FORMATIONS[p.formation].slots,used=new Set(p.items.filter(x=>x!==it).map(x=>x.slot));
+    if(ROLE_GROUP[slots[it.slot][0]]!==ROLE_GROUP[it.roleOverride]){
+      let idx=slots.findIndex((s,i)=>!used.has(i)&&s[0]===it.roleOverride);
+      if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i)&&ROLE_GROUP[s[0]]===ROLE_GROUP[it.roleOverride]);
+      if(idx>=0)it.slot=idx;
+    }
+    syncTargets(p);savePorts();closeSheet();renderAsset();renderFormation();renderFeed();
+  };
+  $("ew-remove").onclick=()=>{
+    p.items=p.items.filter(x=>x!==it);syncTargets(p);savePorts();closeSheet();
+    renderAsset();renderFormation();renderFeed();
+  };
+}
+function bindBuilder(){
+  const box=$("pp-formation");
+  box.querySelectorAll(".slot").forEach(el=>{
+    el.addEventListener("click",()=>{
+      if(el.dataset.filled){openEditSheet(el.dataset.filled);return}
+      if(selectedTicker){assignToSlot(selectedTicker,+el.dataset.slot);selectedTicker=null}
+    });
+  });
+  const search=$("stock-search");
+  if(search)search.addEventListener("input",()=>{
+    const q=search.value.trim().toUpperCase();
+    box.querySelectorAll(".stock-row").forEach(r=>{
+      r.style.display=(!q||r.dataset.stock.includes(q)||r.dataset.name.toUpperCase().includes(q))?"flex":"none"});
+  });
+  box.querySelectorAll(".stock-row").forEach(row=>{
+    row.addEventListener("click",e=>{
+      if(e.target.closest("[data-drag]"))return;
+      const t=row.dataset.stock,nowT=Date.now();
+      if(lastTap.t===t&&nowT-lastTap.time<380){lastTap={t:null,time:0};autoAssign(t);return}
+      lastTap={t,time:nowT};selectedTicker=t;
+      box.querySelectorAll(".stock-row").forEach(r=>r.classList.toggle("sel",r.dataset.stock===t));
+    });
+    row.addEventListener("dblclick",()=>autoAssign(row.dataset.stock));
+  });
+  box.querySelectorAll("[data-drag]").forEach(handle=>{
+    handle.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      const ticker=handle.dataset.drag;
+      const ghost=document.createElement("div");ghost.className="drag-ghost";ghost.textContent=ticker;
+      document.body.appendChild(ghost);
+      const move=ev=>{
+        ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+        box.querySelectorAll(".slot").forEach(s=>s.classList.remove("drop-hot"));
+        const el=document.elementFromPoint(ev.clientX,ev.clientY);
+        const slot=el&&el.closest?el.closest(".slot"):null;
+        if(slot)slot.classList.add("drop-hot");
+      };
+      move(e);
+      const up=ev=>{
+        document.removeEventListener("pointermove",move);
+        document.removeEventListener("pointerup",up);
+        ghost.remove();
+        const el=document.elementFromPoint(ev.clientX,ev.clientY);
+        const slot=el&&el.closest?el.closest(".slot"):null;
+        box.querySelectorAll(".slot").forEach(s=>s.classList.remove("drop-hot"));
+        if(slot)assignToSlot(ticker,+slot.dataset.slot);
+      };
+      document.addEventListener("pointermove",move);
+      document.addEventListener("pointerup",up);
+    });
+  });
+  const addCustom=()=>{
+    const inp=$("custom-ticker"),t=inp.value.trim().toUpperCase();
+    if(!t)return;
+    if(!customTickers.includes(t)){customTickers.push(t);store.set("custom-tickers",customTickers)}
+    selectedTicker=t;renderFormation();
+    setTimeout(()=>{const r=document.querySelector(`[data-stock="${CSS.escape(t)}"]`);
+      if(r)r.scrollIntoView({block:"nearest"})},30);
+  };
+  const ca=$("custom-add");if(ca)ca.onclick=addCustom;
+  const ct=$("custom-ticker");if(ct)ct.addEventListener("keydown",e=>{if(e.key==="Enter")addCustom()});
+  const fc=$("form-change");
+  if(fc)fc.onclick=()=>{
+    openSheet(`<h2>포메이션 변경</h2><p class="sub">바꾸면 선수들이 추천 자리로 다시 배치됩니다.</p>${formationCardsHTML(true)}`);
+    sheetBody.querySelectorAll("[data-form-change]").forEach(b=>b.onclick=e=>{
+      e.stopPropagation();
+      const p=portfolios[selPort];p.formation=b.dataset.formChange;
+      p.items.forEach(x=>x.slot=null);ensureFormation(p);
+      savePorts();closeSheet();renderAsset();renderFormation();
+    });
+  };
+  const rn=$("port-rename");
+  if(rn)rn.onclick=()=>{
+    const p=portfolios[selPort],name=prompt("스쿼드 이름",p.name);
+    if(name&&name.trim()){p.name=name.trim();savePorts();renderAsset();$("port-name").textContent=p.name}
+  };
+  const del=$("port-delete");
+  if(del)del.onclick=()=>{
+    const p=portfolios[selPort];
+    if(!confirm("'"+p.name+"' 스쿼드를 지울까요?"))return;
+    portfolios.splice(selPort,1);selPort=0;
+    if(portfolios.length)portfolios.forEach((x,i)=>x.on=i===0);
+    savePorts();closePort();renderAsset();
+  };
+}
+renderAsset();
+})();
+</script>
+
 </body>
 </html>
