@@ -428,15 +428,15 @@ th,td{border-bottom-color:#262930}
 .stock-row .sr-tk{font-weight:800;font-size:15px;color:#FFFFFF}
 .stock-row .sr-nm{color:#8B95A1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-badge{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:5px 9px;background:#1E2126;color:#B0B8C1}
-.rec-badge.FW{background:rgba(49,130,246,.15);color:#D92D3A}.rec-badge.MF{background:rgba(49,130,246,.15);color:#1B64C8}
-.rec-badge.DF{background:rgba(240,68,82,.15);color:#00875A}.rec-badge.GK{background:rgba(255,214,10,.13);color:#B7791F}
+.rec-badge.FW{background:rgba(240,68,82,.16);color:#FF8A94}.rec-badge.MF{background:rgba(49,130,246,.16);color:#6BA8FF}
+.rec-badge.DF{background:rgba(74,222,128,.14);color:#4ADE80}.rec-badge.GK{background:rgba(255,214,10,.14);color:#FFD60A}
 .drag-handle{flex:none;color:#B0B8C1;font-size:17px;padding:8px 4px;touch-action:none;cursor:grab}
 .drag-ghost{position:fixed;z-index:99;pointer-events:none;background:#2A2E35;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:8px 13px;transform:translate(-50%,-130%);box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .custom-row{display:flex;gap:8px;margin-top:11px}
 .custom-row input{flex:1;text-transform:uppercase}
 .custom-row button{flex:none;background:#2A2E35;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
 .warn-list{margin-top:10px}
-.warn-item{background:rgba(255,214,10,.13);border:1px solid rgba(255,214,10,.35);color:#8A5A00;border-radius:13px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:8px;line-height:1.45}
+.warn-item{background:rgba(255,214,10,.10);border:1px solid rgba(255,214,10,.35);color:#FFD60A;border-radius:13px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:8px;line-height:1.45}
 .edit-weight{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 input[type=range]{padding:0;border:0;accent-color:#3182F6;height:34px}
 .sheet-actions{display:flex;gap:9px;margin-top:18px}
@@ -474,9 +474,9 @@ input[type=range]{padding:0;border:0;accent-color:#3182F6;height:34px}
 .macro-card .mc-line{font-size:13.5px;margin-top:9px;line-height:1.5;color:#D1D6DB}
 .macro-card .mc-line b{margin-right:6px}
 .mc-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.mc-chip{background:#17191D;border:1px solid #262930;color:#1B64C8;border-radius:999px;font:inherit;
+.mc-chip{background:#17191D;border:1px solid #262930;color:#6BA8FF;border-radius:999px;font:inherit;
  font-size:12.5px;font-weight:700;padding:7px 11px;cursor:pointer}
-.mc-chip.on{background:rgba(49,130,246,.15);border-color:#B9D4F5}
+.mc-chip.on{background:rgba(49,130,246,.18);border-color:#6BA8FF;color:#fff}
 .mc-tip{display:none;background:#17191D;border:1px solid #262930;border-radius:12px;padding:11px 12px;
  font-size:13px;line-height:1.55;color:#D1D6DB;margin-top:10px}
 .mc-tip.open{display:block}
@@ -754,7 +754,7 @@ button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
 .mode-seg button,.mode-seg2 button{transition:background .25s cubic-bezier(.22,1,.36,1),color .25s cubic-bezier(.22,1,.36,1)}
 #cc-eye{border:0;background:none;color:#8B95A1;cursor:pointer;padding:6px;margin-left:2px;vertical-align:middle}
 #cc-eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
-#cc-line{cursor:pointer;display:flex;align-items:center;gap:2px}
+#cc-line{cursor:pointer;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;font-size:13px;overflow:hidden}
 #cc-line .cc-chev{display:inline-block;transition:transform .28s cubic-bezier(.22,1,.36,1);color:#8B95A1;font-size:12px;margin-left:4px}
 #cc-line.open .cc-chev{transform:rotate(180deg)}
 .cc-split{max-height:0;overflow:hidden;opacity:0;margin-top:0;border-top:0;padding-top:0;transition:max-height .3s cubic-bezier(.22,1,.36,1),opacity .25s cubic-bezier(.22,1,.36,1),margin .3s cubic-bezier(.22,1,.36,1),padding .3s cubic-bezier(.22,1,.36,1)}
@@ -963,7 +963,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .match-speed{display:flex;gap:6px}
 .match-speed button{border:1px solid #2c2c2e;background:#1c1c1e;color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .match-speed button.on{background:#FFFFFF;color:#0D0E10}
-#match-canvas{width:100%;height:300px;display:block;border-radius:16px;background:#0B3D24}
+#match-canvas{width:100%;height:300px;display:block;border-radius:16px;background:#111614;border:1px solid rgba(255,255,255,.08)}
 .match-log{margin-top:12px;display:flex;flex-direction:column;gap:6px;min-height:66px}
 .match-log div{background:#17191D;border:1px solid #262930;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.45}
 .match-result{margin-top:12px;background:#10251d;border:1px solid #14532d;border-radius:14px;padding:14px;line-height:1.6;font-size:13.5px}
@@ -1017,7 +1017,6 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <h2>기관 및 부자 포트폴리오</h2>
   <p class="sub">눌러서 보유 종목·비중·평단 추정을 봅니다.</p>
   <div class="rich" id="rich"></div>
-  <div id="rich-detail"></div>
   <p class="note">기준: 2026 Q3 13F(2026-09-30, 버리는 마지막 공시 2025 Q3, 노르웨이 국부펀드는 공개된 2026 Q2). 기관은 자산운용·은행·증권·국부·연기금으로 나눠 봅니다. 13F는 평단을 공개하지 않아, 분기마다 늘어난 수량에 그 분기 평균 주가를 곱해 가중평균한 추정치입니다(TipRanks·WhaleWisdom 방식). 오래전부터 보유한 종목은 실제 평단이 더 낮을 수 있고, 비중 합계는 기타를 포함해 100%입니다.</p>
 
 </section>
@@ -1032,10 +1031,6 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
     <span class="se-go">›</span>
   </button>
   <div class="port-toggles legacy-hide" id="port-toggles"></div>
-  <div id="asset-empty" class="legacy-hide">
-    <p class="sub" style="margin-top:18px">켜진 포트에 종목이 없어요.</p>
-    <button class="act" id="load-example">예시 포트폴리오 불러오기</button>
-  </div>
   <div id="asset-body" style="display:none">
     <div class="asset-total" id="asset-total"></div>
     <div class="asset-profit" id="asset-profit"></div>
@@ -1065,24 +1060,6 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
     <div id="asset-summary"></div>
   </div>
 
-  <h2 id="asset-edit-title" class="legacy-hide">종목 편집</h2>
-  <div id="asset-list"></div>
-  <h2 id="asset-add-title">종목 추가</h2>
-  <div class="grid3">
-    <div><label>티커</label><input id="a-ticker" placeholder="NVDA" autocapitalize="characters"></div>
-    <div><label>목표 비중 %</label><input id="a-target" type="number" inputmode="decimal" placeholder="20"></div>
-    <div><label>현재 금액 (원)</label><input id="a-amount" type="number" inputmode="numeric" placeholder="1000000"></div>
-  </div>
-  <label>매입 금액 (원, 선택 — 수익 계산용)</label>
-  <input id="a-cost" type="number" inputmode="numeric" placeholder="900000">
-  <button class="act" id="a-add">추가</button>
-  <span class="sub" id="a-msg"></span>
-  <div id="asset-actions" style="margin-top:26px">
-    <button class="act ghost small" id="port-add">포트 추가</button>
-    <button class="act ghost small" id="port-del">선택한 포트 삭제</button>
-    <button class="act ghost small" id="load-example2">예시 불러오기</button>
-    <button class="act ghost small" id="asset-clear">선택한 포트 비우기</button>
-  </div>
 </section>
 
 <section class="tab" id="tab-study">
@@ -1221,7 +1198,6 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
     <div class="scen" id="sim-scen"></div>
     <p class="note">백테스트는 현재 비중을 1년 전부터 그대로 들고 있었다고 가정한 실제 종가 기준입니다. 배당·세금·수수료는 빼고 계산해요. 미래 범위는 입력한 연수익률 가정을 복리로 계산한 것이며 예측은 보장이 아닙니다.</p>
   </div>
-  <div class="ppane" id="pp-news"></div>
 </div>
 <div class="wrap" id="detail-view">
   <button class="back" id="d-back">‹ 자산</button>
@@ -1233,6 +1209,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <div class="d-quick">
     <button type="button" id="d-watch-toggle">☆ 관심</button>
     <button type="button" id="d-add-squad">+ 스쿼드에 담기</button>
+    <button type="button" id="d-fair">적정가 분석</button>
   </div>
   <div id="d-holding"></div>
   <div id="d-range52"></div>
@@ -1256,7 +1233,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.1";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.2";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1903,6 +1880,30 @@ document.addEventListener("click",e=>{
     if(window.__renderWatch)window.__renderWatch();
     paintDetailQuick();return;
   }
+  if(e.target.id==="d-fair"&&dCur){
+    var sym=dCur.sym;
+    /* 탭 버튼 클릭은 closeDetail/closePort의 history.back()까지 불러
+       앱 밖으로 나갈 수 있어, 화면만 직접 연구실로 바꾼다 */
+    $("detail-view").style.display="none";
+    $("port-view").style.display="none";
+    $("main-view").style.display="block";
+    document.querySelectorAll("nav button").forEach(function(x){
+      x.classList.toggle("on",x.dataset.tab==="more")});
+    document.querySelectorAll("section.tab").forEach(function(x){
+      x.classList.toggle("on",x.id==="tab-more")});
+    $("title").textContent="연구실";
+    var home=$("more-home");if(home)home.style.display="none";
+    document.querySelectorAll("#tab-more .more-sub").forEach(function(x){
+      x.classList.toggle("on",x.id==="sub-fair")});
+    window.scrollTo(0,0);
+    var sub=$("sub-fair"),box=sub&&sub.querySelector(".calc-load");
+    if(box){
+      var inp=box.querySelector("input"),btn=box.querySelector("button");
+      if(inp)inp.value=sym;
+      if(btn)setTimeout(function(){btn.click()},60);
+    }
+    return;
+  }
   if(e.target.id==="d-add-squad"&&dCur){
     const p=portfolios[selPort];
     if(!p){showToast("먼저 스쿼드를 만들어주세요");return}
@@ -2010,20 +2011,6 @@ const RICH=[
 $("rich").innerHTML=RICH.map((p,i)=>`
  <div class="person" data-i="${i}"><div class="avatar${p.cat?" logo-av":""}"><span class="init"${p.fallback?` style="background:${p.fallback};color:#fff"`:""}>${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
  <div class="pn">${p.name}</div><div class="ps">${p.sub}</div></div>`).join("");
-$("rich").addEventListener("click",e=>{
-  const el=e.target.closest(".person");if(!el)return;
-  const p=RICH[+el.dataset.i];
-  $("rich-detail").innerHTML=`<h2>${p.name}<span class="sample">13F 추정</span></h2>
-   <p class="sub">${p.rule}</p>
-   <div class="hold" style="color:var(--sub);font-size:13px"><span class="ht">종목</span><span class="hn"></span><span class="hw">비중</span><span class="ha">평단 추정</span></div>
-   ${p.holds.map(h=>`<div class="hold"><span class="ht">${h[0]}</span><span class="hn">${h[1]}</span>
-     <span class="hw">${h[2]?fmt(h[2],1)+"%":"—"}</span>
-     <span class="ha">${h[3]?"$"+fmt(h[3],0):"추정 불가"}</span></div>
-     ${h[2]?`<div class="wbar"><i style="width:${Math.min(100,h[2]*3.2)}%"></i></div>`:""}`).join("")}
-   ${p.note?`<p class="note">${p.note}</p>`:""}
-   <p class="note">평단 추정 방식: 13F 분기별 보유 수량 변화 × 그 분기 평균 주가 가중평균(매도는 비례 차감). 실제 매수가가 아니며, 오래된 보유는 실제 평단이 더 낮을 수 있습니다. 사진: 위키미디어 공용(버핏 공공저작물, 캐시 우드 Caroline Wood CC BY-SA 4.0, 소로스 유럽위원회 CC BY 4.0, 애크먼 Senate Democrats CC BY 2.0). 버리 사진 디지털투데이 기사 사진, 린치·드러켄밀러 Bridgespan Group CC BY 4.0, 게이츠·베이조스 위키미디어 공용, 달리오 Web Summit CC BY 2.0, 그리핀 Paul Elledge CC BY-SA 4.0, 사이먼스 Gleuschk CC BY-SA 3.0, 테퍼 Appaloosa Management CC BY-SA 3.0, 클라먼 Maryland GovPics CC BY 2.0.</p>`;
-  $("rich-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
-});
 
 /* ---- asset: multi-portfolio + treemap ---- */
 const SECTORS={NVDA:"첨단기술",MSFT:"IT",GOOGL:"IT",GOOG:"IT",AAPL:"IT",AMZN:"소비",META:"IT",TSLA:"소비",VOO:"ETF",SPY:"ETF",QQQ:"ETF",QQQM:"ETF",SCHD:"ETF",O:"리츠",MAIN:"금융",JEPI:"ETF",JEPQ:"ETF",SPYM:"ETF",SGOV:"현금성",BIL:"현금성",SHY:"현금성",TLT:"채권",IEF:"채권",GLD:"원자재",IAU:"원자재",MO:"소비",CRM:"IT",ORCL:"IT",NFLX:"소비",AVGO:"첨단기술",MU:"첨단기술",SNDK:"첨단기술",AMD:"첨단기술",TSM:"첨단기술",ASML:"첨단기술",INTC:"첨단기술",BRK:"금융","BRK.B":"금융",KO:"소비",PG:"소비",WMT:"소비",COST:"소비",AXP:"금융",BAC:"금융",JPM:"금융",V:"금융",MA:"금융",WFC:"금융",GS:"금융",MS:"금융",CVX:"에너지",XOM:"에너지",COIN:"금융",HOOD:"금융",MSTR:"금융",PLTR:"IT",LLY:"헬스케어",UNH:"헬스케어",JNJ:"헬스케어",CAT:"산업",GEV:"산업",LMT:"방산",RTX:"방산",RKLB:"우주",ASTS:"우주",IONQ:"양자",RGTI:"양자",ARKK:"ETF",SOXX:"ETF",SMH:"ETF",TQQQ:"레버리지 ETF","005930.KS":"한국 주식","000660.KS":"한국 주식","035420.KS":"한국 주식","035720.KS":"한국 주식","현금":"현금성",CASH:"현금성"};
@@ -2077,9 +2064,7 @@ function renderAsset(){
      <span class="dot"></span>${esc(p.name)}<span class="ren" data-ren="${i}">✎</span></button>`).join("");
   const items=combinedItems();
   const has=items.length>0;
-  $("asset-empty").style.display=has?"none":"block";
   $("asset-body").style.display=has?"block":"none";
-  $("asset-edit-title").textContent="종목 편집 · "+(portfolios[selPort]?portfolios[selPort].name:"새 스쿼드");
   if(has){
     const total=items.reduce((s,p)=>s+p.amount,0);
     $("asset-total").textContent=won(total);
@@ -2169,25 +2154,6 @@ function renderAsset(){
     $("asset-summary").innerHTML=sel.items.length?
      `<div class="kv" style="margin-top:10px"><span>${esc(sel.name)} 목표 비중 합계</span><span class="${Math.abs(targetSum-100)<.01?"up":"down"}" style="font-weight:700">${fmt(targetSum,1)}%${Math.abs(targetSum-100)<.01?"":" (100%가 돼야 해요)"}</span></div>`:"";
   }
-  const sel=portfolios[selPort]||{name:"",items:[]};
-  const selTotal=sel.items.reduce((s,p)=>s+(+p.amount||0),0);
-  $("asset-list").innerHTML=sel.items.length?sel.items.map((p,i)=>{
-    const cur=selTotal?p.amount/selTotal*100:0;
-    const targetAmt=selTotal*(+p.target||0)/100,diff=targetAmt-p.amount;
-    const need=Math.abs(diff)>=10000;
-    return `<div class="asset-row">
-     <div class="top"><span class="tk">${esc(p.ticker)}</span>
-      <button class="del" data-del="${i}">삭제</button></div>
-     <div class="kv"><span>현재 비중 / 목표</span><span>${fmt(cur,1)}% / ${fmt(+p.target||0,1)}%</span></div>
-     <div class="kv"><span>현재 금액</span><span>${won(p.amount)}</span></div>
-     <div class="kv"><span>리밸런싱</span><span class="${need?(diff>0?"up":"down"):""}" style="font-weight:700">${
-       need?(diff>0?won(diff)+" 더 사기":won(-diff)+" 덜어내기"):"맞아 있어요"}</span></div>
-     <div class="grid3">
-      <div><label>목표 비중 %</label><input type="number" inputmode="decimal" value="${p.target}" data-edit="target" data-i="${i}"></div>
-      <div><label>현재 금액 (원)</label><input type="number" inputmode="numeric" value="${p.amount}" data-edit="amount" data-i="${i}"></div>
-      <div><label>매입 금액 (원)</label><input type="number" inputmode="numeric" value="${p.cost??""}" data-edit="cost" data-i="${i}"></div>
-     </div></div>`;
-  }).join(""):'<p class="sub" style="margin-top:10px">이 포트에는 종목이 없어요.</p>';
 }
 $("port-toggles").addEventListener("click",e=>{
   const ren=e.target.closest("[data-ren]");
@@ -2201,7 +2167,7 @@ $("port-toggles").addEventListener("click",e=>{
   const i=+b.dataset.port;
   if(i===selPort){portfolios[i].on=!portfolios[i].on}
   else{selPort=i;portfolios[i].on=true}
-  savePorts();renderAsset();renderFeed();
+  savePorts();renderAsset();
 });
 $("treemap").addEventListener("click",e=>{
   const t=e.target.closest("[data-tile]");if(!t)return;
@@ -2405,30 +2371,7 @@ $("sim-years-range").addEventListener("input",e=>{
 })();
 
 /* port view open/close + panes */
-function renderPortPanes(){
-  const items=combinedItems(),total=items.reduce((s,p)=>s+p.amount,0);
-  $("port-name").textContent=portfolios.filter(p=>p.on).map(p=>p.name).join(" + ")||"포트";
-  $("pp-asset").innerHTML=total?
-    `<div class="sub">총 자산</div><div class="trend-total">${won(total)}</div>
-     ${items.map(it=>`<div class="kv"><span>${esc(it.ticker)}</span><span>${won(it.amount)} · ${fmt(it.amount/total*100,1)}%</span></div>`).join("")}
-     <p class="note">켜진 포트 합산입니다. 종목 편집은 자산 탭에서 합니다.</p>`
-    :'<p class="sub">켜진 포트에 종목이 없어요.</p>';
-  const annualDiv=items.reduce((s,it)=>s+it.amount*(DIVY[it.ticker]||0)/100,0);
-  $("pp-div").innerHTML=total?
-    `<div class="sub">연간 예상 배당금<span class="sample">추정</span></div>
-     <div class="trend-total">${won(annualDiv)}</div>
-     <div class="sub">월 평균 ${won(annualDiv/12)} · 시가 배당률 ${fmt(annualDiv/total*100)}%</div>
-     ${items.filter(it=>(DIVY[it.ticker]||0)>0).map(it=>`<div class="kv"><span>${esc(it.ticker)}</span><span>연 ${won(it.amount*(DIVY[it.ticker]||0)/100)} · ${fmt(DIVY[it.ticker],2)}%</span></div>`).join("")}
-     <p class="note">배당률은 공부용 추정값입니다. 실제 배당은 기업 정책과 환율에 따라 달라집니다.</p>`
-    :'<p class="sub">켜진 포트에 종목이 없어요.</p>';
-  const mine=new Set(items.map(p=>p.ticker));
-  const list=FEED.filter(f=>f.tags.some(t=>mine.has(t)));
-  $("pp-news").innerHTML=(list.length?list:FEED.slice(0,3)).map(f=>
-    `<div class="feed-card"><div class="meta">${f.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
-     <span class="impact ${f.impact}">${f.label}</span></div>
-     <div class="fh">${f.h}</div><div class="fb">${f.b}</div>
-     <div class="fd">${f.date} · 큐레이션 예시, 실제 기사가 아닙니다</div></div>`).join("");
-}
+function renderPortPanes(){}
 function openPort(pane){
   $("main-view").style.display="none";$("detail-view").style.display="none";
   $("port-view").style.display="block";window.scrollTo(0,0);
@@ -2445,102 +2388,8 @@ $("port-tabs").addEventListener("click",e=>{
   openPort(b.dataset.p);
 });
 window.addEventListener("resize",()=>{if($("port-view").style.display==="block")drawTrend()});
-$("asset-list").addEventListener("change",e=>{
-  const inp=e.target.closest("[data-edit]");if(!inp)return;
-  const v=inp.value===""?null:parseFloat(inp.value);
-  if(v!==null&&(!isFinite(v)||v<0))return;
-  portfolios[selPort].items[+inp.dataset.i][inp.dataset.edit]=v;
-  savePorts();renderAsset();renderFeed();
-});
-$("asset-list").addEventListener("click",e=>{
-  const b=e.target.closest("[data-del]");if(!b)return;
-  portfolios[selPort].items.splice(+b.dataset.del,1);
-  savePorts();renderAsset();renderFeed();
-});
-$("a-add").addEventListener("click",()=>{
-  const t=$("a-ticker").value.trim().toUpperCase();
-  const target=parseFloat($("a-target").value),amount=parseFloat($("a-amount").value);
-  const cost=$("a-cost").value===""?null:parseFloat($("a-cost").value);
-  if(!t||!isFinite(target)||!isFinite(amount)){
-    $("a-msg").textContent=" 티커·목표 비중·금액을 모두 넣어주세요.";return;}
-  const items=portfolios[selPort].items;
-  const ex=items.find(p=>p.ticker===t);
-  if(ex){ex.target=target;ex.amount=amount;if(cost!==null)ex.cost=cost}
-  else items.push({ticker:t,target,amount,cost});
-  portfolios[selPort].on=true;
-  savePorts();
-  $("a-ticker").value="";$("a-target").value="";$("a-amount").value="";$("a-cost").value="";$("a-msg").textContent="";
-  renderAsset();renderFeed();
-});
-const EXAMPLE=[{ticker:"VOO",target:40,amount:4200000,cost:3900000},{ticker:"GOOGL",target:25,amount:3100000,cost:2800000},
- {ticker:"MSFT",target:15,amount:1300000,cost:1250000},{ticker:"NVDA",target:10,amount:1600000,cost:1800000},
- {ticker:"O",target:10,amount:800000,cost:760000}];
-const loadExample=()=>{portfolios[selPort].items=JSON.parse(JSON.stringify(EXAMPLE));
-  portfolios[selPort].on=true;savePorts();renderAsset();renderFeed()};
-$("load-example").addEventListener("click",loadExample);
-$("load-example2").addEventListener("click",loadExample);
-$("asset-clear").addEventListener("click",()=>{
-  portfolios[selPort].items=[];savePorts();renderAsset();renderFeed()});
-$("port-add").addEventListener("click",()=>{
-  appPrompt("새 포트 이름","새 포트",name=>{
-    if(!name||!name.trim())return;
-    portfolios.push({name:name.trim(),on:true,items:[]});
-    selPort=portfolios.length-1;savePorts();renderAsset();renderFeed();});
-});
-$("port-del").addEventListener("click",()=>{
-  if(portfolios.length<=1){appAlert("포트가 하나뿐이라 지울 수 없어요.");return}
-  appConfirm("'"+portfolios[selPort].name+"' 포트를 지울까요?",ok=>{
-    if(!ok)return;
-    portfolios.splice(selPort,1);selPort=0;savePorts();renderAsset();renderFeed();
-  },{okText:"지우기",danger:true});
-});
 
-/* ---- feed: curated examples ---- */
-const FEED=[
- {tags:["NVDA"],impact:"good",label:"호재 가능",date:"예시 · 12월 26일",
-  h:"데이터센터 투자 확대 발표, AI 칩 수요 전망 상향",
-  b:"빅테크 설비투자가 늘면 칩 주문이 따라 늡니다. 다만 이미 주가에 반영됐는지, 실적 전망이 같이 오르는지 확인해야 합니다."},
- {tags:["GOOGL","MSFT"],impact:"mid",label:"중립·확인",date:"예시 · 12월 26일",
-  h:"클라우드 성장률은 유지, 설비투자 부담은 확대",
-  b:"매출은 크지만 현금흐름이 눌리는 구간입니다. 수주잔고가 투자 회수로 이어지는지가 핵심입니다."},
- {tags:["O","SCHD"],impact:"bad",label:"악재 가능",date:"예시 · 12월 25일",
-  h:"미국 장기금리 상승, 배당주 밸류에이션 압박",
-  b:"금리가 오르면 배당수익률 매력이 상대적으로 줄고 리츠 주가가 눌립니다. 배당 자체가 줄었는지는 별개로 봐야 합니다."},
- {tags:["AAPL"],impact:"mid",label:"중립·확인",date:"예시 · 12월 24일",
-  h:"신제품 판매 추정치 소폭 하향",
-  b:"한 분기 판매보다 서비스 매출 성장과 자사주 매입 속도가 장기 가치를 정합니다."},
- {tags:["AMZN"],impact:"good",label:"호재 가능",date:"예시 · 12월 24일",
-  h:"광고 매출 성장 가속, AWS 수주잔고 증가",
-  b:"이익률이 높은 광고가 크면 전체 이익 질이 좋아집니다. 설비투자 대비 현금흐름을 같이 봅니다."},
- {tags:["시장 전체"],impact:"mid",label:"중립·확인",date:"예시 · 12월 23일",
-  h:"연준 금리 인하 속도 둔화 전망",
-  b:"금리 경로는 PER 같은 배수를 움직입니다. 기업 이익 전망이 그대로인지가 더 중요합니다."},
- {tags:["NVDA","MSFT","GOOGL"],impact:"bad",label:"악재 가능",date:"예시 · 12월 22일",
-  h:"수출규제 강화 논의, 반도체주 동반 하락",
-  b:"정책 헤드라인 하락인지 실적 전망 하향인지 구분해야 합니다. 가이던스에 이미 반영됐는지가 판단 기준입니다."},
- {tags:["O"],impact:"good",label:"호재 가능",date:"예시 · 12월 21일",
-  h:"월배당 인상 발표, 임대율 유지",
-  b:"배당 인상이 현금흐름 안에서 이뤄지는지, 배당성향을 확인합니다."}];
-let feedFilter="all";
-function renderFeed(){
-  if(!$("feed-list"))return;
-  const mine=new Set(combinedItems().map(p=>p.ticker));
-  const list=FEED.filter(f=>feedFilter==="all"||f.tags.some(t=>mine.has(t)));
-  $("feed-list").innerHTML=list.length?list.map(f=>`
-   <div class="feed-card"><div class="meta">
-     ${f.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
-     <span class="impact ${f.impact}">${f.label}</span></div>
-    <div class="fh">${f.h}</div><div class="fb">${f.b}</div>
-    <div class="fd">${f.date} · 큐레이션 예시, 실제 기사가 아닙니다</div></div>`).join("")
-   :'<p class="sub" style="margin-top:18px">내 포트 종목 소식이 없어요. 자산 탭에서 종목을 추가해보세요.</p>';
-}
-$("feed-filter")?.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
-  feedFilter=b.dataset.f;
-  document.querySelectorAll("#feed-filter button").forEach(x=>x.classList.toggle("on",x===b));
-  renderFeed();
-});
-renderAsset();renderFeed();
+renderAsset();
 
 /* ---- lessons ---- */
 const LESSONS=[
@@ -2847,17 +2696,6 @@ $("sheet-grab").addEventListener("click",()=>closeSheet());
 /* move composition + edit into port detail / sheet */
 const comp=$("pp-comp");
 comp.appendChild($("asset-body"));
-const fab=document.createElement("button");fab.className="fab-add";
-fab.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>종목 추가·편집';
-comp.appendChild(fab);
-const editBox=document.createElement("div");editBox.id="edit-box";
-["asset-edit-title","asset-list","asset-add-title"].forEach(id=>{const el=$(id);el.classList.remove("legacy-hide");editBox.appendChild(el)});
-document.querySelector("#tab-asset .grid3")&&editBox.appendChild(document.querySelector("#tab-asset .grid3"));
-["a-cost"].forEach(id=>{const el=$(id);const lab=el.previousElementSibling;if(lab)editBox.appendChild(lab);editBox.appendChild(el)});
-["a-add","a-msg","asset-actions"].forEach(id=>editBox.appendChild($(id)));
-const editHolder=document.createElement("div");editHolder.style.display="none";document.body.appendChild(editHolder);editHolder.appendChild(editBox);
-fab.addEventListener("click",()=>{openSheet("<h2>종목 추가·편집</h2>");sheetBody.appendChild(editBox);renderAsset()});
-const _closeSheet=closeSheet;closeSheet=function(){_closeSheet();setTimeout(()=>{if(editBox.parentNode===sheetBody)editHolder.appendChild(editBox)},350)};
 
 /* positions: REC 단일 기준 */
 let posOverride=store.get("positions",{});
@@ -2916,35 +2754,6 @@ window.benchHTML=function(p,total){
       '<button type="button" class="bench-up" data-bench-up="'+esc(it.ticker)+'">선발로 ↑</button></div>';
    }).join("")+'</div>';
 };
-window.renderFormation=function(){
-  const items=portItems(selPort),total=items.reduce((s,p)=>s+(+p.amount||0),0);
-  const box=$("pp-formation");
-  if(!items.length){box.innerHTML='<p class="sub">종목이 없어요. 구성·배당 탭에서 종목을 추가해보세요.</p>';return}
-  const fm=formationOf(items),st=statsOf(items);
-  const rows=["FW","MF","DF","GK"].map(pos=>{
-    const list=items.filter(p=>posOf(p.ticker)===pos);
-    return `<div class="pitch-row ${pos}"><span class="pitch-lab">${pos}</span>${list.length?list.map((p,idx)=>
-      `<button class="badge-pos ${pos} ${chemClass(list,idx)}" data-pos="${esc(p.ticker)}" title="눌러서 포지션 변경">
-       <span class="bp">${pos}</span><span class="bt">${esc(p.ticker)}</span><span class="bw">${fmt(p.amount/total*100,0)}%</span><span class="bth">${themeShort(p.ticker)}</span></button>`).join("")
-      :'<span class="sub" style="font-size:12px">비어 있음</span>'}</div>`}).join("");
-  const bar=(lab,v,col)=>`<div class="statbar"><div class="sb-top"><span>${lab}</span><span>${v}</span></div>
-    <div class="sb-track"><div class="sb-fill" style="width:0;background:${col}" data-w="${v}"></div></div></div>`;
-  box.innerHTML=`<div class="sub">포메이션</div>
-   <div class="form-title">${fm.code} ${fm.name}</div>
-   <div class="sub">FW ${Math.round(fm.w.FW)}% · MF ${Math.round(fm.w.MF)}% · DF ${Math.round(fm.w.DF)}% · GK ${Math.round(fm.w.GK)}% · 뱃지를 누르면 포지션이 바뀝니다</div>
-   <div class="pitch"><div class="pitch-bg"><div class="pitch-line"></div><div class="pitch-box top"></div><div class="pitch-box bot"></div></div>${rows}</div>
-   ${bar("공격력 ATK",st.atk,"#F04452")}${bar("방어력 DEF",st.def,"#00A86B")}${bar("밸런스 BAL",st.bal,"#2F80ED")}
-   <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마</div>
-   <div class="coach"><b>감독 한마디</b><br>${coachText(st)}</div>
-   `;
-  requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
-};
-$("pp-formation").addEventListener("click",e=>{
-  const b=e.target.closest("[data-pos]");if(!b)return;
-  const order=["FW","MF","DF","GK"],t=b.dataset.pos;
-  posOverride[t]=order[(order.indexOf(posOf(t))+1)%4];
-  store.set("positions",posOverride);renderFormation();renderPortCards();
-});
 
 /* asset tab: port cards only */
 window.renderPortCards=function(){
@@ -2985,15 +2794,6 @@ openPort=function(pane){
   $("port-name").textContent=portfolios[selPort]?portfolios[selPort].name:"포트";
   renderPortPanes();renderFormation();renderAsset();renderSim();
 };
-renderPortPanes=function(){
-  const items=combinedItems(),mine=new Set(items.map(p=>p.ticker));
-  const list=FEED.filter(f=>f.tags.some(t=>mine.has(t)));
-  $("pp-news").innerHTML=(list.length?list:FEED.slice(0,3)).map(f=>
-    `<div class="feed-card"><div class="meta">${f.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
-     <span class="impact ${f.impact}">${f.label}</span></div>
-     <div class="fh">${f.h}</div><div class="fb">${f.b}</div>
-     <div class="fd">${f.date} · 큐레이션 예시, 실제 기사가 아닙니다</div></div>`).join("");
-};
 
 /* sim: real index series when available */
 const _trendData=trendData;
@@ -3015,33 +2815,9 @@ trendData=function(){
 };
 
 /* rich: bottom sheet + style badge */
-const RICHSTYLE={"워런 버핏":"5-3-2 해자 수비형","캐시 우드":"2-2-6 올인 공격형","마이클 버리":"역베팅 카운터형",
- "조지 소로스":"시장 심리 역습형","빌 애크먼":"집중 압박형","피터 린치":"발굴 스카우트형",
- "스탠리 드러켄밀러":"유연한 역습형","빌 게이츠":"장기 점유형","제프 베이조스":"원클럽 집중형"};
-$("rich").addEventListener("click",e=>{
-  const el=e.target.closest(".person");if(!el)return;
-  e.stopImmediatePropagation();e.preventDefault();
-  const p=RICH[+el.dataset.i];
-  openSheet(`<div style="display:flex;align-items:center;gap:14px">
-    <div class="avatar${p.cat?" logo-av":""}" style="margin:0;width:64px;height:64px"><span class="init"${p.fallback?` style="background:${p.fallback};color:#fff"`:""}>${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
-    <div><div style="font-size:21px;font-weight:800">${p.name}</div>
-    <div class="sub">${p.sub}</div><span class="style-badge" style="margin-top:6px;display:inline-block">${RICHSTYLE[p.name]||""}</span></div></div>
-   <p class="sub" style="margin-top:12px">${p.rule}</p>
-   <button type="button" data-match-vs="${esc(p.name)}" style="width:100%;margin-top:12px;padding:13px;border:1px solid #3A3F47;border-radius:14px;background:#1E2126;color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer">내 스쿼드와 대결하기</button>
-   <div class="hold" style="color:var(--sub);font-size:13px"><span class="ht">종목</span><span class="hn"></span><span class="hw">비중</span><span class="ha">평단 추정</span></div>
-   ${p.holds.map(h=>`<div class="hold"><span class="ht">${h[0]}</span><span class="hn">${h[1]}</span>
-     <span class="hw">${h[2]?fmt(h[2],1)+"%":"—"}</span>
-     <span class="ha">${h[3]?"$"+fmt(h[3],0):"추정 불가"}</span></div>
-     ${h[2]?`<div class="wbar"><i style="width:${Math.min(100,h[2]*3.2)}%"></i></div>`:""}`).join("")}
-   <details class="basis"><summary>ⓘ 산출 기준 보기</summary>
-    <p>기준: 2026 Q3 13F(2026-09-30, 버리는 마지막 공시 2025 Q3, 베이조스는 Form 4). 13F는 평단을 공개하지 않아 분기별 보유 수량 변화 × 그 분기 평균 주가를 가중평균한 추정치입니다(TipRanks·WhaleWisdom 방식). 실제 매수가가 아니며 오래된 보유는 실제 평단이 더 낮을 수 있습니다. 비중 합계는 기타 포함 100%입니다.</p>
-    ${p.note?`<p>${p.note}</p>`:""}
-    <p>사진: 위키미디어 공용 등 출처 표기는 기존 안내를 따릅니다.</p></details>`);
-},true);
 /* hide long basis note on home (moved into sheet) */
 document.querySelectorAll("#tab-home .note").forEach(n=>{
   if(n.textContent.includes("13F"))n.classList.add("legacy-hide")});
-$("rich-detail").classList.add("legacy-hide");
 
 /* quote note short format */
 function shortQuoteNote(live){
@@ -3281,11 +3057,6 @@ function masterBadgeHTML(items,total){
   return '<div class="master-badge">거장 매칭 · <b>'+esc(best.name)+
     '</b> 포트폴리오와 비중 겹침 '+fmt(best.score,0)+'%예요. (13F 비중 기준, 공부용 비교)</div>';
 }
-function jerseySVG(group){
-  const col=group==="GK"?"#FFD60A":group==="FW"?"#F04452":group==="MF"?"#2F80ED":"#123B7A";
-  const trim=group==="GK"?"#191F28":"#FFFFFF";
-  return `<svg class="jersey" viewBox="0 0 48 44"><path d="M16 5 L6 12 L11 21 L15 18 L15 39 L33 39 L33 18 L37 21 L42 12 L32 5 C29 9 19 9 16 5 Z" fill="${col}" stroke="rgba(25,31,40,.25)" stroke-width="1.2" stroke-linejoin="round"/><path d="M19 6 C21 9 27 9 29 6" fill="none" stroke="${trim}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-}
 function miniPitch(code){
   return `<div class="mini-pitch">${FORMATIONS[code].slots.map(s=>
     `<span class="mini-dot ${s[0]==="GK"?"gk":""}" style="left:${s[1]}%;top:${s[2]}%"></span>`).join("")}</div>`;
@@ -3377,7 +3148,7 @@ renderAsset=function(){
   $("new-port").style.display=empty?"none":"block";
   if(empty){
     const ab=$("asset-body");if(ab)ab.style.display="none";
-    if(typeof renderFeed==="function")renderFeed();
+    
     return;
   }
   _renderAssetLight();
@@ -3407,7 +3178,7 @@ function assignToSlot(ticker,slotIdx){
     it={ticker,target:0,amount,cost:amount,slot:slotIdx};
     p.items.push(it);
   }else it.slot=slotIdx;
-  p.on=true;syncTargets(p);savePorts();renderAsset();renderFormation();renderFeed();
+  p.on=true;syncTargets(p);savePorts();renderAsset();renderFormation();
 }
 window.__squadAssign=assignToSlot;window.__squadCandidates=CANDIDATES;window.__squadRec=recOf;
 function autoAssign(ticker){
@@ -3512,7 +3283,7 @@ window.renderFormation=function(){
     <button class="tool-btn danger" id="port-reset">초기화</button>
     <button class="tool-btn" id="port-delete">삭제</button>
    </div></div>
-   ${(p.guide||p.name==="가이드 포트")?'<div class="guide-edit-note">가이드로 짠 포트예요. 마음에 안 들면 유니폼을 눌러 비중·역할을 바꾸고, ✕로 빼고, 아래 종목 패널에서 추가하세요. 전부 비우려면 위 <b>초기화</b>를 누르면 됩니다.</div>':""}
+   ${(p.guide||p.name==="가이드 포트")?'<div class="guide-edit-note">가이드로 짠 포트예요. 마음에 안 들면 종목 노드를 눌러 비중·역할을 바꾸고, ✕로 빼고, 아래 종목 패널에서 추가하세요. 전부 비우려면 위 <b>초기화</b>를 누르면 됩니다.</div>':""}
    <div class="pitch2${(FORMATIONS[p.formation].size||11)<=3?" focus":(FORMATIONS[p.formation].size||11)<11?" compact":""}" id="pitch2">
     <div class="pl pl-outer"></div><div class="pl pl-half"></div><div class="pl pl-circle"></div>
     <div class="pl pl-box-t"></div><div class="pl pl-box-b"></div>
@@ -3522,7 +3293,7 @@ window.renderFormation=function(){
    </div>
    ${masterBadgeHTML(items,total)}
    ${window.benchHTML(p,total)}
-   <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마 · 유니폼을 누르면 비중 수정</div>
+   <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마 · 종목 노드를 누르면 비중 수정</div>
    ${stockPanelHTML(p)}
    ${bar("공격력 ATK",st.atk,"#F04452")}${bar("방어력 DEF",st.def,"#00A86B")}${bar("밸런스 BAL",st.bal,"#2F80ED")}
    ${st.warnings.length?`<div class="warn-list">${st.warnings.map(x=>`<div class="warn-item">⚠ ${esc(x)}</div>`).join("")}</div>`:""}
@@ -3582,11 +3353,11 @@ function openEditSheet(ticker){
       if(idx<0)idx=slots.findIndex((s,i)=>!used.has(i)&&ROLE_GROUP[s[0]]===ROLE_GROUP[it.roleOverride]);
       if(idx>=0)it.slot=idx;
     }
-    syncTargets(p);savePorts();closeSheet();renderAsset();renderFormation();renderFeed();
+    syncTargets(p);savePorts();closeSheet();renderAsset();renderFormation();
   };
   $("ew-remove").onclick=()=>{
     p.items=p.items.filter(x=>x!==it);syncTargets(p);savePorts();closeSheet();
-    renderAsset();renderFormation();renderFeed();
+    renderAsset();renderFormation();
   };
 }
 function bindBuilder(){
@@ -3621,7 +3392,7 @@ function bindBuilder(){
       if(x){e.preventDefault();e.stopPropagation();
         const p=portfolios[selPort];
         if(p){p.items=p.items.filter(it=>it.ticker!==x.dataset.remove);
-          syncTargets(p);savePorts();renderAsset();renderFormation();renderFeed();}
+          syncTargets(p);savePorts();renderAsset();renderFormation();}
         return}
       if(el.dataset.filled){openEditSheet(el.dataset.filled);return}
       if(selectedTicker){assignToSlot(selectedTicker,+el.dataset.slot);selectedTicker=null}
@@ -3696,7 +3467,7 @@ function bindBuilder(){
     if(!p.items.length){appAlert("이미 비어 있어요.");return}
     appConfirm("'"+p.name+"' 포메이션을 초기화할까요?\n배치한 종목이 전부 비워집니다. (포트 자체는 남아요)",ok=>{
       if(!ok)return;
-      p.items=[];savePorts();renderAsset();renderFormation();renderFeed();
+      p.items=[];savePorts();renderAsset();renderFormation();
     },{okText:"초기화",danger:true});
   };
   const del=$("port-delete");
@@ -4060,14 +3831,21 @@ $("rich").addEventListener("click",e=>{
   const tab=$("tab-more");
   const calc=$("more-calc"),masters=$("more-masters"),check=$("more-check"),fh=$("finnhub-card");
   /* split calc into fair-value vs graham/peg/dcf by h2 */
-  const fair=document.createElement("div"),tools=document.createElement("div");
+  const fair=document.createElement("div"),tools=document.createElement("div"),
+        tax=document.createElement("div"),dca=document.createElement("div");
   let cur=fair;
   [...calc.childNodes].forEach(n=>{
-    if(n.nodeType===1&&n.tagName==="H2"&&/그레이엄/.test(n.textContent))cur=tools;
+    if(n.nodeType===1&&n.tagName==="H2"){
+      if(/그레이엄/.test(n.textContent))cur=tools;
+      else if(/해외주식 양도세/.test(n.textContent))cur=tax;
+      else if(/적립식/.test(n.textContent))cur=dca;
+    }
     cur.appendChild(n);
   });
   const subs={fair:{t:"적정가·안전마진 계산기",el:fair},
               tools:{t:"그레이엄·PEG·DCF 계산기",el:tools},
+              tax:{t:"해외주식 양도세 계산",el:tax},
+              dca:{t:"적립식·리밸런싱 계산기",el:dca},
               check:{t:"12개 종목 체크리스트",el:check},
               masters:{t:"거장의 투자 기준",el:masters},
               fh:{t:"실시간 시세 API 키 (Finnhub)",el:fh}};
@@ -4077,6 +3855,8 @@ $("rich").addEventListener("click",e=>{
    '<div class="set-group"><h3>도구</h3><div class="set-list">'+
    '<button class="set-row" data-sub="fair">적정가·안전마진 계산기<span>›</span></button>'+
    '<button class="set-row" data-sub="tools">그레이엄·PEG·DCF 계산기<span>›</span></button>'+
+   '<button class="set-row" data-sub="tax">해외주식 양도세 계산<span>›</span></button>'+
+   '<button class="set-row" data-sub="dca">적립식·리밸런싱 계산기<span>›</span></button>'+
    '<button class="set-row" data-sub="check">12개 종목 체크리스트<span>›</span></button></div></div>'+
    '<div class="set-group"><h3>공부</h3><div class="set-list">'+
    '<button class="set-row" data-sub="masters">거장의 투자 기준<span>›</span></button></div></div>'+
@@ -4131,7 +3911,6 @@ $("tabbar").addEventListener("click",e=>{
 /* v1.3 UX fixes: back button, sheet close, no duplicate form */
 (function(){
 "use strict";
-document.querySelectorAll(".fab-add").forEach(el=>el.remove());
 const sheet=$("sheet");
 const x=document.createElement("button");x.id="sheet-close";x.textContent="✕";x.setAttribute("aria-label","닫기");
 sheet.appendChild(x);x.addEventListener("click",()=>closeSheet());
@@ -4192,9 +3971,7 @@ const grab=$("sheet-grab");
 (function(){
 "use strict";
 /* 3 subtabs only */
-renderPortPanes=function(){};
 var newsBtn=document.querySelector('[data-p="news"]');if(newsBtn)newsBtn.remove();
-var newsPane=$("pp-news");if(newsPane)newsPane.remove();
 /* v3.3: do not delete even empty/default portfolios here. The asset tab
    empty-state rendering below handles them without destroying data. */
 
@@ -4232,6 +4009,8 @@ var NAMES={AAPL:"Apple",MSFT:"Microsoft",GOOGL:"Alphabet",AMZN:"Amazon",META:"Me
  SCHD:"Schwab Dividend",O:"Realty Income",KO:"Coca-Cola","BRK.B":"Berkshire Hathaway",PLTR:"Palantir",RKLB:"Rocket Lab",
  VOO:"Vanguard S&P 500",QQQ:"Invesco QQQ",SGOV:"iShares 0-3M Treasury",MAIN:"Main Street",JEPI:"JPMorgan Equity Premium"};
 (window.__squadCandidates||[]).forEach(function(c){NAMES[c[0]]=c[1]});
+Object.assign(NAMES,store.get("symbol-names",{}));
+window.__names=NAMES;
 var DEFAULT_WATCH=[{name:"기본",items:["AAPL","MSFT","NVDA","GOOGL","AMZN","META","AVGO",
  "TSLA","BRK.B","LLY","JPM","V","MA","UNH","XOM"]}];
 window.__defaultWatch=DEFAULT_WATCH;
@@ -4463,10 +4242,11 @@ function payMonths(t){
 }
 function renderDividendList(){
   var box=$("div-list");if(!box)return;
+  var divFactor=store.get("div-tax","pre")==="after"?0.85:1;
   var items=combinedItems().filter(function(x){return (DIVY[x.ticker]||0)>0})
     .sort(function(a,b){return b.amount*(DIVY[b.ticker]||0)-a.amount*(DIVY[a.ticker]||0)});
   box.innerHTML=items.length?items.map(function(x){
-    var annual=x.amount*(DIVY[x.ticker]||0)/100;
+    var annual=x.amount*(DIVY[x.ticker]||0)/100*divFactor;
     return '<div class="div-row">'+logoHTML(x.ticker)+
      '<div class="div-main"><div class="div-tk">'+esc(x.ticker)+'</div>'+
      '<div class="div-sub">'+esc(NAMES[x.ticker]||x.ticker)+' · 지급 '+payMonths(x.ticker)+' · 배당률 '+fmt(DIVY[x.ticker])+'%</div></div>'+
@@ -4513,19 +4293,37 @@ function loadSymbols(){
   if(__symbolsPromise)return __symbolsPromise;
   __symbolsPromise=fetch("symbols.json").then(function(r){
     if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
-      __symbolsCache=d.map(function(x){return {t:x[0],n:x[1],ex:x[2]}});return __symbolsCache;
+      __symbolsCache=d.map(function(x){return {t:x[0],n:x[1],ex:x[2]}});
+      try{
+        var want={};
+        combinedItems().forEach(function(x){want[x.ticker]=1});
+        (window.__watch||[]).forEach(function(g){(g.items||[]).forEach(function(t){want[t]=1})});
+        var changed=false;
+        __symbolsCache.forEach(function(x){
+          if(want[x.t]&&!(window.__names&&window.__names[x.t])){saveSymbolName(x.t,x.n);changed=true}});
+        if(changed&&typeof renderAsset==="function")renderAsset();
+      }catch(e){}
+      return __symbolsCache;
     }).catch(function(){__symbolsPromise=null;return null});
   return __symbolsPromise;
 }
 window.__loadSymbols=loadSymbols;
+/* 보유·관심 종목명을 전 종목 목록에서 채워둔다 (예: 005930.KS → 삼성전자) */
+setTimeout(function(){loadSymbols()},600);
 function gsRows(list){
   return list.map(function(x){
-    return '<button class="gs-row" data-gs="'+esc(x.t)+'">'+logoHTML(x.t)+
+    return '<button class="gs-row" data-gs="'+esc(x.t)+'" data-name="'+esc(x.n||x.t)+'">'+logoHTML(x.t)+
      '<span class="gs-main"><span class="gs-tk">'+esc(x.t)+'</span>'+
      '<div class="gs-nm">'+esc(x.n||x.t)+(x.ex?" · "+esc(x.ex):"")+'</div></span>'+
      '<span class="gs-rec">'+recLabel(x.t,x.n,x.type)+'</span></button>';
   }).join("")||'<p class="sub">결과가 없어요. 티커를 정확히 입력해보세요.</p>';
 }
+function saveSymbolName(t,n){
+  if(!t||!n||n===t)return;
+  var sn=store.get("symbol-names",{});sn[t]=n;store.set("symbol-names",sn);
+  if(window.__names)window.__names[t]=n;
+}
+window.__saveSymbolName=saveSymbolName;
 function openSearchSheet(slotIdx,slotRole){
   var ROLE_ORDER=["ST","CAM","CM","WB","CB","GK"];
   var role=ROLE_ORDER.indexOf(slotRole)>=0?slotRole:null;
@@ -4561,6 +4359,7 @@ function openSearchSheet(slotIdx,slotRole){
   var q=$("gs-q"),note=$("gs-note"),results=$("gs-results"),timer=null,seq=0;
   results.addEventListener("click",function(e){
     var b=e.target.closest("[data-gs]");if(!b)return;
+    saveSymbolName(b.dataset.gs,b.dataset.name);
     if(window.__squadAssign)window.__squadAssign(b.dataset.gs,slotIdx);
     closeSheet();
   });
@@ -4632,6 +4431,7 @@ window.__openSymbolSearch=function(onPick,title){
   });
   results.addEventListener("click",function(e){
     var b=e.target.closest("[data-gs]");if(!b)return;
+    saveSymbolName(b.dataset.gs,b.dataset.name);
     onPick(b.dataset.gs);closeSheet();
   });
   q.addEventListener("input",function(){
@@ -5068,7 +4868,7 @@ function renderHoldings(){
         (profitPct==null?"":'<span class="'+(profitPct>=0?"up":"down")+'">수익 '+(profitPct>=0?"+":"")+fmt(profitPct,1)+'%</span>');
     return '<div class="watch-row" data-holding="'+esc(x.ticker)+'">'+logoHTML(x.ticker)+
      '<div class="watch-main"><div class="watch-tk">'+esc(x.ticker)+'</div>'+
-     '<div class="watch-nm">'+esc((q&&q.name)||x.ticker)+
+     '<div class="watch-nm">'+esc((window.__names&&window.__names[x.ticker])||(q&&q.name)||x.ticker)+
      (sharesText(x.ticker,x.amount,x.shares)?' · '+sharesText(x.ticker,x.amount,x.shares):"")+'</div></div>'+
      '<div class="watch-spark">'+daySparkHTML(q,120,30,pct)+'</div>'+
      '<div class="watch-price">'+right+'</div></div>';
@@ -5079,7 +4879,7 @@ holdSec.addEventListener("click",function(e){
   if(mode){holdMode=mode.dataset.holdMode;store.set("hold-mode",holdMode);renderHoldings();return}
   var row=e.target.closest("[data-holding]");if(!row)return;
   var t=row.dataset.holding,q=LIVE.quotes[t];
-  openDetail({sym:t,name:(q&&q.name)||t});
+  openDetail({sym:t,name:(window.__names&&window.__names[t])||(q&&q.name)||t});
 });
 var _renderAssetD=renderAsset;
 renderAsset=function(){_renderAssetD();renderHoldings()};
@@ -5208,8 +5008,24 @@ if(assetTab&&club){
   }
   function renderLine(){
     var ret=$("cc-ret"),div=$("cc-div");
-    line.innerHTML=(ret&&ret.textContent!=="—"?'<span>'+esc(ret.textContent)+'</span> ':'')+
-      '<span class="sub">· 자산수익/환차익 보기</span><span class="cc-chev">▾</span>';
+    /* 오늘의 일간 수익: 보유 종목 전일 대비 등락액 합산 */
+    var dayAmt=0,dayBase=0,hasDay=false;
+    try{combinedItems().forEach(function(x){
+      var q=LIVE.quotes[x.ticker];
+      if(!q||q.changePct==null||!(+x.amount))return;
+      var d=(+x.amount)*q.changePct/(100+q.changePct);
+      dayAmt+=d;dayBase+=(+x.amount)-d;hasDay=true;
+    })}catch(e){}
+    var dayHTML="";
+    if(hasDay&&dayBase>0){
+      var dayPct=dayAmt/dayBase*100,cls=dayAmt>=0?"up":"down";
+      var amtTxt=store.get("hide-amount",false)?"*".repeat(won(Math.abs(dayAmt)).length):won(Math.abs(dayAmt));
+      dayHTML='<span class="'+cls+'">오늘 '+(dayAmt>=0?"+":"−")+amtTxt+
+        ' ('+(dayPct>=0?"+":"")+fmt(dayPct,2)+'%)</span> ';
+    }
+    line.innerHTML=dayHTML+
+      (ret&&ret.textContent!=="—"?'<span class="sub">총 '+esc(ret.textContent)+'</span> ':'')+
+      '<span class="sub">· 수익 분리</span><span class="cc-chev">▾</span>';
     line.style.cursor="pointer";
   }
   var splitEl=$("cc-split");if(splitEl)line.after(splitEl);
