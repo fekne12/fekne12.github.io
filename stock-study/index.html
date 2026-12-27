@@ -875,6 +875,18 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .watch-price .weight-neutral{color:#8B95A1!important;font-weight:700}
 .guide-edit-note{margin-top:10px;background:rgba(0,200,117,.12);border:1px solid rgba(0,200,117,.35);
  color:#D7F5E8;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.55}
+.dlg-title{font-size:19px;font-weight:800;margin:6px 0 14px;letter-spacing:-.01em}
+.dlg-msg{font-size:15px;line-height:1.6;color:#D1D6DB;margin:2px 0 18px;white-space:pre-line}
+.dlg-input{width:100%;background:#0D0E10;border:1px solid #2A2E35;border-radius:14px;color:#FFFFFF;
+ font:inherit;font-size:16px;font-weight:600;padding:15px 16px;outline:none;transition:border-color .2s}
+.dlg-input:focus{border-color:#00C875}
+.dlg-btns{display:flex;gap:9px;margin-top:16px}
+.dlg-btns button{flex:1;border:0;border-radius:14px;padding:15px 0;font:inherit;font-size:15.5px;
+ font-weight:800;cursor:pointer;transition:transform .15s cubic-bezier(.22,1,.36,1),background .2s}
+.dlg-btns button:active{transform:scale(.97)}
+.dlg-cancel{background:#262930;color:#D1D6DB}
+.dlg-ok{background:#FFFFFF;color:#0D0E10}
+.dlg-ok.danger{background:#F04452;color:#FFFFFF}
 </style>
 </head>
 <body>
@@ -1110,7 +1122,40 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.11";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.12";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
+window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+window.appPrompt=function(title,initial,cb){
+  openSheet('<div class="dlg-title">'+appDialogEsc(title)+'</div>'+
+   '<input class="dlg-input" id="dlg-input" type="text" autocomplete="off" value="'+appDialogEsc(initial||"")+'">'+
+   '<div class="dlg-btns"><button type="button" class="dlg-cancel" id="dlg-cancel">취소</button>'+
+   '<button type="button" class="dlg-ok" id="dlg-ok">확인</button></div>');
+  var inp=document.getElementById("dlg-input");
+  function done(v){closeSheet();if(cb)cb(v)}
+  document.getElementById("dlg-ok").onclick=function(){done(inp.value)};
+  document.getElementById("dlg-cancel").onclick=function(){done(null)};
+  inp.addEventListener("keydown",function(e){
+    if(e.key==="Enter")done(inp.value);
+    else if(e.key==="Escape")done(null);});
+  setTimeout(function(){inp.focus();inp.select()},320);
+};
+window.appConfirm=function(msg,cb,opts){
+  opts=opts||{};
+  openSheet('<div class="dlg-msg">'+appDialogEsc(msg)+'</div>'+
+   '<div class="dlg-btns"><button type="button" class="dlg-cancel" id="dlg-cancel">취소</button>'+
+   '<button type="button" class="dlg-ok'+(opts.danger?" danger":"")+'" id="dlg-ok">'+
+   appDialogEsc(opts.okText||"확인")+'</button></div>');
+  function done(v){closeSheet();if(cb)cb(v)}
+  document.getElementById("dlg-ok").onclick=function(){done(true)};
+  document.getElementById("dlg-cancel").onclick=function(){done(false)};
+};
+window.appAlert=function(msg,cb){
+  openSheet('<div class="dlg-msg">'+appDialogEsc(msg)+'</div>'+
+   '<div class="dlg-btns"><button type="button" class="dlg-ok" id="dlg-ok">확인</button></div>');
+  document.getElementById("dlg-ok").onclick=function(){closeSheet();if(cb)cb()};
+};
+
 ;
 
 "use strict";
@@ -1614,8 +1659,8 @@ $("port-toggles").addEventListener("click",e=>{
   const ren=e.target.closest("[data-ren]");
   if(ren){
     const i=+ren.dataset.ren;
-    const name=prompt("포트 이름",portfolios[i].name);
-    if(name&&name.trim()){portfolios[i].name=name.trim();savePorts();renderAsset()}
+    appPrompt("포트 이름",portfolios[i].name,name=>{
+      if(name&&name.trim()){portfolios[i].name=name.trim();savePorts();renderAsset()}});
     return;
   }
   const b=e.target.closest("[data-port]");if(!b)return;
@@ -1859,15 +1904,17 @@ $("load-example2").addEventListener("click",loadExample);
 $("asset-clear").addEventListener("click",()=>{
   portfolios[selPort].items=[];savePorts();renderAsset();renderFeed()});
 $("port-add").addEventListener("click",()=>{
-  const name=prompt("새 포트 이름","새 포트");
-  if(!name||!name.trim())return;
-  portfolios.push({name:name.trim(),on:true,items:[]});
-  selPort=portfolios.length-1;savePorts();renderAsset();renderFeed();
+  appPrompt("새 포트 이름","새 포트",name=>{
+    if(!name||!name.trim())return;
+    portfolios.push({name:name.trim(),on:true,items:[]});
+    selPort=portfolios.length-1;savePorts();renderAsset();renderFeed();});
 });
 $("port-del").addEventListener("click",()=>{
-  if(portfolios.length<=1){alert("포트가 하나뿐이라 지울 수 없어요.");return}
-  if(!confirm("'"+portfolios[selPort].name+"' 포트를 지울까요?"))return;
-  portfolios.splice(selPort,1);selPort=0;savePorts();renderAsset();renderFeed();
+  if(portfolios.length<=1){appAlert("포트가 하나뿐이라 지울 수 없어요.");return}
+  appConfirm("'"+portfolios[selPort].name+"' 포트를 지울까요?",ok=>{
+    if(!ok)return;
+    portfolios.splice(selPort,1);selPort=0;savePorts();renderAsset();renderFeed();
+  },{okText:"지우기",danger:true});
 });
 
 /* ---- feed: curated examples ---- */
@@ -2274,9 +2321,10 @@ $("port-cards").addEventListener("click",e=>{
   openPort("formation");
 });
 $("new-port").addEventListener("click",()=>{
-  const name=prompt("새 포트폴리오 이름","새 포트");if(!name||!name.trim())return;
-  portfolios.push({name:name.trim(),on:true,items:[]});
-  selPort=portfolios.length-1;savePorts();renderAsset();openPort("comp");
+  appPrompt("새 포트폴리오 이름","새 포트",name=>{
+    if(!name||!name.trim())return;
+    portfolios.push({name:name.trim(),on:true,items:[]});
+    selPort=portfolios.length-1;savePorts();renderAsset();openPort("comp");});
 });
 
 /* wrap renderAsset / openPort / renderPortPanes */
@@ -2881,23 +2929,28 @@ function bindBuilder(){
   };
   const rn=$("port-rename");
   if(rn)rn.onclick=()=>{
-    const p=portfolios[selPort],name=prompt("스쿼드 이름",p.name);
-    if(name&&name.trim()){p.name=name.trim();savePorts();renderAsset();$("port-name").textContent=p.name}
+    const p=portfolios[selPort];
+    appPrompt("스쿼드 이름",p.name,name=>{
+      if(name&&name.trim()){p.name=name.trim();savePorts();renderAsset();$("port-name").textContent=p.name}});
   };
   const rst=$("port-reset");
   if(rst)rst.onclick=()=>{
     const p=portfolios[selPort];if(!p)return;
-    if(!p.items.length){alert("이미 비어 있어요.");return}
-    if(!confirm("'"+p.name+"' 포메이션을 초기화할까요?\n배치한 종목이 전부 비워집니다. (포트 자체는 남아요)"))return;
-    p.items=[];savePorts();renderAsset();renderFormation();renderFeed();
+    if(!p.items.length){appAlert("이미 비어 있어요.");return}
+    appConfirm("'"+p.name+"' 포메이션을 초기화할까요?\n배치한 종목이 전부 비워집니다. (포트 자체는 남아요)",ok=>{
+      if(!ok)return;
+      p.items=[];savePorts();renderAsset();renderFormation();renderFeed();
+    },{okText:"초기화",danger:true});
   };
   const del=$("port-delete");
   if(del)del.onclick=()=>{
     const p=portfolios[selPort];
-    if(!confirm("'"+p.name+"' 스쿼드를 지울까요?"))return;
-    portfolios.splice(selPort,1);selPort=0;
-    if(portfolios.length)portfolios.forEach((x,i)=>x.on=i===0);
-    savePorts();closePort();renderAsset();
+    appConfirm("'"+p.name+"' 스쿼드를 지울까요?",ok=>{
+      if(!ok)return;
+      portfolios.splice(selPort,1);selPort=0;
+      if(portfolios.length)portfolios.forEach((x,i)=>x.on=i===0);
+      savePorts();closePort();renderAsset();
+    },{okText:"지우기",danger:true});
   };
 }
 renderAsset();
@@ -3939,13 +3992,15 @@ if(setLists.length){
     rb.innerHTML='전체 데이터 초기화<span>›</span>';
     last.appendChild(rb);
     rb.addEventListener("click",function(){
-      if(!confirm("스쿼드·관심 주식·공부 기록·API 키를 모두 지울까요?"))return;
-      Object.keys(localStorage).filter(function(k){return k.indexOf("ss-")===0})
-        .forEach(function(k){localStorage.removeItem(k)});
-      if(window.caches)caches.keys().then(function(keys){
-        return Promise.all(keys.map(function(k){return caches.delete(k)}));
-      }).finally(function(){location.reload()});
-      else location.reload();
+      appConfirm("스쿼드·관심 주식·공부 기록·API 키를 모두 지울까요?",function(ok){
+        if(!ok)return;
+        Object.keys(localStorage).filter(function(k){return k.indexOf("ss-")===0})
+          .forEach(function(k){localStorage.removeItem(k)});
+        if(window.caches)caches.keys().then(function(keys){
+          return Promise.all(keys.map(function(k){return caches.delete(k)}));
+        }).finally(function(){location.reload()});
+        else location.reload();
+      },{okText:"모두 지우기",danger:true});
     });
   }
 }
@@ -4003,24 +4058,27 @@ if(window.__renderWatch){
 }
 document.addEventListener("click",function(e){
   if(e.target.id==="watch-add-group"){
-    var name=prompt("새 그룹 이름","새 그룹");
-    if(!name||!name.trim()||!window.__watch)return;
-    window.__watch.push({name:name.trim(),items:[]});
-    store.set("watchlist-v2",window.__watch);window.__renderWatch();return;
+    appPrompt("새 그룹 이름","새 그룹",function(name){
+      if(!name||!name.trim()||!window.__watch)return;
+      window.__watch.push({name:name.trim(),items:[]});
+      store.set("watchlist-v2",window.__watch);window.__renderWatch();});
+    return;
   }
   var ren=e.target.closest&&e.target.closest("[data-group-rename]");
   if(ren){
     var i=+ren.dataset.groupRename,g=window.__watch[i];if(!g)return;
-    var n=prompt("그룹 이름",g.name);
-    if(n&&n.trim()){g.name=n.trim();store.set("watchlist-v2",window.__watch);window.__renderWatch()}
+    appPrompt("그룹 이름",g.name,function(n){
+      if(n&&n.trim()){g.name=n.trim();store.set("watchlist-v2",window.__watch);window.__renderWatch()}});
     return;
   }
   var del=e.target.closest&&e.target.closest("[data-group-del]");
   if(del){
     var j=+del.dataset.groupDel,g2=window.__watch[j];if(!g2)return;
-    if(window.__watch.length<=1){alert("그룹이 하나뿐이라 지울 수 없어요.");return}
-    if(!confirm("'"+g2.name+"' 그룹을 지울까요? 종목도 함께 사라집니다."))return;
-    window.__watch.splice(j,1);store.set("watchlist-v2",window.__watch);window.__renderWatch();
+    if(window.__watch.length<=1){appAlert("그룹이 하나뿐이라 지울 수 없어요.");return}
+    appConfirm("'"+g2.name+"' 그룹을 지울까요? 종목도 함께 사라집니다.",function(ok){
+      if(!ok)return;
+      window.__watch.splice(j,1);store.set("watchlist-v2",window.__watch);window.__renderWatch();
+    },{okText:"지우기",danger:true});
   }
 });
 if(window.__renderWatch)window.__renderWatch();
@@ -4689,18 +4747,22 @@ if(moreHome&&study){
     bk.innerHTML="포트폴리오 백업 복구<span>›</span>";setList.appendChild(bk);
     bk.addEventListener("click",function(){
       var backup=store.get("portfolios-backup",null);
-      if(!backup||!backup.length){alert("복구할 포트폴리오 백업이 없어요.");return}
-      if(!confirm("백업된 포트폴리오로 복구할까요? 현재 포트폴리오는 백업으로 교체됩니다."))return;
-      portfolios=JSON.parse(JSON.stringify(backup));selPort=0;
-      portfolios.forEach(function(x,i){x.on=i===0});
-      store.set("portfolios",portfolios);store.set("selPort",0);
-      renderAsset();alert("복구했어요. 자산 탭에서 확인하세요.");
+      if(!backup||!backup.length){appAlert("복구할 포트폴리오 백업이 없어요.");return}
+      appConfirm("백업된 포트폴리오로 복구할까요? 현재 포트폴리오는 백업으로 교체됩니다.",function(ok){
+        if(!ok)return;
+        portfolios=JSON.parse(JSON.stringify(backup));selPort=0;
+        portfolios.forEach(function(x,i){x.on=i===0});
+        store.set("portfolios",portfolios);store.set("selPort",0);
+        renderAsset();appAlert("복구했어요. 자산 탭에서 확인하세요.");
+      },{okText:"복구하기"});
     });
     rb.addEventListener("click",function(){
-      if(!confirm("포트폴리오·관심종목·공부 기록을 모두 지울까요?"))return;
-      Object.keys(localStorage).filter(function(k){return k.indexOf("ss-")===0})
-        .forEach(function(k){localStorage.removeItem(k)});
-      location.reload();
+      appConfirm("포트폴리오·관심종목·공부 기록을 모두 지울까요?",function(ok){
+        if(!ok)return;
+        Object.keys(localStorage).filter(function(k){return k.indexOf("ss-")===0})
+          .forEach(function(k){localStorage.removeItem(k)});
+        location.reload();
+      },{okText:"모두 지우기",danger:true});
     });
   }
   document.querySelectorAll(".more-back").forEach(function(b){
