@@ -1,5 +1,5 @@
-const CACHE = "stock-study-v29";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
+const CACHE = "stock-study-v30";
+const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "symbols.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
@@ -11,7 +11,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   const networkFirst = e.request.mode === "navigate" ||
-    /\/(index\.html|icon\.svg|quotes\.json)$/.test(url.pathname);
+    /\/(index\.html|icon\.svg|quotes\.json|symbols\.json)$/.test(url.pathname);
   if (networkFirst) {
     e.respondWith(
       fetch(e.request).then(res => {
