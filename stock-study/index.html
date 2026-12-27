@@ -13,35 +13,35 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#000;--card:#1c1c1e;--card2:#141416;--line:#2c2c2e;--text:#fff;--sub:#98989f;--green:#30d158;--red:#ff453a;--gold:#e8b34b}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.45;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-.wrap{max-width:640px;margin:0 auto;padding:0 20px}
-header{padding:26px 0 4px;display:flex;justify-content:space-between;align-items:flex-end}
-h1{font-size:34px;font-weight:700;letter-spacing:-.02em}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15.5px;line-height:1.4;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{padding:18px 0 2px;display:flex;justify-content:space-between;align-items:flex-end}
+h1{font-size:27px;font-weight:700;letter-spacing:-.02em}
 .date{color:var(--sub);font-size:14px;font-weight:600}
-h2{font-size:22px;font-weight:700;margin:30px 0 10px;letter-spacing:-.01em}
-.sub{color:var(--sub);font-size:15px}.note{color:var(--sub);font-size:13px;margin-top:10px}
+h2{font-size:19px;font-weight:700;margin:22px 0 8px;letter-spacing:-.01em}
+.sub{color:var(--sub);font-size:13.5px}.note{color:var(--sub);font-size:13px;margin-top:10px}
 .up{color:var(--green)}.down{color:var(--red)}
 .sample{display:inline-block;background:#2c2c2e;color:var(--sub);font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;vertical-align:2px;margin-left:6px}
 /* index cards */
-.cards{display:flex;gap:12px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.cards{display:flex;gap:9px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 4px;scrollbar-width:none}
 .cards::-webkit-scrollbar{display:none}
-.icard{flex:0 0 232px;background:var(--card2);border-radius:18px;padding:16px}
-.icard .nm{font-size:17px;font-weight:700}.icard .tk{color:var(--sub);font-size:13px;font-weight:600;margin-left:5px}
-.icard .pr{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
+.icard{flex:0 0 176px;background:var(--card2);border-radius:14px;padding:12px}
+.icard .nm{font-size:15px;font-weight:700}.icard .tk{color:var(--sub);font-size:13px;font-weight:600;margin-left:5px}
+.icard .pr{font-size:21px;font-weight:700;letter-spacing:-.02em;margin-top:3px;font-variant-numeric:tabular-nums}
 .icard .pr small{font-size:15px;font-weight:600}
-.icard svg{width:100%;height:56px;display:block;margin-top:8px}
+.icard svg{width:100%;height:42px;display:block;margin-top:8px}
 .icard .cm{color:var(--sub);font-size:13.5px;border-top:1px solid var(--line);margin-top:10px;padding-top:9px;line-height:1.4}
 /* fear greed */
-.fg{background:var(--card2);border-radius:20px;padding:20px;margin-top:14px}
-.fg .lab{font-size:19px;font-weight:700}.fg .lab span{color:var(--sub);font-size:14px;font-weight:500;margin-left:6px}
+.fg{background:var(--card2);border-radius:16px;padding:14px 16px;margin-top:10px}
+.fg .lab{font-size:16px;font-weight:700}.fg .lab span{color:var(--sub);font-size:14px;font-weight:500;margin-left:6px}
 .fg-flex{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.fg-num{font-size:72px;font-weight:700;letter-spacing:-.03em;line-height:1}
-.fg-word{color:#ffd60a;font-size:20px;font-weight:700;margin-left:8px}
-.fg svg{width:168px;height:96px;flex:none}
+.fg-num{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.fg-word{color:#ffd60a;font-size:16px;font-weight:700;margin-left:8px}
+.fg svg{width:128px;height:74px;flex:none}
 .fg-row{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
 .fg-row b{color:#fff;font-weight:600}
 /* apple watchlist rows */
-.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .row .l{flex:0 0 118px;min-width:0}
 .row .t{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .n{color:var(--sub);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -51,38 +51,38 @@ h2{font-size:22px;font-weight:700;margin:30px 0 10px;letter-spacing:-.01em}
 .pill{display:inline-block;min-width:70px;text-align:center;color:#fff;font-weight:600;font-size:14.5px;border-radius:6px;padding:2.5px 7px;margin-top:3px;font-variant-numeric:tabular-nums}
 .pill.up{background:var(--green);color:#000}.pill.down{background:var(--red)}
 /* rich portfolios */
-.rich{display:flex;gap:18px;overflow-x:auto;margin:6px -20px 0;padding:4px 20px;scrollbar-width:none}
+.rich{display:flex;gap:13px;overflow-x:auto;margin:4px -16px 0;padding:4px 16px;scrollbar-width:none}
 .rich::-webkit-scrollbar{display:none}
-.person{flex:none;text-align:center;cursor:pointer;width:84px}
-.avatar{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);background:#232326;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--gold);margin:0 auto}
-.person .pn{font-size:13.5px;margin-top:7px;line-height:1.25;word-break:keep-all}
+.person{flex:none;text-align:center;cursor:pointer;width:68px}
+.avatar{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);background:#232326;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--gold);margin:0 auto}
+.person .pn{font-size:12.5px;margin-top:7px;line-height:1.25;word-break:keep-all}
 .person .ps{color:var(--sub);font-size:11.5px;line-height:1.25;word-break:keep-all}
 .detail{display:none;padding:6px 0 16px}.detail.open{display:block}
 .detail p{margin:9px 0}.detail ul{margin:8px 0 8px 20px}.detail li{margin:5px 0}
 .warn{color:var(--red);font-weight:600}
-.hold{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hold{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .hold .ht{flex:0 0 86px;font-weight:700}.hold .hn{flex:1;color:var(--sub);font-size:13.5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hold .hw{flex:0 0 52px;text-align:right;font-weight:600}
 .hold .ha{flex:0 0 96px;text-align:right;color:var(--sub);font-size:13.5px}
 .wbar{height:5px;background:#2c2c2e;border-radius:3px;margin:2px 0 8px}
 .wbar i{display:block;height:100%;background:var(--gold);border-radius:3px}
 /* asset */
-button.act{background:#fff;color:#000;border:0;border-radius:10px;font:inherit;font-weight:600;font-size:16px;padding:11px 18px;cursor:pointer;margin-top:12px}
+button.act{background:#fff;color:#000;border:0;border-radius:9px;font:inherit;font-weight:600;font-size:14.5px;padding:9px 15px;cursor:pointer;margin-top:10px}
 button.ghost{background:var(--card);color:#fff}
 button.small{padding:8px 13px;font-size:14.5px;margin-top:0}
-label{display:block;color:var(--sub);font-size:14px;font-weight:600;margin:16px 0 6px}
-input,textarea,select{width:100%;background:var(--card);border:0;border-radius:10px;color:#fff;font:inherit;font-size:17px;padding:12px 14px;outline:none;font-variant-numeric:tabular-nums}
+label{display:block;color:var(--sub);font-size:13px;font-weight:600;margin:12px 0 5px}
+input,textarea,select{width:100%;background:var(--card);border:0;border-radius:9px;color:#fff;font:inherit;font-size:15.5px;padding:9px 12px;outline:none;font-variant-numeric:tabular-nums}
 textarea{min-height:90px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:8px}
-.asset-row{background:var(--card2);border-radius:16px;padding:15px 16px;margin-top:12px}
+.asset-row{background:var(--card2);border-radius:13px;padding:11px 13px;margin-top:9px}
 .asset-row .top{display:flex;justify-content:space-between;align-items:baseline}
 .asset-row .tk{font-weight:700;font-size:18px}
 .asset-row .del{background:none;border:0;color:var(--sub);font:inherit;font-size:14px;cursor:pointer}
 .treemap{display:flex;height:86px;border-radius:12px;overflow:hidden;margin-top:14px;gap:2px}
 .tm{padding:9px 10px;min-width:0;overflow:hidden}
 .tm .a{font-weight:700;font-size:15px;white-space:nowrap}.tm .b{font-size:13px;opacity:.85}
-.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px;font-variant-numeric:tabular-nums}
 .kv span:first-child{color:var(--sub)}
 .result{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;font-variant-numeric:tabular-nums}
 .result .big{font-size:32px;font-weight:700;letter-spacing:-.02em}
@@ -90,19 +90,19 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
 th{color:var(--sub);font-weight:600}th:first-child,td:first-child{text-align:left}
 /* feed */
-.feed-card{padding:16px 0;border-bottom:1px solid var(--line)}
+.feed-card{padding:12px 0;border-bottom:1px solid var(--line)}
 .feed-card .meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .tag{background:#2c2c2e;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:700}
 .impact{font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px}
 .impact.good{background:rgba(48,209,88,.18);color:var(--green)}
 .impact.bad{background:rgba(255,69,58,.18);color:var(--red)}
 .impact.mid{background:rgba(255,214,10,.16);color:#ffd60a}
-.feed-card .fh{font-weight:700;font-size:17.5px;margin-top:8px;line-height:1.35}
-.feed-card .fb{color:var(--sub);font-size:15px;margin-top:4px}
+.feed-card .fh{font-weight:700;font-size:15.5px;margin-top:8px;line-height:1.35}
+.feed-card .fb{color:var(--sub);font-size:13.5px;margin-top:4px}
 .feed-card .fd{color:#636366;font-size:13px;margin-top:7px}
 /* lists / study */
-.item{padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.item .t{font-weight:600}.item .d{color:var(--sub);font-size:15px;margin-top:2px}
+.item{padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item .t{font-weight:600}.item .d{color:var(--sub);font-size:13.5px;margin-top:2px}
 .done-mark{color:var(--green);font-weight:600;font-size:14px}
 .check{padding:13px 0;border-bottom:1px solid var(--line)}
 .check .q{font-weight:600}.check .hint{color:var(--sub);font-size:14px;margin-top:2px}
@@ -113,17 +113,17 @@ th{color:var(--sub);font-weight:600}th:first-child,td:first-child{text-align:lef
 .opt.right{background:#123d22}.opt.wrong{background:#4a1712}
 .gauge{height:6px;background:var(--card);border-radius:3px;margin:12px 0 6px;position:relative}
 .gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:3px}
-.menu-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:600}
+.menu-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:600}
 .menu-row span{color:var(--sub);font-weight:400}
 /* stock detail overlay (Apple style) */
 #detail-view{display:none}
 .back{background:none;border:0;color:var(--sub);font:inherit;font-size:16px;cursor:pointer;padding:18px 0 0}
 .d-sym{font-size:30px;font-weight:700;margin-top:8px}
 .d-name{color:var(--sub);font-size:16px}
-.d-price{font-size:52px;font-weight:700;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
+.d-price{font-size:42px;font-weight:700;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
 .d-chg{display:flex;align-items:center;gap:9px;margin-top:2px;font-variant-numeric:tabular-nums}
 .d-chg .pill{margin:0;min-width:0}
-#dchart{width:100%;height:250px;display:block;margin-top:14px;touch-action:pan-y}
+#dchart{width:100%;height:200px;display:block;margin-top:14px;touch-action:pan-y}
 .periods{display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:8px}
 .periods button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-size:13.5px;font-weight:700;padding:9px 0;cursor:pointer}
 .periods button.on{color:#fff}
@@ -152,8 +152,8 @@ section.tab{display:none}section.tab.on{display:block}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;position:relative;z-index:1}
 .avatar{overflow:hidden;position:relative}
 .avatar .init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:0}
-.asset-total{font-size:40px;font-weight:700;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
-.asset-profit{font-size:16px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.asset-total{font-size:32px;font-weight:700;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
+.asset-profit{font-size:14.5px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
 .port-toggles{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 .ptog{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--sub);border-radius:999px;padding:7px 8px 7px 13px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .ptog.on{color:#fff;border-color:#48484a}
@@ -161,12 +161,12 @@ section.tab{display:none}section.tab.on{display:block}
 .ptog.on .dot{background:var(--green)}
 .ptog .ren{color:var(--sub);padding:2px 5px;font-size:13px}
 .ptog.sel{outline:2px solid #48484a}
-.treemap2{display:flex;height:300px;border-radius:14px;overflow:hidden;margin-top:14px;gap:2px;background:#000}
+.treemap2{display:flex;height:230px;border-radius:14px;overflow:hidden;margin-top:14px;gap:2px;background:#000}
 .tm-sec{display:flex;flex-direction:column;gap:2px;min-width:0}
 .tm-sec .sec-lab{font-size:12px;color:#d8d8de;background:rgba(255,255,255,.08);padding:4px 8px;white-space:nowrap;overflow:hidden}
 .tm-tile{padding:10px;min-width:0;overflow:hidden;color:#fff}
-.tm-tile .a{font-weight:700;font-size:19px;white-space:nowrap}
-.tm-tile .b{font-size:16px;font-weight:600;white-space:nowrap}
+.tm-tile .a{font-weight:700;font-size:16px;white-space:nowrap}
+.tm-tile .b{font-size:14px;font-weight:600;white-space:nowrap}
 .tm-tile .c{font-size:13.5px;opacity:.9;white-space:nowrap;font-variant-numeric:tabular-nums}
 .div-line{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:17px}
 .div-line b{font-size:19px;font-variant-numeric:tabular-nums}
@@ -176,10 +176,53 @@ section.tab{display:none}section.tab.on{display:block}
 .sim-legend{display:flex;gap:16px;font-size:13.5px;color:var(--sub);margin-top:8px}
 .sim-legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .scen{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
-.scen div{background:var(--card);border-radius:12px;padding:12px}
+.scen div{background:var(--card);border-radius:12px;padding:11px;min-width:0}
 .scen .sl{color:var(--sub);font-size:13px;font-weight:600}
-.scen .sv{font-size:17px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.scen .sv{font-size:15px;word-break:break-all;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
 .scen .sp{font-size:13px;font-variant-numeric:tabular-nums}
+
+/* sim entry box + port view */
+.sim-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border:0;border-radius:14px;padding:13px 15px;margin-top:12px;color:#fff;font:inherit;cursor:pointer}
+.sim-entry .se-ic{flex:none;width:38px;height:38px;border-radius:10px;background:#12291a;display:flex;align-items:center;justify-content:center}
+.sim-entry .se-t{font-weight:700;font-size:15.5px}
+.sim-entry .se-s{color:var(--sub);font-size:12.5px;margin-top:1px}
+.sim-entry .se-go{margin-left:auto;color:var(--sub);font-size:19px}
+#port-view{display:none}
+.ptabs{display:flex;border-bottom:1px solid var(--line);margin-top:10px}
+.ptabs button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-size:14.5px;font-weight:600;padding:10px 0;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptabs button.on{color:#fff;border-bottom-color:#fff}
+.ppane{display:none;padding-top:14px}.ppane.on{display:block}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat3 div{border-left:1px solid var(--line);padding-left:10px}
+.stat3 .sl2{color:var(--sub);font-size:12px}
+.stat3 .sv2{font-size:16px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.comp-card{background:var(--card2);border-radius:16px;padding:15px;margin-top:14px}
+.comp-flex{display:flex;align-items:center;gap:14px}
+.donut{flex:none;width:132px;height:132px;position:relative}
+.donut .dc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.comp-list{flex:1;min-width:0}
+.comp-row{display:flex;align-items:center;gap:7px;padding:3.5px 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.comp-row i{flex:none;width:9px;height:9px;border-radius:2.5px}
+.comp-row .ct{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.comp-row .cw{color:var(--sub)}
+.div-bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:14px}
+.div-bars .db{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.div-bars .bar{width:100%;background:#2e3a52;border-radius:3px 3px 0 0;min-height:2px}
+.div-bars .bar.hot{background:var(--gold)}
+.div-bars .dv{font-size:9.5px;color:var(--sub);margin-bottom:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.div-months{display:flex;gap:5px;margin-top:5px}
+.div-months span{flex:1;text-align:center;font-size:11px;color:var(--sub)}
+.sec-bar{display:flex;height:12px;border-radius:4px;overflow:hidden;margin-top:14px;gap:2px}
+.sec-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--sub)}
+.sec-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.trend-total{font-size:34px;font-weight:700;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+#trend-chart{width:100%;height:230px;display:block;margin-top:12px;touch-action:pan-y}
+.trend-legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--sub);margin-top:8px}
+.trend-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:none;border:1px solid var(--line);color:var(--sub);border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;padding:7px 13px;cursor:pointer}
+.chip.on{color:#fff;border-color:#636366}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 </style>
 </head>
 <body>
@@ -216,22 +259,11 @@ section.tab{display:none}section.tab.on{display:block}
 <section class="tab" id="tab-asset">
   <h2 style="margin-top:14px">내 자산</h2>
   <p class="sub">포트를 켜고 끄면 위 지도가 바뀝니다. 이름 옆 연필로 이름을 바꿀 수 있어요. 이 폰에만 저장됩니다.</p>
-  <div class="sim-card">
-    <div class="lab" style="font-size:19px;font-weight:700">자산 시뮬레이션<span class="sample">샘플</span></div>
-    <p class="sub" style="margin-top:4px">최근 5년 행보 비교와 앞으로의 시나리오 범위입니다.</p>
-    <canvas id="sim-chart"></canvas>
-    <div class="sim-legend"><span><i style="background:#30d158"></i>내 포트 (켜진 포트)</span><span><i style="background:#98989f"></i>S&amp;P 500</span></div>
-    <div class="seg" id="sim-years" style="margin-top:14px">
-      <button data-y="1">1년</button><button data-y="3">3년</button><button data-y="5" class="on">5년</button>
-    </div>
-    <div class="grid3">
-      <div><label>보수 연수익 %</label><input id="sim-low" type="number" inputmode="decimal" value="2"></div>
-      <div><label>기준 연수익 %</label><input id="sim-mid" type="number" inputmode="decimal" value="7"></div>
-      <div><label>낙관 연수익 %</label><input id="sim-high" type="number" inputmode="decimal" value="12"></div>
-    </div>
-    <div class="scen" id="sim-scen"></div>
-    <p class="note">과거 행보는 공부용 샘플 데이터이고, 미래 범위는 입력한 연수익률 가정을 복리로 계산한 것입니다. 예측은 보장이 아닙니다. 실제 수익은 마이너스가 될 수도 있습니다.</p>
-  </div>
+  <button class="sim-entry" id="sim-open">
+    <span class="se-ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 L9 11 L13 14 L21 5" fill="none" stroke="#30d158" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span><span class="se-t">자산 시뮬레이션</span><div class="se-s">추이 · 지수 비교 · 미래 시나리오</div></span>
+    <span class="se-go">›</span>
+  </button>
   <div class="port-toggles" id="port-toggles"></div>
   <div id="asset-empty">
     <p class="sub" style="margin-top:18px">켜진 포트에 종목이 없어요.</p>
@@ -243,6 +275,23 @@ section.tab{display:none}section.tab.on{display:block}
     <div class="treemap2" id="treemap"></div>
     <p class="note" id="treemap-note">타일 등락은 전일 대비입니다.</p>
     <div class="div-line"><span>월 예상 배당금 <span class="sample">추정</span></span><b id="asset-div"></b></div>
+    <div class="stat3">
+      <div><div class="sl2">연간 총 배당금</div><div class="sv2" id="stat-div-y">—</div></div>
+      <div><div class="sl2">투자 배당률</div><div class="sv2" id="stat-div-cost">—</div></div>
+      <div><div class="sl2">시가 배당률</div><div class="sv2" id="stat-div-mkt">—</div></div>
+    </div>
+    <div class="comp-card">
+      <div style="font-weight:700;font-size:15.5px">자산 구성<span class="sample">예시 계산</span></div>
+      <div class="comp-flex" style="margin-top:12px">
+        <div class="donut" id="donut"></div>
+        <div class="comp-list" id="comp-list"></div>
+      </div>
+      <div style="font-weight:700;font-size:15px;margin-top:18px">예상 배당금 <span class="sub" style="font-size:12.5px">(월별 · 추정)</span></div>
+      <div class="div-bars" id="div-bars"></div>
+      <div class="div-months" id="div-months"></div>
+      <div class="sec-bar" id="sec-bar"></div>
+      <div class="sec-legend" id="sec-legend"></div>
+    </div>
     <div id="asset-summary"></div>
   </div>
 
@@ -341,6 +390,47 @@ section.tab{display:none}section.tab.on{display:block}
 </section>
 </div>
 
+
+<div class="wrap" id="port-view">
+  <button class="back" id="port-back">‹ 자산</button>
+  <div class="d-sym" id="port-name" style="font-size:24px">주식</div>
+  <div class="ptabs" id="port-tabs">
+    <button data-p="asset" class="on">자산</button>
+    <button data-p="div">배당</button>
+    <button data-p="sim">시뮬레이션</button>
+    <button data-p="news">뉴스</button>
+  </div>
+  <div class="ppane on" id="pp-asset"></div>
+  <div class="ppane" id="pp-div"></div>
+  <div class="ppane" id="pp-sim">
+    <div class="sub">투자 자산<span class="sample">샘플 추이</span></div>
+    <div class="trend-total" id="trend-total">—</div>
+    <div class="sub" id="trend-sub" style="margin-top:3px"></div>
+    <canvas id="trend-chart"></canvas>
+    <div class="trend-legend"><span><i style="background:#ff6b5e"></i>자산</span><span><i style="background:#98989f"></i>원금</span><span id="trend-idx-leg" style="display:none"><i id="trend-idx-dot" style="background:#ffd60a"></i><span id="trend-idx-name"></span></span></div>
+    <p class="note" id="trend-tip">그래프를 문지르면 날짜별 자산·원금을 봅니다.</p>
+    <h2 style="font-size:16px;margin-top:20px">내 투자원금을 지수에 투자했다면?</h2>
+    <div class="chips" id="idx-chips">
+      <button class="chip" data-idx="sp"><i style="background:#ffd60a"></i>S&amp;P 500</button>
+      <button class="chip" data-idx="ndx"><i style="background:#bf5af2"></i>나스닥 100</button>
+    </div>
+    <div class="seg" id="trend-periods" style="margin-top:14px">
+      <button data-m="0" class="on">올해</button><button data-m="1">1달</button><button data-m="6">6달</button><button data-m="12">1년</button><button data-m="60">5년</button>
+    </div>
+    <h2 style="font-size:16px;margin-top:22px">미래 시나리오</h2>
+    <div class="seg" id="sim-years">
+      <button data-y="1">1년</button><button data-y="3">3년</button><button data-y="5" class="on">5년</button>
+    </div>
+    <div class="grid3">
+      <div><label>보수 연수익 %</label><input id="sim-low" type="number" inputmode="decimal" value="2"></div>
+      <div><label>기준 연수익 %</label><input id="sim-mid" type="number" inputmode="decimal" value="7"></div>
+      <div><label>낙관 연수익 %</label><input id="sim-high" type="number" inputmode="decimal" value="12"></div>
+    </div>
+    <div class="scen" id="sim-scen"></div>
+    <p class="note">과거 추이는 공부용 샘플 데이터이고, 미래 범위는 입력한 연수익률 가정을 복리로 계산한 것입니다. 예측은 보장이 아닙니다. 실제 수익은 마이너스가 될 수도 있습니다.</p>
+  </div>
+  <div class="ppane" id="pp-news"></div>
+</div>
 <div class="wrap" id="detail-view">
   <button class="back" id="d-back">‹ 홈</button>
   <div class="d-sym" id="d-sym">AAPL</div>
@@ -372,7 +462,7 @@ $("today").textContent=now.toLocaleDateString("ko-KR",{month:"long",day:"numeric
 const TITLES={home:"홈",asset:"자산",feed:"피드",study:"공부",more:"더보기"};
 $("tabbar").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  closeDetail();
+  closeDetail();if(typeof closePort==="function")closePort();
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));
   $("title").textContent=TITLES[b.dataset.tab];window.scrollTo(0,0);
@@ -690,6 +780,36 @@ function renderAsset(){
     $("asset-div").textContent=won(monthly);
     const sel=portfolios[selPort];
     const targetSum=sel.items.reduce((s,p)=>s+(+p.target||0),0);
+
+    /* composition: donut, weights, monthly dividends, sectors */
+    const PAL=["#12b5a5","#1c5d99","#0a2a6b","#d61c4e","#f59e0b","#5ac8fa","#bf5af2","#30d158","#ffd60a","#ff7a45"];
+    const R=54,C=2*Math.PI*R;let acc=0;
+    $("donut").innerHTML=`<svg viewBox="0 0 132 132" width="132" height="132">${items.map((it,i)=>{
+      const f=it.amount/total,dash=f*C,off=-acc*C;acc+=f;
+      return `<circle cx="66" cy="66" r="${R}" fill="none" stroke="${PAL[i%PAL.length]}" stroke-width="17" stroke-dasharray="${Math.max(dash-2,0)} ${C-dash+2}" stroke-dashoffset="${off}" transform="rotate(-90 66 66)"/>`}).join("")}</svg>
+      <div class="dc">${won(total)}</div>`;
+    $("comp-list").innerHTML=items.slice(0,8).map((it,i)=>
+      `<div class="comp-row"><i style="background:${PAL[i%PAL.length]}"></i><span class="ct">${esc(it.ticker)}</span><span class="cw">${fmt(it.amount/total*100,1)}%</span></div>`).join("");
+    const annualDiv=items.reduce((sum,it)=>sum+it.amount*(DIVY[it.ticker]||0)/100,0);
+    $("stat-div-y").textContent=won(annualDiv);
+    const costAll=items.filter(it=>it.hasCost).reduce((sum,it)=>sum+it.cost,0);
+    $("stat-div-cost").textContent=costAll?fmt(annualDiv/costAll*100)+"%" :"—";
+    $("stat-div-mkt").textContent=total?fmt(annualDiv/total*100)+"%":"—";
+    const months=Array(12).fill(0);
+    items.forEach(it=>{
+      const y=it.amount*(DIVY[it.ticker]||0)/100;if(!y)return;
+      if(["O","MAIN","JEPI","JEPQ","SPYM"].includes(it.ticker)){for(let m=0;m<12;m++)months[m]+=y/12}
+      else{let h=0;for(const ch of it.ticker)h+=ch.charCodeAt(0);const o=h%3;
+        [o,o+3,o+6,o+9].forEach(m=>months[m]+=y/4)}
+    });
+    const maxM=Math.max(...months,1),curM=new Date().getMonth();
+    $("div-bars").innerHTML=months.map((v,m)=>
+      `<div class="db"><div class="dv">${v>=10000?Math.round(v/10000)+"만":v>0?Math.round(v/1000)+"천":""}</div><div class="bar ${m===curM?"hot":""}" style="height:${Math.max(v/maxM*82,1.5)}%"></div></div>`).join("");
+    $("div-months").innerHTML=months.map((_,m)=>`<span>${m+1}월</span>`).join("");
+    const secTot={};items.forEach(it=>{const k=SECTORS[it.ticker]||"기타";secTot[k]=(secTot[k]||0)+it.amount});
+    const secArr=Object.entries(secTot).sort((a,b)=>b[1]-a[1]);
+    $("sec-bar").innerHTML=secArr.map(([k,v],i)=>`<div style="flex:${v/total*100};background:${PAL[(i*3+3)%PAL.length]}"></div>`).join("");
+    $("sec-legend").innerHTML=secArr.map(([k,v],i)=>`<span><i style="background:${PAL[(i*3+3)%PAL.length]}"></i>${k} ${fmt(v/total*100)}%</span>`).join("");
     $("asset-summary").innerHTML=sel.items.length?
      `<div class="kv" style="margin-top:10px"><span>${esc(sel.name)} 목표 비중 합계</span><span class="${Math.abs(targetSum-100)<.01?"up":"down"}" style="font-weight:700">${fmt(targetSum,1)}%${Math.abs(targetSum-100)<.01?"":" (100%가 돼야 해요)"}</span></div>`:"";
   }
@@ -726,6 +846,7 @@ $("port-toggles").addEventListener("click",e=>{
   if(i===selPort){portfolios[i].on=!portfolios[i].on}
   else{selPort=i;portfolios[i].on=true}
   savePorts();renderAsset();renderFeed();
+});
 $("treemap").addEventListener("click",e=>{
   const t=e.target.closest("[data-tile]");if(!t)return;
   const sym=t.dataset.tile,q=LIVE.quotes[sym];
@@ -734,37 +855,132 @@ $("treemap").addEventListener("click",e=>{
 loadQuotes();
 setInterval(loadQuotes,20*60*1000);
 
-/* ---- asset simulation ---- */
-let simYears=5;
-const SP500_5Y=[100,112,96,118,141,168];   /* sample index path */
-const PORT_5Y=[100,108,84,112,138,155];    /* sample, replaced scale by current total */
-function renderSim(){
+/* ---- port view + simulation (trend style) ---- */
+let simYears=5,trendMonths=0,trendIdx=null,trendHover=null;
+const IDXPATH={sp:{name:"S&P 500",col:"#ffd60a",drift:.0075,vol:.028,seed:7},
+               ndx:{name:"나스닥 100",col:"#bf5af2",drift:.0105,vol:.036,seed:11}};
+function trendData(){
   const items=combinedItems();
   const total=items.reduce((s,p)=>s+p.amount,0);
-  const c=$("sim-chart");if(!c)return;
-  const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
-  if(w){c.width=w*dpr;c.height=h*dpr;
-    const ctx=c.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
-    const all=[...SP500_5Y,...PORT_5Y],min=Math.min(...all)*.92,max=Math.max(...all)*1.05;
-    const X=i=>8+i/(SP500_5Y.length-1)*(w-16),Y=v=>h-14-((v-min)/(max-min))*(h-30);
-    ctx.strokeStyle="#2c2c2e";ctx.lineWidth=1;
-    [0,.5,1].forEach(f=>{const y=14+f*(h-30);ctx.beginPath();ctx.moveTo(8,y);ctx.lineTo(w-8,y);ctx.stroke()});
-    const line=(pts,col)=>{ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
-      ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.stroke();
-      ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(pts.length-1),Y(pts[pts.length-1]),4,0,7);ctx.fill()};
-    line(SP500_5Y,"#98989f");line(PORT_5Y,"#30d158");
-    ctx.fillStyle="#98989f";ctx.font="12px -apple-system,sans-serif";
-    ["5년 전","4년","3년","2년","1년","지금"].forEach((s,i)=>ctx.fillText(s,X(i)-12,h-1));
+  const withCost=items.filter(p=>p.hasCost);
+  const cost=withCost.length?withCost.reduce((s,p)=>s+p.cost,0):total*0.92;
+  const n=61; /* monthly, 5 years + now */
+  let x=1234567;const rnd=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};
+  const asset=[],principal=[];
+  let v=cost*0.55;
+  for(let i=0;i<n;i++){
+    const f=i/(n-1);
+    const prin=cost*(0.55+0.45*Math.min(1,f*1.6));
+    v*=1+0.006+(rnd()-.5)*0.07;
+    asset.push(v);principal.push(prin);
   }
+  const k=total/asset[n-1];
+  for(let i=0;i<n;i++)asset[i]*=k;
+  principal[n-1]=cost;
+  const idx={};
+  for(const key in IDXPATH){
+    const c=IDXPATH[key];let y=c.seed*9973;const r2=()=>{y=(y*1103515245+12345)%2147483648;return y/2147483648};
+    const pts=[];let pv=principal[0];
+    for(let i=0;i<n;i++){pv*=1+c.drift+(r2()-.5)*2*c.vol;pts.push(pv)}
+    idx[key]=pts;
+  }
+  return {total,cost,asset,principal,idx,n};
+}
+function sliceTrend(d){
+  const months=trendMonths===0?(new Date().getMonth()+1):trendMonths;
+  const take=Math.min(d.n,months+1);
+  const sl=a=>a.slice(d.n-take);
+  return {asset:sl(d.asset),principal:sl(d.principal),
+          idx:trendIdx?sl(d.idx[trendIdx]):null,take};
+}
+function renderSim(){
+  const d=trendData();
+  $("trend-total").textContent=d.total?won(d.total):"—";
+  const diff=d.total-d.cost,pct=d.cost?diff/d.cost*100:0;
+  $("trend-sub").innerHTML=d.total?
+    `원금 ${won(d.cost)} · <span class="${diff>=0?"up":"down"}" style="font-weight:700">${diff>=0?"+":"−"}${won(Math.abs(diff))} (${diff>=0?"+":""}${fmt(pct,1)}%)</span>`:
+    "켜진 포트에 종목이 없어요. 자산 탭에서 예시를 불러오거나 종목을 추가하세요.";
+  const leg=$("trend-idx-leg");
+  if(trendIdx){leg.style.display="";$("trend-idx-dot").style.background=IDXPATH[trendIdx].col;
+    $("trend-idx-name").textContent=IDXPATH[trendIdx].name}
+  else leg.style.display="none";
+  drawTrend(d);
   const rates=[["보수",parseFloat($("sim-low").value)],["기준",parseFloat($("sim-mid").value)],["낙관",parseFloat($("sim-high").value)]];
   $("sim-scen").innerHTML=rates.map(([lab,r])=>{
-    if(!total)return `<div><div class="sl">${lab} · ${simYears}년 뒤</div><div class="sv">—</div><div class="sp sub">포트를 켜주세요</div></div>`;
-    const v=total*Math.pow(1+(isFinite(r)?r:0)/100,simYears);
-    const pct=total?(v/total-1)*100:0;
+    if(!d.total)return `<div><div class="sl">${lab} · ${simYears}년 뒤</div><div class="sv">—</div><div class="sp sub">포트를 켜주세요</div></div>`;
+    const v=d.total*Math.pow(1+(isFinite(r)?r:0)/100,simYears);
+    const pc=(v/d.total-1)*100;
     return `<div><div class="sl">${lab} · ${simYears}년 뒤</div><div class="sv">${won(v)}</div>
-     <div class="sp ${pct>=0?"up":"down"}">${pct>=0?"+":""}${fmt(pct,1)}%</div></div>`;
+     <div class="sp ${pc>=0?"up":"down"}">${pc>=0?"+":""}${fmt(pc,1)}%</div></div>`;
   }).join("");
 }
+function drawTrend(d){
+  d=d||trendData();
+  const c=$("trend-chart");if(!c||!c.clientWidth)return;
+  const t=sliceTrend(d);
+  const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  c.width=w*dpr;c.height=h*dpr;
+  const ctx=c.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  const all=[...t.asset,...t.principal,...(t.idx||[])];
+  let min=Math.min(...all),max=Math.max(...all);const pad=(max-min)*.12||1;min-=pad;max+=pad;
+  const L=4,Rm=44,T=26,B=22;
+  const X=i=>L+i/(t.take-1)*(w-L-Rm),Y=v=>T+(1-(v-min)/(max-min))*(h-T-B);
+  ctx.font="11px -apple-system,sans-serif";ctx.fillStyle="#636366";
+  [0,.5,1].forEach(f=>{
+    const v=min+(max-min)*f,y=Y(v);
+    ctx.strokeStyle="#232326";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-Rm,y);ctx.stroke();
+    ctx.fillText(v>=100000000?fmt(v/100000000,1)+"억":Math.round(v/10000)+"만",w-Rm+5,y+4);
+  });
+  const now=new Date();
+  [0,.5,1].forEach(f=>{
+    const i=Math.round((t.take-1)*f);
+    const dt=new Date(now.getFullYear(),now.getMonth()-(t.take-1-i),1);
+    ctx.fillText((dt.getFullYear()%100)+"년 "+(dt.getMonth()+1)+"월",Math.min(X(i),w-70),h-6);
+  });
+  const line=(pts,col,fill)=>{
+    if(fill){ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+      ctx.lineTo(X(pts.length-1),h-B);ctx.lineTo(X(0),h-B);ctx.closePath();
+      ctx.fillStyle=fill;ctx.fill()}
+    ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+    ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.lineJoin="round";ctx.stroke();
+  };
+  if(t.idx)line(t.idx,IDXPATH[trendIdx].col,null);
+  line(t.principal,"#98989f",null);
+  line(t.asset,"#ff6b5e","rgba(255,107,94,.13)");
+  const hi=trendHover!=null?Math.max(0,Math.min(t.take-1,trendHover)):t.take-1;
+  const hx=X(hi);
+  ctx.strokeStyle="#48484a";ctx.setLineDash([4,4]);ctx.beginPath();
+  ctx.moveTo(hx,T-8);ctx.lineTo(hx,h-B);ctx.stroke();ctx.setLineDash([]);
+  [[t.asset[hi],"#ff6b5e"],[t.principal[hi],"#98989f"]].forEach(([v,col])=>{
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(hx,Y(v),4.5,0,7);ctx.fill();
+    ctx.strokeStyle="#000";ctx.lineWidth=1.5;ctx.stroke();
+  });
+  if(trendHover!=null){
+    const dt=new Date(now.getFullYear(),now.getMonth()-(t.take-1-hi),1);
+    const pc=t.principal[hi]?(t.asset[hi]/t.principal[hi]-1)*100:0;
+    $("trend-tip").innerHTML=`${dt.getFullYear()}년 ${dt.getMonth()+1}월 · 자산 <b style="color:#fff">${won(t.asset[hi])}</b> · 원금 ${won(t.principal[hi])} · <span class="${pc>=0?"up":"down"}">${pc>=0?"+":""}${fmt(pc,1)}%</span> <span class="sample">샘플</span>`;
+  }
+}
+$("trend-chart").addEventListener("pointermove",e=>{
+  const c=$("trend-chart"),r=c.getBoundingClientRect();
+  const d=trendData(),t=sliceTrend(d);
+  const f=(e.clientX-r.left-4)/(r.width-48);
+  trendHover=Math.round(Math.max(0,Math.min(1,f))*(t.take-1));
+  drawTrend(d);
+});
+$("trend-chart").addEventListener("pointerleave",()=>{trendHover=null;drawTrend()});
+$("idx-chips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-idx]");if(!b)return;
+  trendIdx=trendIdx===b.dataset.idx?null:b.dataset.idx;
+  document.querySelectorAll("#idx-chips .chip").forEach(x=>x.classList.toggle("on",x.dataset.idx===trendIdx));
+  renderSim();
+});
+$("trend-periods").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  trendMonths=+b.dataset.m;trendHover=null;
+  document.querySelectorAll("#trend-periods button").forEach(x=>x.classList.toggle("on",x===b));
+  renderSim();
+});
 $("sim-years").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   simYears=+b.dataset.y;
@@ -772,8 +988,48 @@ $("sim-years").addEventListener("click",e=>{
   renderSim();
 });
 ["sim-low","sim-mid","sim-high"].forEach(id=>$(id).addEventListener("input",renderSim));
-renderSim();
+
+/* port view open/close + panes */
+function renderPortPanes(){
+  const items=combinedItems(),total=items.reduce((s,p)=>s+p.amount,0);
+  $("port-name").textContent=portfolios.filter(p=>p.on).map(p=>p.name).join(" + ")||"포트";
+  $("pp-asset").innerHTML=total?
+    `<div class="sub">총 자산</div><div class="trend-total">${won(total)}</div>
+     ${items.map(it=>`<div class="kv"><span>${esc(it.ticker)}</span><span>${won(it.amount)} · ${fmt(it.amount/total*100,1)}%</span></div>`).join("")}
+     <p class="note">켜진 포트 합산입니다. 종목 편집은 자산 탭에서 합니다.</p>`
+    :'<p class="sub">켜진 포트에 종목이 없어요.</p>';
+  const annualDiv=items.reduce((s,it)=>s+it.amount*(DIVY[it.ticker]||0)/100,0);
+  $("pp-div").innerHTML=total?
+    `<div class="sub">연간 예상 배당금<span class="sample">추정</span></div>
+     <div class="trend-total">${won(annualDiv)}</div>
+     <div class="sub">월 평균 ${won(annualDiv/12)} · 시가 배당률 ${fmt(annualDiv/total*100)}%</div>
+     ${items.filter(it=>(DIVY[it.ticker]||0)>0).map(it=>`<div class="kv"><span>${esc(it.ticker)}</span><span>연 ${won(it.amount*(DIVY[it.ticker]||0)/100)} · ${fmt(DIVY[it.ticker],2)}%</span></div>`).join("")}
+     <p class="note">배당률은 공부용 추정값입니다. 실제 배당은 기업 정책과 환율에 따라 달라집니다.</p>`
+    :'<p class="sub">켜진 포트에 종목이 없어요.</p>';
+  const mine=new Set(items.map(p=>p.ticker));
+  const list=FEED.filter(f=>f.tags.some(t=>mine.has(t)));
+  $("pp-news").innerHTML=(list.length?list:FEED.slice(0,3)).map(f=>
+    `<div class="feed-card"><div class="meta">${f.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+     <span class="impact ${f.impact}">${f.label}</span></div>
+     <div class="fh">${f.h}</div><div class="fb">${f.b}</div>
+     <div class="fd">${f.date} · 큐레이션 예시, 실제 기사가 아닙니다</div></div>`).join("");
+}
+function openPort(pane){
+  $("main-view").style.display="none";$("detail-view").style.display="none";
+  $("port-view").style.display="block";window.scrollTo(0,0);
+  document.querySelectorAll("#port-tabs button").forEach(x=>x.classList.toggle("on",x.dataset.p===pane));
+  document.querySelectorAll(".ppane").forEach(x=>x.classList.toggle("on",x.id==="pp-"+pane));
+  renderPortPanes();renderSim();
+}
+function closePort(){$("port-view").style.display="none";$("main-view").style.display="block"}
+$("sim-open").addEventListener("click",()=>openPort("sim"));
+$("asset-total").addEventListener("click",()=>openPort("asset"));
+$("port-back").addEventListener("click",closePort);
+$("port-tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  openPort(b.dataset.p);
 });
+window.addEventListener("resize",()=>{if($("port-view").style.display==="block")drawTrend()});
 $("asset-list").addEventListener("change",e=>{
   const inp=e.target.closest("[data-edit]");if(!inp)return;
   const v=inp.value===""?null:parseFloat(inp.value);
