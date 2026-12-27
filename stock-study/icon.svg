@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#F5F6F8"/><g transform="translate(20,14) scale(.92)"><g class="layer-bar1"><polygon points="78,356 154,356 154,444 78,444" fill="#B7C9D6"/></g>
-<g class="layer-bar2"><polygon points="182,294 258,294 258,444 182,444" fill="#FFFFFF" stroke="#D6DAE0" stroke-width="6"/></g><g class="layer-runner">
+<g class="layer-bar2"><polygon points="182,294 258,294 258,444 182,444" fill="#7FA6C9"/></g><g class="layer-runner">
 <polygon class="runner-lower" points="344,232 386,272 286,338 166,362 158,322 252,292" fill="#7FA6C9"/>
 <polygon class="runner-lower" points="330,238 386,222 470,292 430,404 390,388 414,308" fill="#191F28"/>
 <polygon class="runner-upper" points="356,138 388,168 322,224 282,282 244,258 288,190" fill="#4E5968"/>
