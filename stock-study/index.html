@@ -294,6 +294,16 @@ details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
 .crisis-btn span{display:block;color:#ff6961;font-size:12px;margin-top:3px;font-weight:600}
 .grade-big{font-size:54px;font-weight:900;line-height:1}
 .dd-bar{height:12px;background:#1c1c1e;border-radius:6px;overflow:hidden;margin:6px 0 12px}.dd-bar i{display:block;height:100%;border-radius:6px}
+.crisis-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.crisis-side{background:#17191D;border:1px solid #262930;border-radius:16px;padding:14px;min-width:0}
+.crisis-side.mine{border-color:#00A86B}
+.crisis-side .cs-lab{font-size:12px;color:#8B95A1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crisis-side .cs-dd{font-size:30px;line-height:1.1;font-weight:900;margin-top:5px;font-variant-numeric:tabular-nums}
+.crisis-side .cs-sub{font-size:12px;color:#8B95A1;margin-top:5px;line-height:1.45}
+.crisis-verdict{margin-top:10px;background:#10251d;border:1px solid #14532d;border-radius:14px;padding:12px 14px;font-weight:800;line-height:1.45}
+.crisis-verdict.bad{background:#2a1416;border-color:#5b2126}
+.crisis-grade-basis{margin-top:10px;background:#17191D;border:1px solid #262930;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.65;color:#c9d1d9}
+.crisis-grade-basis b{color:#fff}
 
 /* ===== v1.0 Apple light mode + squad builder ===== */
 :root{--bg:#0D0E10;--card:#FFFFFF;--card2:#FFFFFF;--line:#262930;--text:#FFFFFF;--sub:#8B95A1;--green:#00A86B;--red:#F04452;--gold:#E8930C;--blue:#3182F6}
@@ -1133,7 +1143,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.17";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.18";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -2370,7 +2380,7 @@ window.renderFormation=function(){
    <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마</div>
    <div class="coach"><b>감독 한마디</b><br>${coachText(st)}</div>
    <div class="crisis-card"><b>위기 방어전</b><div class="sub" style="margin-top:4px">과거 위기 충격을 내 스쿼드에 적용해봅니다.</div>
-   <div class="crisis-grid">${CRISIS.map((c,i)=>`<button class="crisis-btn" data-crisis="${i}">${c.name}<span>S&P 500 ${c.sp}%</span></button>`).join("")}</div></div>`;
+   <div class="crisis-grid">${CRISIS.map((c,i)=>`<button class="crisis-btn" data-crisis="${i}">${c.name}<span>내 스쿼드 vs S&P 500 ${c.sp}%</span></button>`).join("")}</div></div>`;
   requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
 };
 $("pp-formation").addEventListener("click",e=>{
@@ -2580,12 +2590,22 @@ $("pp-formation").addEventListener("click",e=>{
   const fb=grade==="S"||grade==="A"?"수비가 단단해요. 위기 때 리밸런싱으로 공격수를 싸게 사면 됩니다.":
     grade==="B"?"지수보다 덜 맞았어요. 현금(GK)을 조금 더 두면 등급이 오릅니다.":
     "공격 비중이 높아 위기 충격이 큽니다. DF·GK를 늘려보세요.";
-  const bar=(lab,v,col)=>`<div class="sub">${lab} <b style="color:${col}">${v.toFixed(1)}%</b></div><div class="dd-bar"><i style="width:${Math.min(100,Math.abs(v))}%;background:${col}"></i></div>`;
+  const fm=formationOf(items),st=statsOf(items);
+  const diff=dd-c.sp, better=diff>=0;
+  const scale=Math.max(Math.abs(dd),Math.abs(c.sp),1);
+  const bar=(lab,v,col)=>`<div class="sub">${lab} <b style="color:${col}">${v.toFixed(1)}%</b></div><div class="dd-bar"><i style="width:${Math.abs(v)/scale*100}%;background:${col}"></i></div>`;
+  const remain=v=>Math.max(0,100+v).toFixed(1);
   openSheet(`<div class="sub">위기 방어전 · ${c.name}</div>
    <div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div class="grade-big">${grade}</div>
-   <div><div style="font-size:19px;font-weight:800">${word}</div><div class="sub">예상 낙폭 ${dd.toFixed(1)}%</div></div></div>
+   <div><div style="font-size:19px;font-weight:800">${word}</div><div class="sub">내 포메이션 ${fm.code} ${fm.name} · 방어력 DEF ${st.def}</div></div></div>
+   <div class="crisis-compare">
+    <div class="crisis-side mine"><div class="cs-lab">내 포메이션 낙폭</div><div class="cs-dd" style="color:#F04452">${dd.toFixed(1)}%</div><div class="cs-sub">100원이 ${remain(dd)}원<br>FW ${Math.round(fm.w.FW)} · MF ${Math.round(fm.w.MF)} · DF ${Math.round(fm.w.DF)} · GK ${Math.round(fm.w.GK)}%</div></div>
+    <div class="crisis-side"><div class="cs-lab">S&P 500 낙폭</div><div class="cs-dd" style="color:#8B95A1">${c.sp.toFixed(1)}%</div><div class="cs-sub">100원이 ${remain(c.sp)}원<br>같은 위기 구간 기준</div></div>
+   </div>
+   <div class="crisis-verdict${better?"":" bad"}">${better?`S&P 500보다 <b>${diff.toFixed(1)}%p 덜</b> 떨어지는 방어력이에요.`:`S&P 500보다 <b>${Math.abs(diff).toFixed(1)}%p 더</b> 떨어져요. 수비를 보강해야 해요.`}</div>
+   <div style="margin-top:16px">${bar("내 포메이션",dd,"#F04452")}${bar("S&P 500",c.sp,"#8B95A1")}</div>
+   <div class="crisis-grade-basis"><b>방어 등급 근거</b><br>내 낙폭 ${Math.abs(dd).toFixed(1)}% ÷ S&P 500 낙폭 ${Math.abs(c.sp).toFixed(1)}% = <b>${ratio.toFixed(2)}배</b>라서 <b>${grade}등급</b>이에요.<br>S 0.50배 이하 · A 0.75배 이하 · B 0.95배 이하 · C 1.15배 이하 · F 그 이상</div>
    <p class="sub" style="margin-top:10px">현재 포트 구성(${rows.length}개 종목) 비중을 그대로 반영했어요. 현금성 비중 <b>${cashW.toFixed(1)}%</b>는 충격 ${ci===2?"-2":"0"}%로 계산합니다.</p>
-   <div style="margin-top:16px">${bar("내 스쿼드",dd,"#ff6961")}${bar("S&P 500",c.sp,"#8B95A1")}</div>
    <div class="coach" style="margin-top:6px"><b>MVP</b> ${esc(mvp.t)} (${mvp.sh}%) · <b>워스트</b> ${esc(worst.t)} (${worst.sh}%, 비중 ${worst.w.toFixed(0)}%)<br>${fb}</div>
    <p class="note">과거 데이터 및 포지션 성격 기반의 재미·공부용 추정치입니다.</p>`);
 });
@@ -2888,10 +2908,10 @@ window.renderFormation=function(){
    <div class="coach"><b>감독 한마디</b><br>${st.coach}</div>
    <div class="crisis-card"><b>위기 방어전</b><div class="sub" style="margin-top:4px">과거 위기 충격을 내 스쿼드에 적용해봅니다.</div>
    <div class="crisis-grid">
-    <button class="crisis-btn" data-crisis="0">2008 리먼<span>S&P 500 -50%</span></button>
-    <button class="crisis-btn" data-crisis="1">2020 코로나<span>S&P 500 -34%</span></button>
-    <button class="crisis-btn" data-crisis="2">2022 금리인상<span>S&P 500 -25%</span></button>
-    <button class="crisis-btn" data-crisis="3">2025 트럼프 관세 쇼크<span>S&P 500 -19%</span></button>
+    <button class="crisis-btn" data-crisis="0">2008 리먼<span>내 스쿼드 vs S&P 500 -50%</span></button>
+    <button class="crisis-btn" data-crisis="1">2020 코로나<span>내 스쿼드 vs S&P 500 -34%</span></button>
+    <button class="crisis-btn" data-crisis="2">2022 금리인상<span>내 스쿼드 vs S&P 500 -25%</span></button>
+    <button class="crisis-btn" data-crisis="3">2025 트럼프 관세 쇼크<span>내 스쿼드 vs S&P 500 -19%</span></button>
    </div></div>`;
   requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
   bindBuilder();
