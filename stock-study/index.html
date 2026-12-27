@@ -179,9 +179,9 @@ section.tab{display:none}section.tab.on{display:block}
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect x="112" y="312" width="64" height="120" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="212" y="242" width="64" height="190" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="312" y="162" width="64" height="270" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="412" y="72" width="64" height="360" rx="32" fill="#0a4fd6" opacity="0.55"/><rect x="96" y="296" width="64" height="120" rx="32" fill="#1f9d4d"/><rect x="196" y="226" width="64" height="190" rx="32" fill="#27b857"/><rect x="296" y="146" width="64" height="270" rx="32" fill="#30d158"/><rect x="396" y="56" width="64" height="360" rx="32" fill="#4be37a"/></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#000"/><path d="M104 352 L196 282 L258 318 L408 164" fill="none" stroke="#30d158" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><circle cx="408" cy="164" r="17" fill="#30d158"/></svg>
 <div class="sname">주식 공부</div>
-<div class="ssub">가치평가와 거장의 기준</div>
+
 </div>
 
 <div class="wrap" id="main-view">
@@ -189,17 +189,15 @@ section.tab{display:none}section.tab.on{display:block}
 
 <section class="tab on" id="tab-home">
   <div class="fg">
-    <div class="lab">미국 시장<span>공포·탐욕 지수</span><span class="sample">샘플</span></div>
+    <div class="lab">위험지수<span class="sample" id="fg-tag">샘플</span></div>
     <div class="fg-flex">
-      <div><span class="fg-num">54</span><span class="fg-word">중립</span></div>
+      <div><span class="fg-num" id="fg-num">54</span><span class="fg-word" id="fg-word">중립</span></div>
       <svg viewBox="0 0 168 96" id="fg-gauge"></svg>
     </div>
-    <div class="fg-row"><span>어제 <b>54</b></span><span>1주 전 <b>40</b></span><span>1달 전 <b>15</b></span><span>1년 전 <b>55</b></span></div>
-    <div class="fg-row" style="border:0;margin-top:6px;padding-top:0"><span>연간 최고 <b class="up">71</b></span><span>연간 최저 <b class="down">6</b></span></div>
   </div>
 
   <div class="cards" id="index-cards"></div>
-  <p class="note">지수·환율·위험지수는 공부용 샘플 데이터입니다. 실제 시세가 아닙니다.</p>
+  <p class="note" id="quote-note">시세 불러오는 중…</p>
 
 
   <h2>부자들의 포트폴리오</h2>
@@ -208,8 +206,6 @@ section.tab{display:none}section.tab.on{display:block}
   <div id="rich-detail"></div>
   <p class="note">13F 공시는 평단을 공개하지 않습니다. 평단은 공시 분기 평균가 기준 추정이며, 실제 매수가와 다를 수 있습니다.</p>
 
-  <h2>오늘의 기준</h2>
-  <p class="sub" id="daily"></p>
 </section>
 
 <section class="tab" id="tab-asset">
@@ -240,7 +236,7 @@ section.tab{display:none}section.tab.on{display:block}
     <div class="asset-total" id="asset-total"></div>
     <div class="asset-profit" id="asset-profit"></div>
     <div class="treemap2" id="treemap"></div>
-    <p class="note">타일 등락은 공부용 샘플입니다. 실제 시세가 아닙니다.</p>
+    <p class="note" id="treemap-note">타일 등락은 전일 대비입니다.</p>
     <div class="div-line"><span>월 예상 배당금 <span class="sample">추정</span></span><b id="asset-div"></b></div>
     <div id="asset-summary"></div>
   </div>
@@ -349,7 +345,7 @@ section.tab{display:none}section.tab.on{display:block}
   <canvas id="dchart"></canvas>
   <div class="periods" id="d-periods"></div>
   <div class="stats" id="d-stats"></div>
-  <p class="note">공부용 샘플 데이터입니다. 실제 시세가 아닙니다.</p>
+  <p class="note" id="d-note"></p>
 </div>
 
 <nav id="tabbar">
@@ -398,33 +394,76 @@ function sparkSVG(pts,w=120,h=34){
    <polyline points="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 }
 
-/* ---- fear & greed gauge ---- */
-(function(){
+/* ---- risk index gauge (VIX-based when live) ---- */
+function drawGauge(v){
   const cols=["#ff453a","#ff7a45","#ffb340","#ffd60a","#a6e34d","#30d158"];
-  const cx=84,cy=88,r=72;let s="";
+  const cx=84,cy=88,r=72;let g="";
   for(let i=0;i<6;i++){
     const a0=Math.PI-(i/6)*Math.PI-.035,a1=Math.PI-((i+1)/6)*Math.PI+.035;
-    s+=`<path d="M ${cx+r*Math.cos(a0)} ${cy-r*Math.sin(a0)} A ${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy-r*Math.sin(a1)}" fill="none" stroke="${cols[i]}" stroke-width="11" stroke-linecap="round"/>`;
+    g+=`<path d="M ${cx+r*Math.cos(a0)} ${cy-r*Math.sin(a0)} A ${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy-r*Math.sin(a1)}" fill="none" stroke="${cols[i]}" stroke-width="11" stroke-linecap="round"/>`;
   }
-  const v=54,a=Math.PI-(v/100)*Math.PI;
-  s+=`<line x1="${cx}" y1="${cy}" x2="${cx+(r-16)*Math.cos(a)}" y2="${cy-(r-16)*Math.sin(a)}" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/>
+  const a=Math.PI-(Math.max(0,Math.min(100,v))/100)*Math.PI;
+  g+=`<line x1="${cx}" y1="${cy}" x2="${cx+(r-16)*Math.cos(a)}" y2="${cy-(r-16)*Math.sin(a)}" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/>
       <circle cx="${cx}" cy="${cy}" r="6" fill="#1c1c1e" stroke="#fff" stroke-width="2.5"/>`;
-  $("fg-gauge").innerHTML=s;
-})();
+  $("fg-gauge").innerHTML=g;
+  $("fg-num").textContent=Math.round(v);
+  $("fg-word").textContent=v<25?"극단적 공포":v<45?"공포":v<55?"중립":v<75?"탐욕":"극단적 탐욕";
+}
+drawGauge(54);
 
-/* ---- index cards ---- */
+const LIVE={ok:false,quotes:{},generatedAt:null};
+/* ---- index cards (index itself, not ETF) ---- */
 const INDEX=[
- {nm:"S&P 500",tk:"SPY",base:740.23,seed:5,drift:.0016,vol:.007,cm:"미중 무역휴전 연장에 상승 마감",pre:"$"},
- {nm:"나스닥 100",tk:"QQQ",base:680.84,seed:9,drift:.0011,vol:.009,cm:"대형주 강세가 반도체 약세를 상쇄해 상승",pre:"$"},
- {nm:"공포지수",tk:"VIX",base:15.62,seed:13,drift:-.002,vol:.03,cm:"변동성 낮음. 시장이 차분한 구간",pre:""},
- {nm:"환율",tk:"USD/KRW",base:1334.75,seed:17,drift:-.0006,vol:.003,cm:"달러 약세, 원화 강세 흐름",pre:""}];
-$("index-cards").innerHTML=INDEX.map(s=>{
-  const pts=genSeries(s.seed,s.base,s.drift,s.vol,40);
-  const pct=(pts[39]-pts[0])/pts[0]*100;
-  return `<div class="icard"><div class="nm">${s.nm}<span class="tk">${s.tk}</span></div>
-   <div class="pr">${s.pre}${fmt(s.base)} <small class="${pct>=0?"up":"down"}">${pct>=0?"+":""}${fmt(pct)}%</small></div>
-   ${sparkSVG(pts,200,56)}<div class="cm">${s.cm}</div></div>`;
-}).join("");
+ {nm:"S&P 500",sym:"^GSPC",base:7430.93,seed:5,drift:.0016,vol:.007},
+ {nm:"나스닥 100",sym:"^NDX",base:28003.51,seed:9,drift:.0011,vol:.009},
+ {nm:"VIX",sym:"^VIX",base:14.82,seed:13,drift:-.002,vol:.03},
+ {nm:"USD/KRW",sym:"KRW=X",base:1332.78,seed:17,drift:-.0006,vol:.003}];
+function renderIndex(){
+  $("index-cards").innerHTML=INDEX.map(x=>{
+    const q=LIVE.quotes[x.sym];
+    const pts=q&&q.series.length>1?q.series.slice(-40):genSeries(x.seed,x.base,x.drift,x.vol,40);
+    const price=q?q.price:x.base;
+    const pct=q&&q.changePct!=null?q.changePct:(pts[pts.length-1]-pts[0])/pts[0]*100;
+    return `<div class="icard" data-sym="${x.sym}" data-name="${x.nm}" style="cursor:pointer"><div class="nm">${x.nm}</div>
+     <div class="pr">${fmt(price)} <small class="${pct>=0?"up":"down"}">${pct>=0?"+":""}${fmt(pct)}%</small></div>
+     ${sparkSVG(pts,200,56)}</div>`;
+  }).join("");
+}
+$("index-cards").addEventListener("click",e=>{
+  const c=e.target.closest("[data-sym]");if(!c)return;
+  openDetail({sym:c.dataset.sym,name:c.dataset.name});
+});
+renderIndex();
+
+/* ---- live quotes (delayed snapshot, refreshed every 20 min) ---- */
+function quoteTimeText(){
+  if(!LIVE.generatedAt)return "";
+  const d=new Date(LIVE.generatedAt*1000);
+  return d.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+async function loadQuotes(){
+  try{
+    const r=await fetch("quotes.json?ts="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    if(!d.quotes||!Object.keys(d.quotes).length)throw new Error("empty");
+    LIVE.ok=true;LIVE.quotes=d.quotes;LIVE.generatedAt=d.generated_at;
+    store.set("quotes-cache",d);
+  }catch(e){
+    const c=store.get("quotes-cache",null);
+    if(c&&c.quotes){LIVE.ok=true;LIVE.quotes=c.quotes;LIVE.generatedAt=c.generated_at;LIVE.cached=true}
+  }
+  if(LIVE.ok){
+    $("quote-note").textContent="지연 시세 · 20분 간격 갱신 · 기준 "+quoteTimeText()+(LIVE.cached?" (저장된 시세)":"");
+    const vix=LIVE.quotes["^VIX"];
+    if(vix&&vix.price){drawGauge(Math.max(2,Math.min(98,50+(20-vix.price)*2.2)));$("fg-tag").textContent="VIX 기반"}
+  }else{
+    $("quote-note").textContent="연동 실패 · 샘플 표시 중";
+  }
+  renderIndex();
+  if(typeof renderAsset==="function")renderAsset();
+  if(dCur)drawDetail();
+}
 
 /* ---- watchlist + Apple-style detail ---- */
 const SAMPLE=[
@@ -436,7 +475,7 @@ const SAMPLE=[
  {sym:"O",name:"Realty Income",base:59.10,seed:53,drift:.0004,vol:.007,per:52.0,div:5.56,cap:"520억"},
  {sym:"SCHD",name:"Schwab Dividend ETF",base:28.40,seed:67,drift:-.0006,vol:.006,per:16.2,div:3.4,cap:"700억"}];
 
-const DPERIODS=[["1D",78],["1W",35],["1M",22],["3M",66],["6M",130],["YTD",180],["1Y",252]];
+const DPERIODS=[["1주",5],["1개월",22],["3개월",66],["6개월",130],["1년",252]];
 let dCur=null,dPeriod=0;
 $("d-periods").innerHTML=DPERIODS.map((p,i)=>`<button data-i="${i}" class="${i===0?"on":""}"><span>${p[0]}</span></button>`).join("");
 $("d-periods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -457,7 +496,9 @@ function drawDetail(scrub){
   if(!w)return;
   c.width=w*dpr;c.height=h*dpr;
   const ctx=c.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
-  const pts=genSeries(dCur.seed+dPeriod*3,dCur.base,dCur.drift,dCur.vol,DPERIODS[dPeriod][1]);
+  const q=LIVE.quotes[dCur.sym];
+  const livePts=q&&q.series.length>1?q.series.slice(-DPERIODS[dPeriod][1]):null;
+  const pts=livePts||genSeries((dCur.seed||7)+dPeriod*3,dCur.base||100,dCur.drift||.001,dCur.vol||.01,DPERIODS[dPeriod][1]);
   const min=Math.min(...pts),max=Math.max(...pts),pad=(max-min)*.12||1;
   const X=i=>i/(pts.length-1)*w,Y=v=>h-16-((v-min+pad)/(max-min+2*pad))*(h-32);
   const up=pts[pts.length-1]>=pts[0],col=up?"#30d158":"#ff453a";
@@ -474,19 +515,20 @@ function drawDetail(scrub){
     ctx.strokeStyle="#000";ctx.lineWidth=2;ctx.stroke();}
   const price=pts[idx],chg=price-pts[0],pct=chg/pts[0]*100;
   $("d-sym").textContent=dCur.sym;
-  $("d-name").innerHTML=dCur.name+'<span class="sample">샘플</span>';
+  $("d-name").innerHTML=dCur.name+(livePts?'<span class="sample">지연 시세</span>':'<span class="sample">연동 실패 · 샘플</span>');
+  $("d-note").textContent=livePts?("지연 시세 · 일봉 · 기준 "+quoteTimeText()):"연동 실패 · 샘플 표시 중";
   $("d-price").textContent="$"+fmt(price);
   const pill=$("d-pill");
   pill.textContent=(pct>=0?"+":"")+fmt(pct)+"%";
   pill.className="pill "+(pct>=0?"up":"down");
   $("d-abs").textContent=(chg>=0?"+":"")+fmt(chg)+" · "+DPERIODS[dPeriod][0];
-  const yr=genSeries(dCur.seed,dCur.base,dCur.drift,dCur.vol,252);
+  const yr=q&&q.series.length?q.series:genSeries(dCur.seed||7,dCur.base||100,dCur.drift||.001,dCur.vol||.01,252);
   $("d-stats").innerHTML=[
-   ["시가",fmt(pts[0])],["전일 종가",fmt(pts[pts.length-2]||pts[0])],
-   ["거래량",(dCur.seed*137%90+12)+"."+(dCur.seed%9)+"M"],
-   ["시가총액","$"+dCur.cap],
-   ["52주 최고",fmt(Math.max(...yr))],["52주 최저",fmt(Math.min(...yr))],
-   ["PER",fmt(dCur.per,1)+"배"],["배당수익률",dCur.div?fmt(dCur.div)+"%" :"—"]
+   ["시가",q&&q.open?fmt(q.open):fmt(pts[0])],
+   ["전일 종가",q&&q.prevClose?fmt(q.prevClose):fmt(pts[pts.length-2]||pts[0])],
+   ["거래량",q&&q.volume?Number(q.volume).toLocaleString("en-US"):"—"],
+   ["52주 최고",q&&q.high52?fmt(q.high52):fmt(Math.max(...yr))],
+   ["52주 최저",q&&q.low52?fmt(q.low52):fmt(Math.min(...yr))]
   ].map(([k,v])=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("");
 }
 const dChartEl=$("dchart");
@@ -533,15 +575,6 @@ $("rich").addEventListener("click",e=>{
    <p class="note">비중·평단은 공부용 샘플입니다. 평단은 공시 분기 평균가 기준 추정으로 실제 매수가가 아닙니다. 사진: 위키미디어 공용(버핏 공공저작물, 캐시 우드 Caroline Wood CC BY-SA 4.0, 소로스 유럽위원회 CC BY 4.0, 애크먼 Senate Democrats CC BY 2.0). 마이클 버리·피터 린치는 자유 라이선스 사진이 없어 이니셜로 표시합니다.</p>`;
   $("rich-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
-const DAILY=["가격은 매일 흔들리고, 가치는 천천히 움직인다. — 그레이엄",
-"안전마진은 틀릴 수 있다는 겸손을 숫자로 바꾼 것이다.",
-"좋은 기업을 적당한 가격에 사는 것이, 적당한 기업을 싸게 사는 것보다 낫다. — 버핏",
-"이해하지 못하는 사업은 아무리 싸도 사지 않는다.",
-"PER은 가격이 이익의 몇 배인지일 뿐, 이익이 진짜인지는 따로 봐야 한다.",
-"현금흐름이 이익보다 정직하다.",
-"린치: 아는 것에 투자하라. 단, 아는 것과 좋아하는 것은 다르다.",
-"매도 기준을 사기 전에 정해두면, 흔들릴 때 기준이 나를 지킨다."];
-$("daily").textContent=DAILY[Math.floor(now/864e5)%DAILY.length];
 
 /* ---- asset: multi-portfolio + treemap ---- */
 const SECTORS={NVDA:"첨단기술",MSFT:"IT",GOOGL:"IT",AAPL:"IT",AMZN:"소비",META:"IT",TSLA:"소비",VOO:"ETF",SPY:"ETF",QQQ:"ETF",SCHD:"ETF",O:"리츠",MAIN:"금융",JEPI:"ETF",JEPQ:"ETF",SPYM:"ETF",MO:"소비",CRM:"IT",ORCL:"IT",NFLX:"소비",AVGO:"첨단기술",MU:"첨단기술",SNDK:"첨단기술",BRK:"금융","BRK.B":"금융",KO:"소비",AXP:"금융",BAC:"금융",CVX:"에너지",COIN:"금융",PLTR:"IT"};
@@ -598,10 +631,10 @@ function renderAsset(){
         const secTotal=list.reduce((s,p)=>s+p.amount,0);
         return `<div class="tm-sec" style="flex:${Math.max(secTotal/total*100,6)}">
          <div class="sec-lab">${sec}</div>
-         ${list.map(p=>{const d=dayPct(p.ticker);
+         ${list.map(p=>{const lq=LIVE.quotes[p.ticker];const d=lq&&lq.changePct!=null?lq.changePct:dayPct(p.ticker);
            const bg=d>=0?`rgba(214,69,65,${Math.min(.45+Math.abs(d)*.18,.92)})`:`rgba(49,90,214,${Math.min(.45+Math.abs(d)*.18,.92)})`;
            return `<div class="tm-tile" style="flex:${Math.max(p.amount/secTotal*100,8)};background:${bg}">
-            <div class="a">${esc(p.ticker)}</div>
+            <div class="a" data-tile="${esc(p.ticker)}" style="cursor:pointer">${esc(p.ticker)}</div>
             <div class="b">${d>=0?"+":""}${fmt(d,1)}%</div>
             <div class="c">${won(p.amount)}</div></div>`}).join("")}
         </div>`}).join("");
@@ -645,6 +678,13 @@ $("port-toggles").addEventListener("click",e=>{
   if(i===selPort){portfolios[i].on=!portfolios[i].on}
   else{selPort=i;portfolios[i].on=true}
   savePorts();renderAsset();renderFeed();
+$("treemap").addEventListener("click",e=>{
+  const t=e.target.closest("[data-tile]");if(!t)return;
+  const sym=t.dataset.tile,q=LIVE.quotes[sym];
+  openDetail({sym,name:(q&&q.name)||sym});
+});
+loadQuotes();
+setInterval(loadQuotes,20*60*1000);
 
 /* ---- asset simulation ---- */
 let simYears=5;
