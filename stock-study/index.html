@@ -661,6 +661,9 @@ button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
 #rich{display:block!important;overflow:visible!important}
 .scout-card{display:flex;align-items:center;gap:13px;background:#17191D;border:1px solid #262930;border-radius:18px;padding:14px 16px;margin-bottom:11px;cursor:pointer}
 .scout-card .avatar{width:52px;height:52px;flex:0 0 auto;margin:0}
+.avatar.logo-av{background:#FFFFFF}
+.avatar.logo-av img{object-fit:contain;object-position:50% 50%;padding:6px;box-sizing:border-box;background:#FFFFFF}
+.avatar.logo-av .init{border-radius:50%;font-size:15px;letter-spacing:.02em}
 .scout-card .sc-main{flex:1;min-width:0}
 .scout-card .sc-name{font-size:16px;font-weight:800;color:#FFFFFF}
 .scout-card .sc-sub{font-size:12.5px;color:#8B95A1;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1219,7 +1222,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v5.2";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v5.3";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1939,7 +1942,7 @@ const RICH=[
  {name:"제프 베이조스",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Jeff_Bezos_2016.jpg?width=200",sub:"아마존 창업자 · Form 4",init:"베",rule:"자기가 만든 사업에 집중, 장기 복리",note:"13F가 아니라 Form 4 기준 직접 보유 약 8.79억 주(2026-11). 창업자 주식이라 취득가는 사실상 0에 가까워 평단을 표시하지 않습니다.",holds:[
   ["AMZN","Amazon",92.0,null],["기타","그 외 자산 (추정)",8.0,null]]}];
 $("rich").innerHTML=RICH.map((p,i)=>`
- <div class="person" data-i="${i}"><div class="avatar"><span class="init">${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
+ <div class="person" data-i="${i}"><div class="avatar${p.cat?" logo-av":""}"><span class="init"${p.fallback?` style="background:${p.fallback};color:#fff"`:""}>${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
  <div class="pn">${p.name}</div><div class="ps">${p.sub}</div></div>`).join("");
 $("rich").addEventListener("click",e=>{
   const el=e.target.closest(".person");if(!el)return;
@@ -2943,7 +2946,7 @@ $("rich").addEventListener("click",e=>{
   e.stopImmediatePropagation();e.preventDefault();
   const p=RICH[+el.dataset.i];
   openSheet(`<div style="display:flex;align-items:center;gap:14px">
-    <div class="avatar" style="margin:0;width:64px;height:64px"><span class="init">${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
+    <div class="avatar${p.cat?" logo-av":""}" style="margin:0;width:64px;height:64px"><span class="init"${p.fallback?` style="background:${p.fallback};color:#fff"`:""}>${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
     <div><div style="font-size:21px;font-weight:800">${p.name}</div>
     <div class="sub">${p.sub}</div><span class="style-badge" style="margin-top:6px;display:inline-block">${RICHSTYLE[p.name]||""}</span></div></div>
    <p class="sub" style="margin-top:12px">${p.rule}</p>
@@ -3821,19 +3824,19 @@ EXTRA.forEach(x=>{if(!RICH.some(r=>r.name===x.name))RICH.push(x)});
 /* 기관 13F: 고객 자산·마켓메이킹이 섞여 있어 한 매니저의 확신으로 읽으면 안 된다.
    비중은 2026 Q3 13F 공시 기준(주식·펀드, 옵션 제외), 평단은 추정하지 않는다. */
 const INST=[
- {name:"JP모건",sub:"JPMorgan Chase · 2026 Q3 13F",init:"JP",cat:"은행·증권",style:"기관 분산형",
+ {name:"JP모건",img:"https://assets.parqet.com/logos/symbol/JPM?format=png",sub:"JPMorgan Chase · 2026 Q3 13F",init:"JP",cat:"은행·증권",style:"기관 분산형",
   rule:"고객 자산과 자기자본이 섞인 기관 북. 시장 전체를 비추는 거울에 가깝다",
   note:"13F 비중 기준(기타 포함 100%). 기관 북이라 고객 자금 흐름·인덱스 편입 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",6.1,null,"증가"],["MSFT","Microsoft",4.6,null,"증가"],["AAPL","Apple",4.3,null,"감소"],
   ["GOOG","Alphabet C",2.7,null,""],["AMZN","Amazon",2.6,null,""],["기타","그 외 13F 종목",79.7,null,""]]},
- {name:"골드만삭스",sub:"Goldman Sachs · 2026 Q3 13F",init:"GS",cat:"은행·증권",style:"기관 분산형",
+ {name:"골드만삭스",img:"https://assets.parqet.com/logos/symbol/GS?format=png",sub:"Goldman Sachs · 2026 Q3 13F",init:"GS",cat:"은행·증권",style:"기관 분산형",
   rule:"트레이딩·고객 자산이 섞인 기관 북. 방향성 베팅으로 읽으면 안 된다",
   note:"13F 비중 기준(기타 포함 100%). 기관 북이라 고객 자금 흐름·마켓메이킹 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",5.6,null,"증가"],["AAPL","Apple",3.9,null,"감소"],["MSFT","Microsoft",3.6,null,"감소"],
   ["SPY","SPDR S&P 500 ETF",2.6,null,"감소"],["GOOGL","Alphabet A",2.4,null,"증가"],
   ["AMZN","Amazon",1.9,null,"증가"],["MU","Micron",1.8,null,"감소"],["META","Meta",1.7,null,"증가"],
   ["AVGO","Broadcom",1.7,null,"증가"],["GOOG","Alphabet C",1.3,null,"증가"],["기타","그 외 13F 종목",73.5,null,""]]},
- {name:"모건스탠리",sub:"Morgan Stanley · 2026 Q3 13F",init:"MS",cat:"은행·증권",style:"기관 분산형",
+ {name:"모건스탠리",img:"https://assets.parqet.com/logos/symbol/MS?format=png",sub:"Morgan Stanley · 2026 Q3 13F",init:"MS",cat:"은행·증권",style:"기관 분산형",
   rule:"자산관리 고객 자산이 큰 기관 북. 시장 비중을 따라가는 성격이 강하다",
   note:"13F 비중 기준(기타 포함 100%). 기관 북이라 고객 자금 흐름 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",4.2,null,"증가"],["AAPL","Apple",4.2,null,"증가"],["MSFT","Microsoft",3.3,null,"감소"],
@@ -3842,62 +3845,70 @@ const INST=[
   ["GOOG","Alphabet C",1.3,null,"증가"],["JPM","JPMorgan Chase",1.2,null,"증가"],["기타","그 외 13F 종목",76.9,null,""]]}];
 INST.forEach(x=>{if(!RICH.some(r=>r.name===x.name))RICH.push(x)});
 const INST2=[
- {name:"블랙록",sub:"BlackRock · 2026 Q3 13F",init:"BLK",cat:"자산운용",style:"인덱스·자산운용형",
+ {name:"블랙록",img:"https://assets.parqet.com/logos/symbol/BLK?format=png",sub:"BlackRock · 2026 Q3 13F",init:"BLK",cat:"자산운용",style:"인덱스·자산운용형",
   rule:"전 세계 고객 자금이 모인 최대 자산운용사 북. 시장 비중을 비추는 거울에 가깝다",
   note:"13F 비중 기준(기타 포함 100%). 인덱스·고객 자산 비중이 커 한 매니저의 확신으로 읽으면 안 되고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",6.5,null,""],["AAPL","Apple",5.7,null,""],["MSFT","Microsoft",4.6,null,""],
   ["AMZN","Amazon",2.8,null,""],["GOOGL","Alphabet A",2.3,null,""],["기타","그 외 13F 종목",78.1,null,""]]},
- {name:"뱅가드",sub:"Vanguard · 2026 Q3 13F",init:"VG",cat:"자산운용",style:"인덱스 자산운용형",
+ {name:"뱅가드",img:"https://www.google.com/s2/favicons?domain=vanguard.com&sz=128",fallback:"#96151D",sub:"Vanguard · 2026 Q3 13F",init:"VG",cat:"자산운용",style:"인덱스 자산운용형",
   rule:"저비용 인덱스 펀드의 본산. 보유 비중은 곧 시장 비중이다",
   note:"13F 비중 기준(기타 포함 100%). 인덱스 고객 자산이라 방향성 베팅이 아니고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",6.7,null,""],["AAPL","Apple",6.1,null,""],["MSFT","Microsoft",4.8,null,""],
   ["AMZN","Amazon",2.7,null,""],["GOOGL","Alphabet A",2.4,null,""],["기타","그 외 13F 종목",77.3,null,""]]},
- {name:"스테이트스트리트",sub:"State Street · 2026 Q3 13F",init:"STT",cat:"자산운용",style:"인덱스·수탁형",
+ {name:"스테이트스트리트",img:"https://assets.parqet.com/logos/symbol/STT?format=png",sub:"State Street · 2026 Q3 13F",init:"STT",cat:"자산운용",style:"인덱스·수탁형",
   rule:"SPY 운용사와 수탁 은행을 겸한 기관 북. 시장 비중 추종 성격이 강하다",
   note:"13F 비중 기준(기타 포함 100%). 인덱스·고객 자산 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",6.8,null,""],["AAPL","Apple",6.0,null,""],["MSFT","Microsoft",4.8,null,""],
   ["AMZN","Amazon",2.9,null,""],["GOOGL","Alphabet A",2.4,null,""],["기타","그 외 13F 종목",77.1,null,""]]},
- {name:"뱅크오브아메리카",sub:"Bank of America · 2026 Q3 13F",init:"BAC",cat:"은행·증권",style:"기관 분산형",
+ {name:"뱅크오브아메리카",img:"https://assets.parqet.com/logos/symbol/BAC?format=png",sub:"Bank of America · 2026 Q3 13F",init:"BAC",cat:"은행·증권",style:"기관 분산형",
   rule:"메릴린치 고객 자산이 섞인 대형 은행 북. 펀드·ETF 보유도 많다",
   note:"13F 비중 기준(기타 포함 100%). 고객 자산 흐름 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",2.9,null,""],["AAPL","Apple",2.6,null,""],["MSFT","Microsoft",2.5,null,""],
   ["VUG","Vanguard Growth ETF",2.0,null,""],["VTV","Vanguard Value ETF",1.8,null,""],
   ["AMZN","Amazon",1.6,null,""],["기타","그 외 13F 종목",86.6,null,""]]},
- {name:"씨티그룹",sub:"Citigroup · 2026 Q3 13F",init:"C",cat:"은행·증권",style:"기관 분산형",
+ {name:"씨티그룹",img:"https://assets.parqet.com/logos/symbol/C?format=png",sub:"Citigroup · 2026 Q3 13F",init:"C",cat:"은행·증권",style:"기관 분산형",
   rule:"트레이딩·고객 자산이 섞인 글로벌 은행 북",
   note:"13F 비중 기준(기타 포함 100%). 마켓메이킹·고객 자금 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",5.8,null,""],["AAPL","Apple",3.8,null,""],["MSFT","Microsoft",3.7,null,""],
   ["AMZN","Amazon",2.1,null,""],["GOOGL","Alphabet A",2.0,null,""],["MU","Micron",1.7,null,""],
   ["기타","그 외 13F 종목",80.9,null,""]]},
- {name:"UBS",sub:"UBS Group · 2026 Q3 13F (주식 기준)",init:"UBS",cat:"은행·증권",style:"기관 분산형",
+ {name:"UBS",img:"https://assets.parqet.com/logos/symbol/UBS?format=png",sub:"UBS Group · 2026 Q3 13F (주식 기준)",init:"UBS",cat:"은행·증권",style:"기관 분산형",
   rule:"크레디트스위스를 흡수한 스위스 대형 은행·자산관리 북",
   note:"13F 주식 포지션 비중 기준(옵션 제외, 기타 포함 100%). 고객 자산·마켓메이킹 영향이 크고, 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",3.0,null,"감소"],["AAPL","Apple",2.6,null,"감소"],["MSFT","Microsoft",2.6,null,"감소"],
   ["AVGO","Broadcom",1.4,null,""],["AMZN","Amazon",1.4,null,""],["기타","그 외 13F 종목",89.0,null,""]]},
- {name:"노르웨이 국부펀드",sub:"NBIM · 2026 Q2 13F (공개분)",init:"NB",cat:"국부·연기금",style:"국부펀드 분산형",
+ {name:"국민연금 (NPS)",img:"https://www.google.com/s2/favicons?domain=nps.or.kr&sz=128",fallback:"#004EA2",sub:"국민연금공단 · 2026 Q3 13F",init:"NPS",cat:"국부·연기금",style:"연기금 분산형",
+  rule:"세계 3대 연기금. 미국 대형 기술주와 지수 ETF를 축으로 장기 분산 운용",
+  note:"13F 미국 상장주식 약 1,587억 달러(553종목) 기준 비중(기타 포함 100%). 국내주식·채권·대체투자는 제외되며 평단은 추정하지 않습니다.",holds:[
+  ["NVDA","NVIDIA",7.3,null,"증가"],["AAPL","Apple",6.6,null,"증가"],["MSFT","Microsoft",5.0,null,"증가"],
+  ["AMZN","Amazon",3.3,null,"증가"],["GOOGL","Alphabet A",2.9,null,"증가"],
+  ["PBUS","Invesco MSCI USA ETF",2.3,null,""],["GOOG","Alphabet C",2.3,null,"증가"],
+  ["META","Meta",2.2,null,"증가"],["AVGO","Broadcom",2.1,null,"증가"],
+  ["IVV","iShares S&P 500 ETF",2.0,null,""],["기타","그 외 13F 종목",64.0,null,""]]},
+ {name:"노르웨이 국부펀드",img:"https://www.google.com/s2/favicons?domain=nbim.no&sz=128",fallback:"#BA0C2F",sub:"NBIM · 2026 Q2 13F (공개분)",init:"NB",cat:"국부·연기금",style:"국부펀드 분산형",
   rule:"석유 수익으로 굴리는 세계 최대 국부펀드. 전 세계 주식을 시장 비중대로 담는다",
   note:"공개된 최신 상세 기준 2026 Q2 13F 비중(기타 포함 100%). 2026 Q3 상세는 비공개 제출로 알려져 있어 기준 분기가 다릅니다. 평단은 추정하지 않습니다.",holds:[
   ["NVDA","NVIDIA",6.5,null,""],["AAPL","Apple",5.5,null,""],["MSFT","Microsoft",3.8,null,""],
   ["AMZN","Amazon",3.3,null,""],["기타","그 외 13F 종목",80.9,null,""]]},
- {name:"사우디 PIF",sub:"Public Investment Fund · 2026 Q3 13F",init:"PIF",cat:"국부·연기금",style:"국부펀드 집중형",
+ {name:"사우디 PIF",img:"https://www.google.com/s2/favicons?domain=pif.gov.sa&sz=128",fallback:"#006C35",sub:"Public Investment Fund · 2026 Q3 13F",init:"PIF",cat:"국부·연기금",style:"국부펀드 집중형",
   rule:"사우디 국부펀드. 미국 상장분은 소수 종목에 극단적으로 집중돼 있다",
   note:"13F 비중 기준(합계 100%). 비상장·국내 자산은 13F에 안 나오므로 전체 자산 비중이 아닙니다. 평단은 추정하지 않습니다.",holds:[
   ["SPCX","SpaceX",80.2,null,""],["UBER","Uber",17.2,null,""],["LCID","Lucid",2.5,null,""],
   ["CTEV","Cue Health 등 기타",0.1,null,""]]},
- {name:"CalPERS",sub:"캘리포니아 공무원 연기금 · 2026 Q3 13F",init:"CP",cat:"국부·연기금",style:"연기금 분산형",
+ {name:"CalPERS",img:"https://www.google.com/s2/favicons?domain=calpers.ca.gov&sz=128",fallback:"#005587",sub:"캘리포니아 공무원 연기금 · 2026 Q3 13F",init:"CP",cat:"국부·연기금",style:"연기금 분산형",
   rule:"미국 최대 공적 연기금. 인덱스 ETF와 대형주를 섞어 시장을 따라간다",
   note:"13F 비중 기준(기타 포함 100%). 채권·부동산 등 전체 자산 중 미국 주식 부분만 표시하고, 평단은 추정하지 않습니다.",holds:[
   ["VOO","Vanguard S&P 500 ETF",9.5,null,"감소"],["NVDA","NVIDIA",6.7,null,"증가"],
   ["AAPL","Apple",6.3,null,"증가"],["IVV","iShares S&P 500 ETF",6.1,null,""],
   ["MSFT","Microsoft",5.2,null,"증가"],["GOOGL","Alphabet A",3.0,null,"증가"],
   ["기타","그 외 13F 종목",63.2,null,""]]},
- {name:"체이스 콜먼",sub:"타이거글로벌 · 2026 Q3 13F",init:"콜",cat:"헤지펀드",style:"성장주 집중형",
+ {name:"체이스 콜먼",img:"https://www.google.com/s2/favicons?domain=tigerglobal.com&sz=128",fallback:"#1E293B",sub:"타이거글로벌 · 2026 Q3 13F",init:"콜",cat:"헤지펀드",style:"성장주 집중형",
   rule:"빅테크·AI 성장주에 크게 거는 타이거 계열 헤지펀드",
   note:"13F 비중 기준(기타 포함 100%). 비상장 투자분은 13F에 안 나옵니다.",holds:[
   ["NVDA","NVIDIA",13.6,null,"증가"],["AMZN","Amazon",11.5,null,"감소"],["META","Meta",8.1,null,"감소"],
   ["TSM","TSMC",7.1,null,"감소"],["MSFT","Microsoft",5.8,null,""],["GOOGL","Alphabet A",5.7,null,"감소"],
   ["기타","그 외 13F 종목",48.2,null,""]]},
- {name:"필립 라퐁",sub:"코튜매니지먼트 · 2026 Q3 13F",init:"라",cat:"헤지펀드",style:"테크·반도체 집중형",
+ {name:"필립 라퐁",img:"https://www.google.com/s2/favicons?domain=coatue.com&sz=128",fallback:"#111827",sub:"코튜매니지먼트 · 2026 Q3 13F",init:"라",cat:"헤지펀드",style:"테크·반도체 집중형",
   rule:"반도체·AI 밸류체인을 깊게 파는 테크 전문 헤지펀드",
   note:"13F 비중 기준(기타 포함 100%). 옵션·숏 포지션은 13F에 안 나옵니다.",holds:[
   ["TSM","TSMC",7.9,null,"증가"],["MU","Micron",6.4,null,"증가"],["MSFT","Microsoft",6.1,null,"증가"],
@@ -3906,10 +3917,10 @@ const INST2=[
 INST2.forEach(x=>{if(!RICH.some(r=>r.name===x.name))RICH.push(x)});
 
 $("rich").innerHTML=RICH.map((p,i)=>
- '<div class="person" data-i="'+i+'"><div class="avatar"><span class="init">'+p.init+'</span>'+
+ '<div class="person" data-i="'+i+'"><div class="avatar'+(p.cat?" logo-av":"")+'"><span class="init"'+(p.fallback?' style="background:'+p.fallback+';color:#fff"':"")+'>'+p.init+'</span>'+
  (p.img?'<img src="'+p.img+'" alt="'+p.name+'" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">':"")+
  '</div><div class="pn">'+p.name+'</div><div class="ps">'+p.sub+'</div></div>').join("");
-const SECMAP={AAPL:"IT",MSFT:"IT",GOOGL:"IT",GOOG:"IT",META:"IT",NVDA:"반도체",AVGO:"반도체",TSM:"반도체",MU:"반도체",AMD:"반도체",LRCX:"반도체",AMZN:"소비",TSLA:"소비",NFLX:"소비",UBER:"소비",BABA:"소비",KO:"필수소비",WMT:"필수소비",PG:"필수소비",COST:"필수소비",CVX:"에너지",XOM:"에너지",BAC:"금융",JPM:"금융",AXP:"금융",V:"금융",MA:"금융",BRK:"금융","BRK.B":"금융",O:"리츠",MAIN:"금융",SCHD:"ETF",VOO:"ETF",SPY:"ETF",IVV:"ETF",QQQ:"ETF",DIA:"ETF",JEPI:"ETF",JEPQ:"ETF",SPCX:"우주",PLTR:"IT",CRM:"IT",ADBE:"IT",GEV:"산업",CAT:"산업",LMT:"방산",RTX:"방산",LLY:"헬스케어",UNH:"헬스케어",JNJ:"헬스케어",ELV:"헬스케어",UTHR:"헬스케어",EXEL:"헬스케어",QSR:"소비",GPC:"소비",FERG:"산업",KGC:"원자재",VRSN:"IT",CVNA:"소비",MS:"금융",VUG:"ETF",VTV:"ETF",LCID:"소비",CTEV:"기타",기타:"기타"};
+const SECMAP={AAPL:"IT",MSFT:"IT",GOOGL:"IT",GOOG:"IT",META:"IT",NVDA:"반도체",AVGO:"반도체",TSM:"반도체",MU:"반도체",AMD:"반도체",LRCX:"반도체",AMZN:"소비",TSLA:"소비",NFLX:"소비",UBER:"소비",BABA:"소비",KO:"필수소비",WMT:"필수소비",PG:"필수소비",COST:"필수소비",CVX:"에너지",XOM:"에너지",BAC:"금융",JPM:"금융",AXP:"금융",V:"금융",MA:"금융",BRK:"금융","BRK.B":"금융",O:"리츠",MAIN:"금융",SCHD:"ETF",VOO:"ETF",SPY:"ETF",IVV:"ETF",QQQ:"ETF",DIA:"ETF",JEPI:"ETF",JEPQ:"ETF",SPCX:"우주",PLTR:"IT",CRM:"IT",ADBE:"IT",GEV:"산업",CAT:"산업",LMT:"방산",RTX:"방산",LLY:"헬스케어",UNH:"헬스케어",JNJ:"헬스케어",ELV:"헬스케어",UTHR:"헬스케어",EXEL:"헬스케어",QSR:"소비",GPC:"소비",FERG:"산업",KGC:"원자재",VRSN:"IT",CVNA:"소비",MS:"금융",VUG:"ETF",VTV:"ETF",PBUS:"ETF",LCID:"소비",CTEV:"기타",기타:"기타"};
 function copyableHolds(p){
   return (p.holds||[]).filter(h=>h[0]&&h[0]!=="기타"&&h[0]!=="—"&&h[2]>0&&!/옵션/.test(h[1]||""));
 }
@@ -3943,7 +3954,7 @@ $("rich").addEventListener("click",e=>{
   const secHTML=Object.entries(sec).sort((a,b)=>b[1]-a[1]).slice(0,6)
     .map(([k,v])=>'<span class="sec-chip">'+k+" "+fmt(v,1)+"%</span>").join("");
   openSheet('<div style="display:flex;align-items:center;gap:14px">'+
-   '<div class="avatar" style="margin:0;width:64px;height:64px"><span class="init">'+p.init+'</span>'+
+   '<div class="avatar'+(p.cat?" logo-av":"")+'" style="margin:0;width:64px;height:64px"><span class="init"'+(p.fallback?' style="background:'+p.fallback+';color:#fff"':"")+'>'+p.init+'</span>'+
    (p.img?'<img src="'+p.img+'" alt="'+p.name+'" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">':"")+'</div>'+
    '<div><div style="font-size:21px;font-weight:800">'+p.name+'</div><div class="sub">'+p.sub+'</div>'+
    '<span class="style-badge" style="margin-top:6px;display:inline-block">'+(p.style||"")+'</span></div></div>'+
@@ -5559,7 +5570,7 @@ if(rich&&typeof RICH!=="undefined"){
     rich.innerHTML=RICH.map(function(p,i){
       if(f&&f!=="전체"&&scoutType(p)!==f)return "";
       var top=(p.holds&&p.holds[0])||["—","",null];
-      return '<div class="scout-card person" data-i="'+i+'"><div class="avatar"><span class="init">'+p.init+'</span>'+
+      return '<div class="scout-card person" data-i="'+i+'"><div class="avatar'+(p.cat?" logo-av":"")+'"><span class="init"'+(p.fallback?' style="background:'+p.fallback+';color:#fff"':"")+'>'+p.init+'</span>'+
        (p.img?'<img src="'+p.img+'" alt="'+p.name+'" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">':"")+
        '</div><div class="sc-main"><div class="sc-name">'+p.name+'</div>'+
        '<div class="sc-sub">'+esc(p.sub||"")+(p.style?" · "+esc(p.style):"")+'</div></div>'+
