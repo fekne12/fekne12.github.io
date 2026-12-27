@@ -480,20 +480,10 @@ input[type=range]{padding:0;border:0;accent-color:#2F80ED;height:34px}
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20,14) scale(.92)">
-<g class="sp-bars"><polygon points="78,356 154,356 154,444 78,444" fill="#B7C9D6"/>
-<polygon points="182,294 258,294 258,444 182,444" fill="#FFFFFF" stroke="#D6DAE0" stroke-width="6"/></g>
-<g class="sp-runner">
-<polygon points="344,232 386,272 286,338 166,362 158,322 252,292" fill="#7FA6C9"/>
-<polygon points="330,238 386,222 470,292 430,404 390,388 414,308" fill="#191F28"/>
-<polygon points="356,138 388,168 322,224 282,282 244,258 288,190" fill="#4E5968"/>
-<polygon points="348,126 424,166 362,268 286,226" fill="#191F28"/>
-<polygon points="386,138 438,178 472,118 504,158 474,228 414,190" fill="#00A86B"/>
-<polygon points="380,84 418,68 448,96 444,136 410,158 378,140 368,108" fill="#191F28"/>
-</g></g></svg>
+<img src="icon.svg" alt="">
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.3";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v2.0";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -670,7 +660,6 @@ input[type=range]{padding:0;border:0;accent-color:#2F80ED;height:34px}
     <button data-p="formation" class="on">포메이션</button>
     <button data-p="comp">구성·배당</button>
     <button data-p="sim">비교·시뮬</button>
-    <button data-p="news">뉴스</button>
   </div>
   <div class="ppane on" id="pp-formation"></div>
   <div class="ppane" id="pp-comp"></div>
@@ -878,7 +867,7 @@ const SAMPLE=[
  {sym:"O",name:"Realty Income",base:59.10,seed:53,drift:.0004,vol:.007,per:52.0,div:5.56,cap:"520억"},
  {sym:"SCHD",name:"Schwab Dividend ETF",base:28.40,seed:67,drift:-.0006,vol:.006,per:16.2,div:3.4,cap:"700억"}];
 
-const DPERIODS=[["1주",5],["1개월",22],["3개월",66],["6개월",130],["1년",252]];
+const DPERIODS=[["1주",5],["1개월",22],["3개월",66],["6개월",130],["1년",252],["3년",756],["5년",1260],["전체",100000]];
 let dCur=null,dPeriod=0;
 $("d-periods").innerHTML=DPERIODS.map((p,i)=>`<button data-i="${i}" class="${i===0?"on":""}"><span>${p[0]}</span></button>`).join("");
 $("d-periods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -1627,7 +1616,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 <script>
 (function(){var s=document.getElementById("splash");if(!s)return;
 var done=false;function hide(){if(done)return;done=true;s.classList.add("hide");setTimeout(function(){s.remove()},500);}
-setTimeout(hide,1400);s.addEventListener("click",hide);})();
+setTimeout(hide,1200);s.addEventListener("click",hide);})();
 </script>
 
 <script>
@@ -2114,6 +2103,7 @@ function assignToSlot(ticker,slotIdx){
   }else it.slot=slotIdx;
   syncTargets(p);savePorts();renderAsset();renderFormation();renderFeed();
 }
+window.__squadAssign=assignToSlot;window.__squadCandidates=CANDIDATES;window.__squadRec=recOf;
 function autoAssign(ticker){
   const p=portfolios[selPort];if(!p)return;
   ensureFormation(p);
@@ -2227,6 +2217,7 @@ function openEditSheet(ticker){
    <div class="grid2">
     <div><label>현재 금액 (원)</label><input id="ew-amount" type="number" inputmode="numeric" value="${Math.round(it.amount)}"></div>
     <div><label>매입 금액 (원)</label><input id="ew-cost" type="number" inputmode="numeric" value="${it.cost??""}"></div>
+    <div><label>매입 환율 (원/$)</label><input id="ew-fx" type="number" inputmode="decimal" placeholder="예: 1350" value="${it.buyFx??""}"></div>
    </div>
    <label>포지션 역할</label>
    <select id="ew-role">${Object.keys(ROLE_KO).map(r=>`<option value="${r}" ${recOf(ticker)===r?"selected":""}>${ROLE_KO[r]} (${r})</option>`).join("")}</select>
@@ -2245,7 +2236,7 @@ function openEditSheet(ticker){
   $("ew-save").onclick=()=>{
     const v=parseFloat(amount.value);
     if(isFinite(v)&&v>=0)it.amount=v;
-    const c=$("ew-cost").value;it.cost=c===""?null:parseFloat(c);
+    const c=$("ew-cost").value;it.cost=c===""?null:parseFloat(c);const fxv=$("ew-fx").value;it.buyFx=fxv===""?null:parseFloat(fxv);
     it.roleOverride=$("ew-role").value;
     /* move to a free compatible slot if role changed and one exists */
     const slots=FORMATIONS[p.formation].slots,used=new Set(p.items.filter(x=>x!==it).map(x=>x.slot));
@@ -2756,6 +2747,644 @@ const grab=$("sheet-grab");
  const end=()=>{sheet.style.transform="";if(dy>80)closeSheet();sy=null;dy=0};
  el.addEventListener("touchend",end);el.addEventListener("touchcancel",end);
 });
+})();
+</script>
+
+<style>
+/* ===== v2.0 Domino-style integration ===== */
+body,input,button,select{font-variant-numeric:tabular-nums}
+#splash{background:#F5F6F8;transition:opacity .25s ease}
+#splash img{width:196px;height:196px;object-fit:contain;animation:splashV2 1.2s cubic-bezier(.22,1,.36,1) both}
+@keyframes splashV2{0%{opacity:0;transform:translateY(16px) scale(.96)}32%{opacity:1;transform:none}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.club-card,.comp-card,.fg,.icard,.port-card,.form-card,.panel-card,.crisis-card,.weather-pill{box-shadow:none!important}
+.sample{background:#EEF1F4!important;color:#6B7684!important}
+.style-badge{background:#EEF1F4!important;color:#4E5968!important}
+.logo-wrap{position:relative;display:inline-flex;flex:none;width:38px;height:38px;border-radius:50%;background:#EEF1F4;overflow:hidden;align-items:center;justify-content:center;vertical-align:middle}
+.logo-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.logo-fallback{display:inline-flex;flex:none;width:38px;height:38px;border-radius:50%;background:#E8EDF2;color:#4E5968;font-size:12px;font-weight:800;align-items:center;justify-content:center;vertical-align:middle}
+.logo-wrap .logo-fallback{width:100%;height:100%}
+.logo-sm{width:26px;height:26px;font-size:10px}
+.stock-row .tk-badge{background:transparent!important;padding:0!important;width:38px;height:38px}
+.comp-row .logo-wrap,.comp-row .logo-fallback{width:28px;height:28px;margin-right:2px}
+.hold .logo-wrap,.hold .logo-fallback{width:24px;height:24px;margin-right:6px}
+.periods{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.periods::-webkit-scrollbar{display:none}
+.periods button{flex:1 0 auto;min-width:48px}
+.home-weather{margin-top:12px}
+.watch-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.watch-group{margin-top:14px}
+.watch-group h3{font-size:13px;color:#8B95A1;font-weight:800;margin:0 2px 4px}
+.watch-list{background:#fff;border:1px solid #EAECEF;border-radius:18px;overflow:hidden}
+.watch-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #F0F2F5;cursor:pointer}
+.watch-row:last-child{border-bottom:0}
+.watch-main{flex:0 0 104px;min-width:0}
+.watch-tk{font-size:16px;font-weight:800;color:#191F28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch-nm{font-size:12px;color:#8B95A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch-spark{flex:1;min-width:52px}
+.watch-spark svg{width:100%;height:30px;display:block}
+.watch-price{flex:0 0 82px;text-align:right}
+.watch-price b{display:block;font-size:15px;color:#191F28}
+.watch-price span{font-size:12.5px;font-weight:700}
+.watch-del{flex:none;width:28px;height:28px;border:0;border-radius:50%;background:#F5F6F8;color:#8B95A1;font-size:15px;cursor:pointer}
+.watch-add{display:flex;gap:7px;margin-top:12px}
+.watch-add input{flex:1;min-width:0;text-transform:uppercase}
+.watch-add select{flex:0 0 104px}
+.watch-add button{flex:0 0 62px;border:0;border-radius:12px;background:#191F28;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#cc-hide{border:0;background:#F5F6F8;color:#4E5968;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.cc-split{margin-top:12px;border-top:1px solid #F0F2F5;padding-top:10px}
+.cc-split .kv{padding:5px 0}
+.div-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F5}
+.div-row:last-child{border-bottom:0}
+.div-main{flex:1;min-width:0}.div-tk{font-weight:800;color:#191F28}.div-sub{font-size:12.5px;color:#8B95A1}
+.div-amt{text-align:right}.div-amt b{display:block;color:#191F28}.div-amt span{font-size:12px;color:#8B95A1}
+.gs-search{width:100%;font-size:17px}
+.gs-note{font-size:12.5px;color:#8B95A1;margin:8px 2px}
+.gs-row{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:0;border-bottom:1px solid #F0F2F5;padding:11px 2px;font:inherit;text-align:left;cursor:pointer}
+.gs-main{flex:1;min-width:0}.gs-tk{font-weight:800;color:#191F28}.gs-nm{font-size:12.5px;color:#8B95A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-rec{flex:none;font-size:11.5px;font-weight:700;color:#4E5968;background:#EEF1F4;border-radius:999px;padding:5px 8px}
+.calc-load{background:#fff;border:1px solid #EAECEF;border-radius:16px;padding:13px 14px;margin:12px 0 4px}
+.calc-load-row{display:flex;gap:7px}.calc-load input{flex:1;min-width:0;text-transform:uppercase}
+.calc-load button{flex:0 0 86px;border:0;border-radius:12px;background:#191F28;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.calc-load-msg{font-size:12.5px;color:#8B95A1;margin-top:8px}
+#reset-all{color:#F04452!important}
+</style>
+<script>
+/* ===== v2.0 layer ===== */
+(function(){
+"use strict";
+/* 3 subtabs only */
+renderPortPanes=function(){};
+var newsBtn=document.querySelector('[data-p="news"]');if(newsBtn)newsBtn.remove();
+var newsPane=$("pp-news");if(newsPane)newsPane.remove();
+/* dummy-only portfolios -> empty onboarding (user data with holdings is kept) */
+try{
+  if(portfolios.length&&portfolios.every(function(p){return !p.items.length&&["엄마현포트","엄마미래포트","주식"].indexOf(p.name)>=0})){
+    portfolios=[];selPort=0;store.set("portfolios",portfolios);
+  }
+}catch(e){}
+
+/* company logos with initial fallback */
+window.logoHTML=function(t,cls){
+  cls=cls||"";
+  var raw=String(t||""),init=esc(raw.slice(0,2).toUpperCase());
+  var sym=raw.replace(/[^A-Za-z0-9.\-]/g,"");
+  if(/^[A-Za-z]+\.[A-Za-z]$/.test(sym))sym=sym.replace(".","-");
+  if(!sym||raw==="현금")return '<span class="logo-fallback '+cls+'">'+init+'</span>';
+  return '<span class="logo-wrap '+cls+'"><span class="logo-fallback">'+init+'</span>'+
+    '<img src="https://assets.parqet.com/logos/symbol/'+encodeURIComponent(sym)+'?format=png" alt="" loading="lazy" '+
+    'onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()"></span>';
+};
+function decorateLogos(){
+  document.querySelectorAll(".stock-row:not([data-logo])").forEach(function(r){
+    r.dataset.logo="1";var b=r.querySelector(".tk-badge");if(b)b.innerHTML=logoHTML(r.dataset.stock);
+  });
+  document.querySelectorAll(".comp-row:not([data-logo])").forEach(function(r){
+    r.dataset.logo="1";var t=r.querySelector(".ct");if(t)t.insertAdjacentHTML("beforebegin",logoHTML(t.textContent.trim(),"logo-sm"));
+  });
+  document.querySelectorAll(".hold:not([data-logo])").forEach(function(r){
+    var t=r.querySelector(".ht");if(!t)return;r.dataset.logo="1";
+    var sym=t.textContent.trim();if(sym&&sym!=="종목"&&sym!=="—")t.insertAdjacentHTML("afterbegin",logoHTML(sym,"logo-sm"));
+  });
+}
+var decoTimer=null;
+new MutationObserver(function(){clearTimeout(decoTimer);decoTimer=setTimeout(decorateLogos,60)})
+  .observe(document.body,{childList:true,subtree:true});
+
+/* home order: risk -> weather -> indices */
+var hw=document.querySelector(".home-weather"),cards=$("index-cards");
+if(hw&&cards)cards.parentNode.insertBefore(hw,cards);
+
+/* watchlist */
+var NAMES={AAPL:"Apple",MSFT:"Microsoft",GOOGL:"Alphabet",AMZN:"Amazon",META:"Meta",NVDA:"NVIDIA",TSLA:"Tesla",
+ SCHD:"Schwab Dividend",O:"Realty Income",KO:"Coca-Cola","BRK.B":"Berkshire Hathaway",PLTR:"Palantir",RKLB:"Rocket Lab",
+ VOO:"Vanguard S&P 500",QQQ:"Invesco QQQ",SGOV:"iShares 0-3M Treasury",MAIN:"Main Street",JEPI:"JPMorgan Equity Premium"};
+(window.__squadCandidates||[]).forEach(function(c){NAMES[c[0]]=c[1]});
+var watch=store.get("watchlist-v2",null);
+if(!watch||!Array.isArray(watch)){
+  watch=[{name:"빅테크",items:["AAPL","MSFT","GOOGL","AMZN"]},
+         {name:"배당·방어",items:["SCHD","O","KO","BRK.B"]},
+         {name:"성장·테마",items:["NVDA","TSLA","PLTR","RKLB"]}];
+  store.set("watchlist-v2",watch);
+}
+var watchSec=document.createElement("div");watchSec.id="watchlist";
+watchSec.innerHTML='<div class="watch-head"><h2>관심 주식</h2><span class="sub">보유 스쿼드와 분리</span></div>'+
+ '<div id="watch-groups"></div>'+
+ '<div class="watch-add"><input id="watch-input" placeholder="티커 추가 (예: AVGO)" autocapitalize="characters">'+
+ '<select id="watch-group">'+watch.map(function(g,i){return '<option value="'+i+'">'+esc(g.name)+'</option>'}).join("")+'</select>'+
+ '<button id="watch-add-btn">추가</button></div>';
+var richH=null;
+document.querySelectorAll("#tab-home h2").forEach(function(h){if(h.textContent.indexOf("부자")>=0)richH=h});
+if(richH)richH.parentNode.insertBefore(watchSec,richH);else $("tab-home").appendChild(watchSec);
+function seedOf(t){var h=7;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%997;return h}
+function renderWatch(){
+  var box=$("watch-groups");if(!box)return;
+  box.innerHTML=watch.map(function(g,gi){
+    return '<div class="watch-group"><h3>'+esc(g.name)+'</h3><div class="watch-list">'+
+    (g.items.length?g.items.map(function(t){
+      var q=LIVE.quotes[t],sample=SAMPLE.find(function(x){return x.sym===t});
+      var price=q&&q.price?q.price:(sample?sample.base:null);
+      var pct=q&&q.changePct!=null?q.changePct:dayPct(t);
+      var pts=q&&q.series&&q.series.length>1?q.series.slice(-30)
+        :genSeries(seedOf(t),price||100,.001,.012,30);
+      return '<div class="watch-row" data-watch="'+esc(t)+'">'+logoHTML(t)+
+       '<div class="watch-main"><div class="watch-tk">'+esc(t)+'</div><div class="watch-nm">'+esc(NAMES[t]||(q&&q.name)||t)+'</div></div>'+
+       '<div class="watch-spark">'+sparkSVG(pts,120,30)+'</div>'+
+       '<div class="watch-price"><b>'+(price?"$"+fmt(price):"—")+'</b>'+
+       '<span class="'+(pct>=0?"up":"down")+'">'+(pct>=0?"+":"")+fmt(pct)+'%</span></div>'+
+       '<button class="watch-del" data-watch-del="'+gi+':'+esc(t)+'" aria-label="삭제">×</button></div>';
+    }).join(""):'<div class="watch-row"><span class="sub">종목을 추가해보세요.</span></div>')+
+    '</div></div>';
+  }).join("");
+}
+window.__watch=watch;window.__renderWatch=renderWatch;
+watchSec.addEventListener("click",function(e){
+  var del=e.target.closest("[data-watch-del]");
+  if(del){e.stopPropagation();var parts=del.dataset.watchDel.split(":");
+    watch[+parts[0]].items=watch[+parts[0]].items.filter(function(x){return x!==parts.slice(1).join(":")});
+    store.set("watchlist-v2",watch);renderWatch();return;}
+  if(e.target.id==="watch-add-btn"){
+    var inp=$("watch-input"),t=inp.value.trim().toUpperCase();
+    if(!t)return;
+    var gi=+$("watch-group").value;
+    watch.forEach(function(g){g.items=g.items.filter(function(x){return x!==t})});
+    watch[gi].items.push(t);store.set("watchlist-v2",watch);inp.value="";renderWatch();return;
+  }
+  var row=e.target.closest("[data-watch]");if(!row)return;
+  var t=row.dataset.watch,q=LIVE.quotes[t],sample=SAMPLE.find(function(x){return x.sym===t});
+  openDetail({sym:t,name:NAMES[t]||(q&&q.name)||t,base:(q&&q.price)||(sample&&sample.base)||100,
+    seed:seedOf(t),drift:.001,vol:.012});
+});
+var _renderIndexV2=renderIndex;
+renderIndex=function(){_renderIndexV2();renderWatch()};
+renderWatch();
+
+/* long-range detail chart (Yahoo range=5y / max via proxy, cached) */
+var longCache={},longBusy={};
+var RANGE_MAP=[["5d","1d"],["1mo","1d"],["3mo","1d"],["6mo","1d"],["1y","1d"],["5y","1wk"],["5y","1wk"],["max","1mo"]];
+function fetchLong(sym,idx){
+  var key=sym+"|"+idx;
+  if(longCache[key]||longBusy[key])return;
+  longBusy[key]=true;
+  var rm=RANGE_MAP[idx];
+  var target="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+
+    "?range="+rm[0]+"&interval="+rm[1];
+  var ctl=new AbortController();setTimeout(function(){ctl.abort()},12000);
+  fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(target),{signal:ctl.signal})
+   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+   .then(function(d){
+     var res=d.chart&&d.chart.result&&d.chart.result[0];
+     var closes=res&&res.indicators&&res.indicators.quote[0]&&res.indicators.quote[0].close;
+     closes=(closes||[]).filter(function(c){return c!=null});
+     if(closes.length<2)throw new Error("empty");
+     if(idx===5)closes=closes.slice(-156);
+     if(idx===6)closes=closes.slice(-260);
+     longCache[key]=closes;
+     if(dCur&&dCur.sym===sym&&dPeriod===idx)drawDetail();
+   }).catch(function(){
+     if(dCur&&dCur.sym===sym&&dPeriod===idx)$("d-note").textContent="장기 차트 연동 실패 · 샘플 표시 중";
+   }).finally(function(){delete longBusy[key]});
+}
+var _drawDetailV2=drawDetail;
+drawDetail=function(scrub){
+  if(dCur&&dPeriod>=5){
+    var key=dCur.sym+"|"+dPeriod,q=LIVE.quotes[dCur.sym];
+    fetchLong(dCur.sym,dPeriod);
+    if(longCache[key]&&q){
+      var saved=q.series;q.series=longCache[key];
+      _drawDetailV2(scrub);q.series=saved;
+      $("d-note").textContent="지연 시세 · "+DPERIODS[dPeriod][0]+" · Yahoo range="+(dPeriod===7?"max":"5y");
+      return;
+    }
+    _drawDetailV2(scrub);
+    $("d-note").textContent="장기 차트 불러오는 중…";
+    return;
+  }
+  _drawDetailV2(scrub);
+};
+
+/* club value: hide toggle + profit split */
+var club=$("club-card"),hideAmt=store.get("hide-amount",false);
+if(club){
+  var lab=club.querySelector(".cc-lab");
+  if(lab&&!$("cc-hide")){
+    var top=document.createElement("div");top.className="cc-top";
+    lab.parentNode.insertBefore(top,lab);top.appendChild(lab);
+    var hb=document.createElement("button");hb.id="cc-hide";top.appendChild(hb);
+    hb.addEventListener("click",function(){
+      hideAmt=!hideAmt;store.set("hide-amount",hideAmt);renderAsset();
+    });
+  }
+  if(!$("cc-split")){
+    var split=document.createElement("div");split.className="cc-split";split.id="cc-split";
+    club.appendChild(split);
+  }
+}
+function mask(v){return hideAmt?"******":v}
+function renderClubV2(){
+  if(!club)return;
+  club.style.display=portfolios.length?"block":"none";
+  if(!portfolios.length)return;
+  var hb=$("cc-hide");if(hb){hb.textContent=hideAmt?"금액 보기":"총 자산 가리기";hb.setAttribute("aria-pressed",hideAmt)}
+  var items=[];
+  portfolios.filter(function(p){return p.on}).forEach(function(p){items=items.concat(p.items)});
+  var total=items.reduce(function(s,x){return s+(+x.amount||0)},0);
+  var monthly=items.reduce(function(s,x){return s+(+x.amount||0)*(DIVY[x.ticker]||0)/100/12},0);
+  $("cc-total").textContent=mask(won(total));
+  $("cc-div").textContent=mask(won(monthly));
+  var fxNow=(LIVE.quotes["KRW=X"]||{}).price||1332.78;
+  var cost=0,assetProfit=0,fxProfit=0,hasCost=false,hasFx=false;
+  items.forEach(function(x){
+    if(x.cost==null||x.cost==="")return;
+    hasCost=true;cost+=+x.cost||0;
+    var buyFx=+x.buyFx>0?+x.buyFx:fxNow;
+    if(+x.buyFx>0)hasFx=true;
+    var atBuyFx=(+x.amount||0)/fxNow*buyFx;
+    assetProfit+=atBuyFx-(+x.cost||0);
+    fxProfit+=(+x.amount||0)-atBuyFx;
+  });
+  var split=$("cc-split");if(!split)return;
+  if(!hasCost){
+    split.innerHTML='<div class="kv"><span>수익 분리</span><span class="sub">매입 금액·매입 환율을 넣으면 나눠 보여요</span></div>';
+    return;
+  }
+  var totalProfit=assetProfit+fxProfit;
+  var line=function(k,v){v=Math.round(v);return '<div class="kv"><span>'+k+'</span><span class="'+(v>=0?"up":"down")+'" style="font-weight:700">'+
+    mask((v>=0?"+":"−")+won(Math.abs(v)))+'</span></div>'};
+  split.innerHTML=line("자산 수익 (주가)",assetProfit)+line("환차익",fxProfit)+line("총 수익",totalProfit)+
+    (hasFx?"":'<div class="sub">매입 환율 미입력 종목은 현재 환율로 계산해 환차익 0이에요.</div>');
+}
+
+/* dividend list in composition tab */
+var divCard=document.createElement("div");divCard.className="comp-card";divCard.id="div-list-card";
+divCard.innerHTML='<div style="font-weight:700;font-size:15.5px">배당 종목</div><div id="div-list"></div>';
+var ppComp=$("pp-comp");if(ppComp)ppComp.appendChild(divCard);
+function payMonths(t){
+  if(["O","MAIN","JEPI","JEPQ","SPYM"].indexOf(t)>=0)return "매월";
+  var h=0;for(var i=0;i<t.length;i++)h+=t.charCodeAt(i);
+  var o=h%3;return [o+1,o+4,o+7,o+10].join("·")+"월";
+}
+function renderDividendList(){
+  var box=$("div-list");if(!box)return;
+  var items=combinedItems().filter(function(x){return (DIVY[x.ticker]||0)>0})
+    .sort(function(a,b){return b.amount*(DIVY[b.ticker]||0)-a.amount*(DIVY[a.ticker]||0)});
+  box.innerHTML=items.length?items.map(function(x){
+    var annual=x.amount*(DIVY[x.ticker]||0)/100;
+    return '<div class="div-row">'+logoHTML(x.ticker)+
+     '<div class="div-main"><div class="div-tk">'+esc(x.ticker)+'</div>'+
+     '<div class="div-sub">'+esc(NAMES[x.ticker]||x.ticker)+' · 지급 '+payMonths(x.ticker)+' · 배당률 '+fmt(DIVY[x.ticker])+'%</div></div>'+
+     '<div class="div-amt"><b>'+won(annual/12)+'</b><span>월 평균 · 연 '+won(annual)+'</span></div></div>';
+  }).join(""):'<p class="sub" style="margin-top:8px">배당 종목이 없어요.</p>';
+}
+var _renderAssetV2=renderAsset;
+renderAsset=function(){_renderAssetV2();renderClubV2();renderDividendList();decorateLogos()};
+renderAsset();
+
+/* empty slot -> global symbol search sheet */
+var ROLE_KO2={ST:"공격수",CAM:"공격형 미드필더",CM:"미드필더",WB:"윙백",CB:"수비수",GK:"골키퍼"};
+function recLabel(t,name,type){
+  var known=(window.__squadCandidates||[]).some(function(c){return c[0]===t});
+  if(known&&window.__squadRec)return ROLE_KO2[window.__squadRec(t)]+"(추천)";
+  var n=(name||"").toLowerCase();
+  if(/treasury|bond|cash|gold|money market/.test(n))return "골키퍼(추천)";
+  if(/reit|realty|dividend/.test(n))return "수비수(추천)";
+  if(type==="ETF"||/etf|index|s&p|nasdaq/.test(n))return "미드필더(추천)";
+  return "미드필더(추천)";
+}
+function gsRows(list){
+  return list.map(function(x){
+    return '<button class="gs-row" data-gs="'+esc(x.t)+'">'+logoHTML(x.t)+
+     '<span class="gs-main"><span class="gs-tk">'+esc(x.t)+'</span>'+
+     '<div class="gs-nm">'+esc(x.n||x.t)+(x.ex?" · "+esc(x.ex):"")+'</div></span>'+
+     '<span class="gs-rec">'+recLabel(x.t,x.n,x.type)+'</span></button>';
+  }).join("")||'<p class="sub">결과가 없어요. 티커를 정확히 입력해보세요.</p>';
+}
+function openSearchSheet(slotIdx){
+  var built=(window.__squadCandidates||[]).map(function(c){return {t:c[0],n:c[1]}});
+  openSheet('<h2>종목 검색</h2><p class="sub">미국·한국·ETF 전 종목에서 골라 이 자리에 배치합니다.</p>'+
+   '<input class="gs-search" id="gs-q" placeholder="티커·회사명 검색 (예: 삼성전자, 005930.KS, AVGO)" autocapitalize="characters" style="margin-top:12px">'+
+   '<div class="gs-note" id="gs-note">내장 목록 · 검색하면 전 종목에서 찾습니다.</div>'+
+   '<div id="gs-results">'+gsRows(built.slice(0,30))+'</div>');
+  var q=$("gs-q"),note=$("gs-note"),results=$("gs-results"),timer=null,seq=0;
+  results.addEventListener("click",function(e){
+    var b=e.target.closest("[data-gs]");if(!b)return;
+    if(window.__squadAssign)window.__squadAssign(b.dataset.gs,slotIdx);
+    closeSheet();
+  });
+  q.addEventListener("input",function(){
+    clearTimeout(timer);
+    var query=q.value.trim(),mySeq=++seq;
+    if(!query){note.textContent="내장 목록 · 검색하면 전 종목에서 찾습니다.";
+      results.innerHTML=gsRows(built.slice(0,30));return;}
+    var local=built.filter(function(x){
+      return x.t.toUpperCase().indexOf(query.toUpperCase())>=0||
+             x.n.toUpperCase().indexOf(query.toUpperCase())>=0});
+    results.innerHTML=gsRows(local.slice(0,20));
+    note.textContent="검색 중…";
+    timer=setTimeout(function(){
+      var key=store.get("finnhub-key","");
+      var done=function(list,src){
+        if(mySeq!==seq)return;
+        if(list&&list.length){results.innerHTML=gsRows(list.slice(0,20));note.textContent=src;}
+        else note.textContent=local.length?"검색 연동 실패 · 내장 목록에서 찾았어요.":"검색 연동 실패 · 내장 목록에도 없어요.";
+      };
+      var yahoo=function(){
+        var target="https://query1.finance.yahoo.com/v1/finance/search?q="+encodeURIComponent(query)+
+          "&quotesCount=20&newsCount=0";
+        var ctl=new AbortController();setTimeout(function(){ctl.abort()},10000);
+        fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(target),{signal:ctl.signal})
+         .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+         .then(function(d){
+           var list=(d.quotes||[]).filter(function(x){return x.symbol&&
+             ["EQUITY","ETF","MUTUALFUND"].indexOf(x.quoteType)>=0})
+             .map(function(x){return {t:x.symbol,n:x.longname||x.shortname||x.symbol,
+               ex:x.exchDisp,type:x.quoteType}});
+           done(list,"Yahoo Finance 검색 결과");
+         }).catch(function(){done(null)});
+      };
+      if(key){
+        fetch("https://finnhub.io/api/v1/search?q="+encodeURIComponent(query)+"&token="+encodeURIComponent(key))
+         .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+         .then(function(d){
+           var list=(d.result||[]).filter(function(x){return x.symbol})
+             .map(function(x){return {t:x.symbol,n:x.description||x.symbol,type:x.type}});
+           if(list.length)done(list,"Finnhub 검색 결과");else yahoo();
+         }).catch(yahoo);
+      }else yahoo();
+    },350);
+  });
+  setTimeout(function(){q.focus()},350);
+}
+document.addEventListener("click",function(e){
+  var slot=e.target.closest&&e.target.closest(".slot.empty");
+  if(!slot)return;
+  e.preventDefault();e.stopPropagation();
+  openSearchSheet(+slot.dataset.slot);
+},true);
+
+/* calculator ticker loader */
+function setField(id,v){
+  if(v==null||!isFinite(v))return false;
+  var el=$(id);if(!el)return false;
+  el.value=Math.round(v*100)/100;
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+  return true;
+}
+function raw(x){return x&&typeof x==="object"&&"raw" in x?x.raw:x}
+function applyMetrics(m,src,msg){
+  var n=0;
+  if(setField("f-price",m.price))n++;
+  if(setField("g-price",m.price))n++;
+  if(setField("d-price",m.price))n++;
+  if(setField("f-eps",m.eps))n++;
+  if(setField("g-eps",m.eps))n++;
+  if(setField("g-bvps",m.bvps))n++;
+  if(setField("f-per",m.per))n++;
+  if(setField("p-per",m.per))n++;
+  if(setField("d-fcf",m.fcf))n++;
+  if(m.growth!=null&&isFinite(m.growth)){setField("p-growth",m.growth);setField("d-growth",m.growth)}
+  msg.textContent=n?src+"에서 불러왔어요. 숫자를 확인하고 가정(PER·성장률)을 조정하세요."
+                   :"불러올 재무 데이터가 없어요. 직접 입력하세요.";
+}
+function loadCalc(ticker,msg){
+  ticker=ticker.trim().toUpperCase();if(!ticker)return;
+  msg.textContent=ticker+" 불러오는 중…";
+  var key=store.get("finnhub-key","");
+  var yahoo=function(){
+    var target="https://query1.finance.yahoo.com/v10/finance/quoteSummary/"+
+      encodeURIComponent(ticker)+"?modules=price,summaryDetail,defaultKeyStatistics,financialData";
+    var ctl=new AbortController();setTimeout(function(){ctl.abort()},12000);
+    fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(target),{signal:ctl.signal})
+     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+     .then(function(d){
+       var r=d.quoteSummary&&d.quoteSummary.result&&d.quoteSummary.result[0];
+       if(!r)throw new Error("empty");
+       var ks=r.defaultKeyStatistics||{},fd=r.financialData||{},sd=r.summaryDetail||{},pr=r.price||{};
+       var shares=raw(ks.sharesOutstanding),fcf=raw(fd.freeCashflow);
+       applyMetrics({
+         price:raw(pr.regularMarketPrice)||raw(fd.currentPrice),
+         eps:raw(ks.trailingEps),per:raw(sd.trailingPE),bvps:raw(ks.bookValue),
+         fcf:(fcf!=null&&shares)?fcf/shares:null,
+         growth:raw(fd.earningsGrowth)!=null?raw(fd.earningsGrowth)*100:null
+       },"Yahoo Finance",msg);
+     }).catch(function(){msg.textContent="연동 실패 · 현재가·EPS·PER·BVPS·FCF를 직접 입력하세요."});
+  };
+  if(!key){yahoo();return}
+  Promise.all([
+    fetch("https://finnhub.io/api/v1/quote?symbol="+encodeURIComponent(ticker)+"&token="+encodeURIComponent(key))
+      .then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+    fetch("https://finnhub.io/api/v1/stock/metric?symbol="+encodeURIComponent(ticker)+"&metric=all&token="+encodeURIComponent(key))
+      .then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+  ]).then(function(res){
+    var quote=res[0],met=(res[1]&&res[1].metric)||{};
+    if(!quote||!quote.c){yahoo();return}
+    applyMetrics({
+      price:quote.c,
+      eps:met.epsTTM!=null?met.epsTTM:met.epsBasicExclExtraItemsTTM,
+      per:met.peTTM!=null?met.peTTM:met.peBasicExclExtraTTM,
+      bvps:met.bookValuePerShareQuarterly!=null?met.bookValuePerShareQuarterly:met.bookValuePerShareAnnual,
+      fcf:met.freeCashFlowPerShareTTM!=null?met.freeCashFlowPerShareTTM:met.fcfPerShareTTM,
+      growth:met.epsGrowthTTMYoy!=null?met.epsGrowthTTMYoy:null
+    },"Finnhub",msg);
+  }).catch(yahoo);
+}
+["sub-fair","sub-tools"].forEach(function(id){
+  var sub=$(id);if(!sub||sub.querySelector(".calc-load"))return;
+  var box=document.createElement("div");box.className="calc-load";
+  box.innerHTML='<div class="calc-load-row"><input placeholder="티커 (예: AAPL)" autocapitalize="characters">'+
+   '<button>불러오기</button></div><div class="calc-load-msg">현재가·EPS·PER·BVPS·FCF를 자동으로 채웁니다.</div>';
+  var h=sub.querySelector("h2");
+  if(h)h.after(box);else sub.prepend(box);
+  var inp=box.querySelector("input"),msg=box.querySelector(".calc-load-msg");
+  box.querySelector("button").addEventListener("click",function(){loadCalc(inp.value,msg)});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")loadCalc(inp.value,msg)});
+});
+
+/* reset all data in settings */
+var setLists=document.querySelectorAll("#more-home .set-list");
+if(setLists.length){
+  var last=setLists[setLists.length-1];
+  if(!$("reset-all")){
+    var rb=document.createElement("button");rb.className="set-row";rb.id="reset-all";
+    rb.innerHTML='전체 데이터 초기화<span>›</span>';
+    last.appendChild(rb);
+    rb.addEventListener("click",function(){
+      if(!confirm("스쿼드·관심 주식·공부 기록·API 키를 모두 지울까요?"))return;
+      Object.keys(localStorage).filter(function(k){return k.indexOf("ss-")===0})
+        .forEach(function(k){localStorage.removeItem(k)});
+      if(window.caches)caches.keys().then(function(keys){
+        return Promise.all(keys.map(function(k){return caches.delete(k)}));
+      }).finally(function(){location.reload()});
+      else location.reload();
+    });
+  }
+}
+decorateLogos();
+})();
+</script>
+
+<style>
+/* Domino reference: quick menu, holdings list, watch tab */
+nav#tabbar button{flex:1;min-width:0}
+.quick-menu{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.quick-menu button{border:0;background:#F5F6F8;color:#333D4B;border-radius:13px;padding:11px 2px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.quick-menu button:active{background:#E8EDF2}
+.holdings-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
+.holdings-head h2{margin:0}
+.mode-seg{display:flex;background:#EEF1F4;border-radius:999px;padding:3px}
+.mode-seg button{border:0;background:transparent;color:#6B7684;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.mode-seg button.on{background:#fff;color:#191F28;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.watch-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 4px}
+.watch-group-head h3{margin:0}
+.group-tools{display:flex;gap:4px}
+.group-tools button{border:0;background:transparent;color:#8B95A1;font:inherit;font-size:12px;font-weight:700;padding:4px 5px;cursor:pointer}
+#watch-add-group{border:0;background:#191F28;color:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+</style>
+<script>
+/* Domino layout: separate watch tab + quick menu + holdings 시세/평가 */
+(function(){
+"use strict";
+/* --- separate 관심 tab --- */
+TITLES.watch="관심";
+var watchTab=document.createElement("section");
+watchTab.className="tab";watchTab.id="tab-watch";
+var watchSec=$("watchlist");
+if(watchSec){
+  var head=watchSec.querySelector(".watch-head");
+  if(head){
+    var sub=head.querySelector(".sub");if(sub)sub.remove();
+    var addG=document.createElement("button");addG.id="watch-add-group";addG.textContent="+ 그룹";
+    head.appendChild(addG);
+  }
+  watchTab.appendChild(watchSec);
+}
+var assetTab=$("tab-asset");
+assetTab.parentNode.insertBefore(watchTab,assetTab);
+var tabbar=$("tabbar"),assetBtn=tabbar.querySelector('[data-tab="asset"]');
+var watchBtn=document.createElement("button");watchBtn.dataset.tab="watch";
+watchBtn.innerHTML='<span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>관심';
+tabbar.insertBefore(watchBtn,assetBtn);
+
+/* group management */
+function refreshGroupSelect(){
+  var sel=$("watch-group");if(!sel||!window.__watch)return;
+  var cur=sel.value;
+  sel.innerHTML=window.__watch.map(function(g,i){return '<option value="'+i+'">'+esc(g.name)+'</option>'}).join("");
+  if(cur&&window.__watch[+cur])sel.value=cur;
+}
+function augmentGroups(){
+  document.querySelectorAll("#watch-groups .watch-group").forEach(function(el,i){
+    if(el.querySelector(".group-tools"))return;
+    var h=el.querySelector("h3");if(!h)return;
+    var wrap=document.createElement("div");wrap.className="watch-group-head";
+    h.parentNode.insertBefore(wrap,h);wrap.appendChild(h);
+    var tools=document.createElement("span");tools.className="group-tools";
+    tools.innerHTML='<button data-group-rename="'+i+'">이름</button><button data-group-del="'+i+'">삭제</button>';
+    wrap.appendChild(tools);
+  });
+  refreshGroupSelect();
+}
+if(window.__renderWatch){
+  var _rw=window.__renderWatch;
+  window.__renderWatch=function(){_rw();augmentGroups()};
+}
+document.addEventListener("click",function(e){
+  if(e.target.id==="watch-add-group"){
+    var name=prompt("새 그룹 이름","새 그룹");
+    if(!name||!name.trim()||!window.__watch)return;
+    window.__watch.push({name:name.trim(),items:[]});
+    store.set("watchlist-v2",window.__watch);window.__renderWatch();return;
+  }
+  var ren=e.target.closest&&e.target.closest("[data-group-rename]");
+  if(ren){
+    var i=+ren.dataset.groupRename,g=window.__watch[i];if(!g)return;
+    var n=prompt("그룹 이름",g.name);
+    if(n&&n.trim()){g.name=n.trim();store.set("watchlist-v2",window.__watch);window.__renderWatch()}
+    return;
+  }
+  var del=e.target.closest&&e.target.closest("[data-group-del]");
+  if(del){
+    var j=+del.dataset.groupDel,g2=window.__watch[j];if(!g2)return;
+    if(window.__watch.length<=1){alert("그룹이 하나뿐이라 지울 수 없어요.");return}
+    if(!confirm("'"+g2.name+"' 그룹을 지울까요? 종목도 함께 사라집니다."))return;
+    window.__watch.splice(j,1);store.set("watchlist-v2",window.__watch);window.__renderWatch();
+  }
+});
+if(window.__renderWatch)window.__renderWatch();
+
+/* --- quick menu under club value --- */
+var club=$("club-card");
+if(club&&!club.querySelector(".quick-menu")){
+  var qm=document.createElement("div");qm.className="quick-menu";
+  qm.innerHTML='<button data-quick="profit">수익</button><button data-quick="div">배당</button>'+
+   '<button data-quick="trend">추이</button><button data-quick="weight">비중</button>';
+  club.appendChild(qm);
+  qm.addEventListener("click",function(e){
+    var b=e.target.closest("[data-quick]");if(!b||!portfolios.length)return;
+    var k=b.dataset.quick;
+    if(k==="profit"){
+      var split=$("cc-split");
+      if(split)split.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    if(k==="trend"){openPort("sim");return}
+    openPort("comp");
+    setTimeout(function(){
+      var target=k==="div"?$("div-list-card"):document.querySelector("#pp-comp .donut");
+      if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+    },80);
+  });
+}
+
+/* --- holdings list with 시세/평가 toggle --- */
+var holdMode=store.get("hold-mode","quote");
+var holdSec=document.createElement("div");holdSec.id="holdings-domino";
+holdSec.innerHTML='<div class="holdings-head"><h2>보유 종목</h2>'+
+ '<div class="mode-seg"><button data-hold-mode="quote">시세</button>'+
+ '<button data-hold-mode="value">평가</button></div></div>'+
+ '<div class="watch-list" id="holdings-list" style="margin-top:10px"></div>';
+if(club&&club.parentNode)club.after(holdSec);
+function seedOf2(t){var h=7;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%997;return h}
+function renderHoldings(){
+  var box=$("holdings-list");if(!box)return;
+  holdSec.style.display=portfolios.length?"block":"none";
+  holdSec.querySelectorAll("[data-hold-mode]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.holdMode===holdMode)});
+  var items=combinedItems(),total=items.reduce(function(s,x){return s+x.amount},0);
+  box.innerHTML=items.length?items.map(function(x){
+    var q=LIVE.quotes[x.ticker],sample=SAMPLE.find(function(s){return s.sym===x.ticker});
+    var price=q&&q.price?q.price:(sample?sample.base:null);
+    var pct=q&&q.changePct!=null?q.changePct:dayPct(x.ticker);
+    var pts=q&&q.series&&q.series.length>1?q.series.slice(-30)
+      :genSeries(seedOf2(x.ticker),price||100,.001,.012,30);
+    var weight=total?x.amount/total*100:0;
+    var profitPct=x.hasCost&&x.cost?(x.amount-x.cost)/x.cost*100:null;
+    var right=holdMode==="quote"
+      ?'<b>'+(price?"$"+fmt(price):"—")+'</b><span class="'+(pct>=0?"up":"down")+'">'+
+        (pct>=0?"+":"")+fmt(pct)+'%</span>'
+      :'<b>'+(store.get("hide-amount",false)?"******":won(x.amount))+'</b><span class="'+
+        (profitPct==null?"":profitPct>=0?"up":"down")+'">'+fmt(weight,1)+'%'+
+        (profitPct==null?"":" · "+(profitPct>=0?"+":"")+fmt(profitPct,1)+"%")+'</span>';
+    return '<div class="watch-row" data-holding="'+esc(x.ticker)+'">'+logoHTML(x.ticker)+
+     '<div class="watch-main"><div class="watch-tk">'+esc(x.ticker)+'</div>'+
+     '<div class="watch-nm">'+esc((q&&q.name)||x.ticker)+'</div></div>'+
+     '<div class="watch-spark">'+sparkSVG(pts,120,30)+'</div>'+
+     '<div class="watch-price">'+right+'</div></div>';
+  }).join(""):'<div class="watch-row"><span class="sub">스쿼드에 선수를 배치하면 여기에 나옵니다.</span></div>';
+}
+holdSec.addEventListener("click",function(e){
+  var mode=e.target.closest("[data-hold-mode]");
+  if(mode){holdMode=mode.dataset.holdMode;store.set("hold-mode",holdMode);renderHoldings();return}
+  var row=e.target.closest("[data-holding]");if(!row)return;
+  var t=row.dataset.holding,q=LIVE.quotes[t],sample=SAMPLE.find(function(s){return s.sym===t});
+  openDetail({sym:t,name:(q&&q.name)||t,base:(q&&q.price)||(sample&&sample.base)||100,
+    seed:seedOf2(t),drift:.001,vol:.012});
+});
+var _renderAssetD=renderAsset;
+renderAsset=function(){_renderAssetD();renderHoldings()};
+var _renderIndexD=renderIndex;
+renderIndex=function(){_renderIndexD();renderHoldings()};
+renderAsset();
 })();
 </script>
 
