@@ -772,6 +772,22 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .scen .sl{white-space:nowrap}
 .scen .sp{font-size:12.5px;margin-top:2px}
 
+/* v3.3: formation quick-remove X + asset empty-state recovery */
+.slot .cond-badge{left:5px;right:auto;top:-6px}
+.slot-x{position:absolute;top:-7px;right:5px;width:21px;height:21px;border-radius:50%;border:2px solid #fff;
+ background:rgba(13,14,16,.82);color:#fff;font-size:12px;font-weight:900;line-height:1;z-index:4;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.35);
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.slot-x:active{transform:scale(.9);background:#F04452}
+.asset-cta{background:#17191D;border:1px dashed #3A3F47;border-radius:20px;padding:22px 18px;margin-top:14px;text-align:center}
+.asset-cta .ac-t{font-size:18px;font-weight:800;color:#FFFFFF}
+.asset-cta .ac-s{font-size:13.5px;color:#8B95A1;margin-top:6px;line-height:1.5}
+.asset-cta button{margin-top:15px;background:#FFFFFF;color:#0D0E10;border:0;border-radius:999px;
+ font:inherit;font-size:15px;font-weight:800;padding:13px 26px;cursor:pointer}
+.asset-cta button:active{transform:scale(.97)}
+#tab-asset>h2,#tab-asset>p.sub{display:none!important}
+.pill.up,.pill.down{color:#FFFFFF!important;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -1004,7 +1020,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v3.2";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v3.3";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
@@ -1063,6 +1079,15 @@ function drawGauge(v){
 drawGauge(54);
 
 const LIVE={ok:false,quotes:{},generatedAt:null};
+/* Yahoo uses BRK-B, the app uses BRK.B: alias both ways so lookups hit */
+function aliasQuotes(){
+  Object.keys(LIVE.quotes).forEach(k=>{
+    const m=k.match(/^([A-Z]+)-([A-Z])$/);
+    if(m&&!LIVE.quotes[m[1]+"."+m[2]])LIVE.quotes[m[1]+"."+m[2]]=LIVE.quotes[k];
+    const d=k.match(/^([A-Z]+)\.([A-Z])$/);
+    if(d&&!LIVE.quotes[d[1]+"-"+d[2]])LIVE.quotes[d[1]+"-"+d[2]]=LIVE.quotes[k];
+  });
+}
 /* ---- index cards (index itself, not ETF) ---- */
 const INDEX=[
  {nm:"S&P 500",sym:"^GSPC",base:7430.93,seed:5,drift:.0016,vol:.007},
@@ -1099,11 +1124,11 @@ async function loadQuotes(){
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();
     if(!d.quotes||!Object.keys(d.quotes).length)throw new Error("empty");
-    LIVE.ok=true;LIVE.quotes=d.quotes;LIVE.generatedAt=d.generated_at;
+    LIVE.ok=true;LIVE.quotes=d.quotes;LIVE.generatedAt=d.generated_at;aliasQuotes();
     store.set("quotes-cache",d);
   }catch(e){
     const c=store.get("quotes-cache",null);
-    if(c&&c.quotes){LIVE.ok=true;LIVE.quotes=c.quotes;LIVE.generatedAt=c.generated_at;LIVE.cached=true}
+    if(c&&c.quotes){LIVE.ok=true;LIVE.quotes=c.quotes;LIVE.generatedAt=c.generated_at;LIVE.cached=true;aliasQuotes()}
   }
   if(LIVE.ok){
     $("quote-note").textContent="지연 시세 · 20분 간격 갱신 · 기준 "+quoteTimeText()+(LIVE.cached?" (저장된 시세)":"");
@@ -1122,7 +1147,8 @@ let proxyTried=false;
 async function refreshLiveProxy(){
   if(proxyTried)return;proxyTried=true;
   const syms=["^GSPC","^NDX","^DJI","^VIX","KRW=X","^TNX"];
-  try{combinedItems().forEach(p=>{if(!syms.includes(p.ticker))syms.push(p.ticker)})}catch(e){}
+  try{combinedItems().forEach(p=>{const t=p.ticker.replace(/^([A-Z]+)\.([A-Z])$/,"$1-$2");
+    if(!syms.includes(t))syms.push(t)})}catch(e){}
   const target="https://query1.finance.yahoo.com/v7/finance/spark?symbols="+
     encodeURIComponent(syms.join(","))+"&range=1y&interval=1d";
   try{
@@ -1146,6 +1172,7 @@ async function refreshLiveProxy(){
       n++;
     });
     if(!n)return;
+    aliasQuotes();
     LIVE.ok=true;LIVE.generatedAt=Math.floor(Date.now()/1000);
     $("quote-note").textContent="지연 시세 · 기준 "+quoteTimeText();
     const vix=LIVE.quotes["^VIX"];
@@ -1205,8 +1232,9 @@ function drawDetail(scrub){
     ctx.strokeStyle="#000";ctx.lineWidth=2;ctx.stroke();}
   const price=pts[idx],chg=price-pts[0],pct=chg/pts[0]*100;
   $("d-sym").textContent=dCur.sym;
-  $("d-name").innerHTML=dCur.name+(livePts?'<span class="sample">지연 시세</span>':'<span class="sample">연동 실패 · 샘플</span>');
-  $("d-note").textContent=livePts?("지연 시세 · 일봉 · 기준 "+quoteTimeText()):"연동 실패 · 샘플 표시 중";
+  $("d-name").innerHTML=dCur.name+(livePts?'<span class="sample">지연 시세</span>':'<span class="sample">시세 연동 안 됨 · 샘플</span>');
+  $("d-note").textContent=livePts?("지연 시세 · 일봉 · 기준 "+quoteTimeText())
+    :"이 종목은 지연 시세 목록에 없어 샘플 그래프를 보여줘요. 실제 주가가 아닙니다.";
   $("d-price-display").textContent=(dCur.sym[0]==="^"||dCur.sym==="KRW=X"?"":"$")+fmt(price);
   const pill=$("d-pill");
   pill.textContent=(pct>=0?"+":"")+fmt(pct)+"%";
@@ -2276,11 +2304,13 @@ renderAsset();renderPortCards();fetchFinnhub();setTimeout(()=>{if(LIVE.ok)shortQ
 /* ===== v1.0 light mode + formation builder ===== */
 (function(){
 "use strict";
-/* one-time reset: remove default/example portfolios, start empty */
-if(!store.get("light-v1-reset",false)){
-  portfolios=[];selPort=0;
-  store.set("portfolios",portfolios);store.set("light-v1-reset",true);
-}
+/* v3.3: never wipe portfolios on migration. Keep a one-time backup of
+   any non-empty portfolio set so it can be restored from 연구실 > 설정. */
+try{
+  if(portfolios.some(p=>p.items&&p.items.length)&&!store.get("portfolios-backup",null))
+    store.set("portfolios-backup",JSON.parse(JSON.stringify(portfolios)));
+}catch(e){}
+if(!store.get("light-v1-reset",false))store.set("light-v1-reset",true);
 const FORMATIONS={
  "4-2-3-1":{label:"밸런스",desc:"공격과 수비가 고른 기본형. 처음이면 이걸 고르세요.",slots:[
    ["ST",50,10],["CAM",18,27],["CAM",50,24],["CAM",82,27],["CM",34,45],["CM",66,45],
@@ -2502,10 +2532,11 @@ window.renderFormation=function(){
       <span class="empty-dot">${s[0]}</span><div class="s-lab">${ROLE_KO[s[0]]}</div></button>`;
     const pct=total?it.amount/total*100:0;
     const rec=recOf(it.ticker),advanced=ROLE_GROUP[rec]==="MF"&&pct>=35;
-    return `<button class="slot ${advanced?"advanced":""} ${chemOf(it.ticker,items)}" data-slot="${i}" data-filled="${esc(it.ticker)}" style="left:${s[1]}%;top:${s[2]}%">
+    return `<div class="slot ${advanced?"advanced":""} ${chemOf(it.ticker,items)}" role="button" tabindex="0" aria-label="${esc(it.ticker)} 수정" data-slot="${i}" data-filled="${esc(it.ticker)}" style="left:${s[1]}%;top:${s[2]}%">
       ${jerseySVG(ROLE_GROUP[s[0]])}
+      <button type="button" class="slot-x" data-remove="${esc(it.ticker)}" aria-label="${esc(it.ticker)} 빼기" title="${esc(it.ticker)} 빼기">✕</button>
       <div class="s-lab">${esc(it.ticker)}${advanced?'<span class="adv-tag">공격 가담</span>':""}</div>
-      <div class="s-w">${fmt(pct,0)}%</div></button>`;
+      <div class="s-w">${fmt(pct,0)}%</div></div>`;
   }).join("");
   const bar=(lab,v,col)=>`<div class="statbar"><div class="sb-top"><span>${lab}</span><span>${v}</span></div>
     <div class="sb-track"><div class="sb-fill" style="width:0;background:${col}" data-w="${v}"></div></div></div>`;
@@ -2589,7 +2620,13 @@ function openEditSheet(ticker){
 function bindBuilder(){
   const box=$("pp-formation");
   box.querySelectorAll(".slot").forEach(el=>{
-    el.addEventListener("click",()=>{
+    el.addEventListener("click",e=>{
+      const x=e.target.closest&&e.target.closest(".slot-x");
+      if(x){e.preventDefault();e.stopPropagation();
+        const p=portfolios[selPort];
+        if(p){p.items=p.items.filter(it=>it.ticker!==x.dataset.remove);
+          syncTargets(p);savePorts();renderAsset();renderFormation();renderFeed();}
+        return}
       if(el.dataset.filled){openEditSheet(el.dataset.filled);return}
       if(selectedTicker){assignToSlot(selectedTicker,+el.dataset.slot);selectedTicker=null}
     });
@@ -2768,6 +2805,7 @@ const _rf=window.renderFormation;
 window.renderFormation=function(){_rf();decorateFormation()};
 /* prepend macro card to player report sheet */
 document.addEventListener("click",e=>{
+  if(e.target.closest&&e.target.closest(".slot-x"))return;
   const el=e.target.closest&&e.target.closest(".slot[data-filled]");
   if(!el)return;
   const ticker=el.dataset.filled;
@@ -3032,12 +3070,8 @@ const grab=$("sheet-grab");
 renderPortPanes=function(){};
 var newsBtn=document.querySelector('[data-p="news"]');if(newsBtn)newsBtn.remove();
 var newsPane=$("pp-news");if(newsPane)newsPane.remove();
-/* dummy-only portfolios -> empty onboarding (user data with holdings is kept) */
-try{
-  if(portfolios.length&&portfolios.every(function(p){return !p.items.length&&["엄마현포트","엄마미래포트","주식"].indexOf(p.name)>=0})){
-    portfolios=[];selPort=0;store.set("portfolios",portfolios);
-  }
-}catch(e){}
+/* v3.3: do not delete even empty/default portfolios here. The asset tab
+   empty-state rendering below handles them without destroying data. */
 
 /* company logos with initial fallback */
 window.logoHTML=function(t,cls){
@@ -3774,11 +3808,49 @@ if(assetTab&&club){
   line.addEventListener("click",function(){
     var split=$("cc-split");if(!split)return;
     var open=split.classList.toggle("open");line.classList.toggle("open",open)});
-  var _ra3=renderAsset;renderAsset=function(){try{_ra3()}catch(e){}renderLine();
+  var _ra3=renderAsset;renderAsset=function(){
+    /* recovery: holdings exist but every squad is off (or the selected
+       squad is empty) -> asset tab looked blank/0원. Re-select a squad
+       that actually has holdings; never delete anything. */
+    try{
+      if(portfolios.length){
+        var saved=store.get("selPort",null);
+        if(!window.__selRestored){window.__selRestored=1;
+          if(saved!=null&&portfolios[saved])selPort=saved;}
+        if(selPort>=portfolios.length)selPort=0;
+        var onHas=portfolios.some(function(p){return p.on&&p.items&&p.items.length});
+        if(!onHas){
+          var withItems=portfolios.findIndex(function(p){return p.items&&p.items.length});
+          if(withItems>=0&&!(portfolios[selPort].items&&portfolios[selPort].items.length))
+            selPort=withItems;
+          portfolios.forEach(function(p,i){p.on=i===selPort});
+          store.set("portfolios",portfolios);store.set("selPort",selPort);
+        }
+        if(portfolios.some(function(p){return p.items&&p.items.length})&&
+           !store.get("portfolios-backup",null))
+          store.set("portfolios-backup",JSON.parse(JSON.stringify(portfolios)));
+      }
+    }catch(e){}
+    try{_ra3()}catch(e){}renderLine();
     if(window.__paintAssetSwitch)window.__paintAssetSwitch();
-    var has=portfolios.some(function(p){return p.items&&p.items.length});
-    club.style.display=has?"block":"none";
-    var hs=$("holdings-domino");if(hs)hs.style.display=has?"block":"none";};
+    /* show club + holdings whenever a squad exists, even if it is still
+       empty (0원 + 배치 안내), instead of a blank asset tab. Onboarding
+       formation cards remain for the truly-no-squad case. */
+    club.style.display=portfolios.length?"block":"none";
+    var hs=$("holdings-domino");if(hs)hs.style.display=portfolios.length?"block":"none";
+    /* empty state: 안내 + 포트 짜기 CTA (바로 포메이션 온보딩/전술판으로) */
+    var cta=$("asset-cta");
+    if(!cta){cta=document.createElement("div");cta.id="asset-cta";cta.className="asset-cta";
+      cta.innerHTML='<div class="ac-t">자산을 넣어주세요</div>'+
+       '<div class="ac-s">아직 배치한 종목이 없어요.<br>포메이션을 고르고 선수를 배치하면 자산이 채워집니다.</div>'+
+       '<button type="button" id="asset-cta-btn">포트 짜기 ›</button>';
+      if(hs&&hs.parentNode)hs.after(cta);else assetTab.appendChild(cta);
+      cta.querySelector("#asset-cta-btn").addEventListener("click",function(){
+        if(portfolios.length)openPort("formation");
+        else{var ob=$("onboard");if(ob)ob.scrollIntoView({behavior:"smooth",block:"start"})}});
+    }
+    var anyItems=portfolios.some(function(p){return p.items&&p.items.length});
+    cta.style.display=(!anyItems&&portfolios.length)?"block":"none";};
   $("ah-refresh").addEventListener("click",function(){location.reload()});
   $("ah-formation").addEventListener("click",function(){
     if(portfolios.length)openPort("formation");
@@ -3793,7 +3865,10 @@ if(assetTab&&club){
   });
   document.addEventListener("click",function(e){
     var p=e.target.closest&&e.target.closest("[data-ah-port]");
-    if(p){selPort=+p.dataset.ahPort;store.set("selPort",selPort);closeSheet();renderAsset();return}
+    if(p){selPort=+p.dataset.ahPort;
+      portfolios.forEach(function(x,i){x.on=i===selPort});
+      store.set("portfolios",portfolios);store.set("selPort",selPort);
+      closeSheet();renderAsset();return}
     if(e.target.closest&&e.target.closest("[data-ah-new]")){closeSheet();
       var nb=$("new-port");if(nb)nb.click();return}
     if(e.target.closest&&e.target.closest("[data-ah-hide]")){closeSheet();
@@ -3903,6 +3978,17 @@ if(moreHome&&study){
   if(setList&&!$("reset-all")){
     var rb=document.createElement("button");rb.className="set-row";rb.id="reset-all";
     rb.innerHTML="전체 데이터 초기화<span>›</span>";setList.appendChild(rb);
+    var bk=document.createElement("button");bk.className="set-row";bk.id="restore-backup";
+    bk.innerHTML="포트폴리오 백업 복구<span>›</span>";setList.appendChild(bk);
+    bk.addEventListener("click",function(){
+      var backup=store.get("portfolios-backup",null);
+      if(!backup||!backup.length){alert("복구할 포트폴리오 백업이 없어요.");return}
+      if(!confirm("백업된 포트폴리오로 복구할까요? 현재 포트폴리오는 백업으로 교체됩니다."))return;
+      portfolios=JSON.parse(JSON.stringify(backup));selPort=0;
+      portfolios.forEach(function(x,i){x.on=i===0});
+      store.set("portfolios",portfolios);store.set("selPort",0);
+      renderAsset();alert("복구했어요. 자산 탭에서 확인하세요.");
+    });
     rb.addEventListener("click",function(){
       if(!confirm("포트폴리오·관심종목·공부 기록을 모두 지울까요?"))return;
       Object.keys(localStorage).filter(function(k){return k.indexOf("ss-")===0})
