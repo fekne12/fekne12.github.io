@@ -248,15 +248,23 @@ nav button.on{color:#fff}
 #sheet.open{transform:none}
 #sheet .grab{width:38px;height:5px;border-radius:3px;background:#48484a;margin:2px auto 14px;cursor:pointer}
 #sheet h2{margin-top:4px}
-.pitch{background:linear-gradient(180deg,#0d2018,#101a16 55%,#141416);border:1px solid #2c2c2e;border-radius:18px;padding:16px 10px;position:relative;overflow:hidden;margin-top:12px}
-.pitch:before{content:"";position:absolute;left:50%;top:50%;width:110px;height:110px;border:1px solid rgba(255,255,255,.14);border-radius:50%;transform:translate(-50%,-50%)}
-.pitch:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(255,255,255,.14)}
-.pitch-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 0;position:relative;z-index:1;min-height:64px;align-items:center}
-.pitch-lab{position:absolute;left:10px;font-size:11px;font-weight:800;color:rgba(255,255,255,.45);letter-spacing:.08em}
-.badge-pos{width:62px;height:62px;border-radius:50%;background:rgba(20,20,22,.92);border:2px solid #30d158;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;padding:0}
-.badge-pos .bt{font-size:12.5px;font-weight:800;line-height:1.1;max-width:56px;overflow:hidden;text-overflow:ellipsis}
-.badge-pos .bw{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
-.badge-pos.MF{border-color:#5ac8fa}.badge-pos.DF{border-color:#ffd60a}.badge-pos.GK{border-color:#bf5af2}
+.pitch{position:relative;margin-top:12px;padding:26px 8px 30px;perspective:600px}
+.pitch-bg{position:absolute;inset:0;clip-path:polygon(13% 0,87% 0,100% 100%,0 100%);background:repeating-linear-gradient(180deg,#14532d 0 44px,#0f4426 44px 88px);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+.pitch-bg:before{content:"";position:absolute;inset:14px 9%;border:1.5px solid rgba(255,255,255,.35);clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
+.pitch-bg:after{content:"";position:absolute;left:50%;top:50%;width:96px;height:96px;border:1.5px solid rgba(255,255,255,.35);border-radius:50%;transform:translate(-50%,-50%) scaleY(.55)}
+.pitch-line{position:absolute;left:6%;right:6%;top:50%;border-top:1.5px solid rgba(255,255,255,.3)}
+.pitch-box{position:absolute;left:50%;transform:translateX(-50%);width:46%;height:52px;border:1.5px solid rgba(255,255,255,.3)}
+.pitch-box.top{top:14px;border-top:0}.pitch-box.bot{bottom:14px;border-bottom:0;width:56%}
+.pitch-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 0;position:relative;z-index:1;min-height:74px;align-items:center}
+.pitch-row.FW{transform:scale(.86)}.pitch-row.MF{transform:scale(.94)}.pitch-row.GK{transform:scale(1.06)}
+.pitch-lab{position:absolute;left:4px;font-size:11px;font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.badge-pos{width:66px;border-radius:12px;background:linear-gradient(180deg,rgba(28,28,30,.96),rgba(12,12,14,.96));border:1.5px solid #30d158;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;padding:7px 2px 6px;box-shadow:0 8px 14px rgba(0,0,0,.5)}
+.badge-pos .bp{font-size:9.5px;font-weight:800;letter-spacing:.06em;background:#30d158;color:#04150a;border-radius:4px;padding:1px 5px;line-height:1.25}
+.badge-pos .bt{font-size:13px;font-weight:800;line-height:1.15;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge-pos .bw{font-size:11px;color:#ffd60a;font-weight:700;font-variant-numeric:tabular-nums}
+.badge-pos.MF{border-color:#5ac8fa}.badge-pos.MF .bp{background:#5ac8fa;color:#04121c}
+.badge-pos.DF{border-color:#ffd60a}.badge-pos.DF .bp{background:#ffd60a;color:#1c1602}
+.badge-pos.GK{border-color:#bf5af2}.badge-pos.GK .bp{background:#bf5af2;color:#170826}
 .statbar{margin-top:14px}
 .statbar .sb-top{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700}
 .statbar .sb-track{height:8px;background:#1c1c1e;border:1px solid #2c2c2e;border-radius:5px;margin-top:6px;overflow:hidden}
@@ -275,7 +283,7 @@ details.basis p{color:var(--sub);font-size:13px;margin-top:8px;line-height:1.55}
 <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><polyline class="line" points="92,332 178,244 244,302 342,168 420,104" fill="none" stroke="#ffffff" stroke-width="46" stroke-linecap="square" stroke-linejoin="miter"/><circle class="dot" cx="420" cy="104" r="34" fill="#ffb800"/><rect class="base" x="84" y="398" width="344" height="30" fill="#ffb800"/></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.4";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v0.5";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -736,7 +744,7 @@ const RICH=[
   ["TWST","Twist Bioscience",3.8,63],["NVDA","NVIDIA",3.4,168],["TXG","10x Genomics",3.3,47],
   ["CRCL","Circle",3.2,126],["CRSP","CRISPR Therapeutics",3.2,60],["COIN","Coinbase",3.1,165],
   ["HOOD","Robinhood",3.0,39],["PLTR","Palantir",2.8,null],["SHOP","Shopify",2.7,null],["AMD","AMD",2.4,null],["CRWV","CoreWeave",2.1,null],["META","Meta",2.0,null],["기타","그 외 13F 종목",47.8,null]]},
- {name:"마이클 버리",img:"https://retirebrief.com/images/articles/michael-burry-short-nvidia-palantir-tesla-leverage-warning.jpg",sub:"사이언 · 마지막 13F 2025 Q3",init:"버",rule:"숫자로 싸다고 확인될 때만, 반대 방향 베팅",note:"2025년 11월 등록을 말소해 이후 13F가 없습니다. 아래는 마지막 공시(2025 Q3)이며 풋·콜 옵션 비중이 대부분이라 평단 추정은 하지 않습니다.",holds:[
+ {name:"마이클 버리",img:"https://cdn.digitaltoday.co.kr/news/photo/202602/635147_586357_3725.jpg",sub:"사이언 · 마지막 13F 2025 Q3",init:"버",rule:"숫자로 싸다고 확인될 때만, 반대 방향 베팅",note:"2025년 11월 등록을 말소해 이후 13F가 없습니다. 아래는 마지막 공시(2025 Q3)이며 풋·콜 옵션 비중이 대부분이라 평단 추정은 하지 않습니다.",holds:[
   ["PLTR","Palantir 풋옵션",66.0,null],["NVDA","NVIDIA 풋옵션",13.5,null],["PFE","Pfizer 콜옵션",11.1,null],
   ["HAL","Halliburton 콜옵션",4.5,null],["MOH","Molina Healthcare",1.7,null],["LULU","Lululemon",1.3,null],
   ["SLM","SLM Corp",1.0,null],["BRKR","Bruker",0.9,null]]},
@@ -774,7 +782,7 @@ $("rich").addEventListener("click",e=>{
      <span class="ha">${h[3]?"$"+fmt(h[3],0):"추정 불가"}</span></div>
      ${h[2]?`<div class="wbar"><i style="width:${Math.min(100,h[2]*3.2)}%"></i></div>`:""}`).join("")}
    ${p.note?`<p class="note">${p.note}</p>`:""}
-   <p class="note">평단 추정 방식: 13F 분기별 보유 수량 변화 × 그 분기 평균 주가 가중평균(매도는 비례 차감). 실제 매수가가 아니며, 오래된 보유는 실제 평단이 더 낮을 수 있습니다. 사진: 위키미디어 공용(버핏 공공저작물, 캐시 우드 Caroline Wood CC BY-SA 4.0, 소로스 유럽위원회 CC BY 4.0, 애크먼 Senate Democrats CC BY 2.0). 버리 사진 michael/Wikimedia CC BY-SA 2.0, 린치·드러켄밀러 Bridgespan Group CC BY 4.0, 게이츠·베이조스 위키미디어 공용.</p>`;
+   <p class="note">평단 추정 방식: 13F 분기별 보유 수량 변화 × 그 분기 평균 주가 가중평균(매도는 비례 차감). 실제 매수가가 아니며, 오래된 보유는 실제 평단이 더 낮을 수 있습니다. 사진: 위키미디어 공용(버핏 공공저작물, 캐시 우드 Caroline Wood CC BY-SA 4.0, 소로스 유럽위원회 CC BY 4.0, 애크먼 Senate Democrats CC BY 2.0). 버리 사진 디지털투데이 기사 사진, 린치·드러켄밀러 Bridgespan Group CC BY 4.0, 게이츠·베이조스 위키미디어 공용.</p>`;
   $("rich-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 
@@ -1499,16 +1507,16 @@ window.renderFormation=function(){
   const fm=formationOf(items),st=statsOf(items);
   const rows=["FW","MF","DF","GK"].map(pos=>{
     const list=items.filter(p=>posOf(p.ticker)===pos);
-    return `<div class="pitch-row"><span class="pitch-lab">${pos}</span>${list.length?list.map(p=>
+    return `<div class="pitch-row ${pos}"><span class="pitch-lab">${pos}</span>${list.length?list.map(p=>
       `<button class="badge-pos ${pos}" data-pos="${esc(p.ticker)}" title="눌러서 포지션 변경">
-       <span class="bt">${esc(p.ticker)}</span><span class="bw">${fmt(p.amount/total*100,0)}%</span></button>`).join("")
+       <span class="bp">${pos}</span><span class="bt">${esc(p.ticker)}</span><span class="bw">${fmt(p.amount/total*100,0)}%</span></button>`).join("")
       :'<span class="sub" style="font-size:12px">비어 있음</span>'}</div>`}).join("");
   const bar=(lab,v,col)=>`<div class="statbar"><div class="sb-top"><span>${lab}</span><span>${v}</span></div>
     <div class="sb-track"><div class="sb-fill" style="width:0;background:${col}" data-w="${v}"></div></div></div>`;
   box.innerHTML=`<div class="sub">포메이션</div>
    <div class="form-title">${fm.code} ${fm.name}</div>
    <div class="sub">FW ${Math.round(fm.w.FW)}% · MF ${Math.round(fm.w.MF)}% · DF ${Math.round(fm.w.DF)}% · GK ${Math.round(fm.w.GK)}% · 뱃지를 누르면 포지션이 바뀝니다</div>
-   <div class="pitch">${rows}</div>
+   <div class="pitch"><div class="pitch-bg"><div class="pitch-line"></div><div class="pitch-box top"></div><div class="pitch-box bot"></div></div>${rows}</div>
    ${bar("공격력 ATK",st.atk,"#ff453a")}${bar("방어력 DEF",st.def,"#30d158")}${bar("밸런스 BAL",st.bal,"#5ac8fa")}
    <div class="coach"><b>감독 한마디</b><br>${coachText(st)}</div>`;
   requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
