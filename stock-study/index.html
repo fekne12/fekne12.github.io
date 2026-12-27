@@ -480,18 +480,20 @@ input[type=range]{padding:0;border:0;accent-color:#2F80ED;height:34px}
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20,14) scale(.92)"><g class="layer-bar1"><polygon points="78,356 154,356 154,444 78,444" fill="#B7C9D6"/></g>
-<g class="layer-bar2"><polygon points="182,294 258,294 258,444 182,444" fill="#FFFFFF" stroke="#D6DAE0" stroke-width="6"/></g><g class="layer-runner">
-<polygon class="runner-lower" points="344,232 386,272 286,338 166,362 158,322 252,292" fill="#7FA6C9"/>
-<polygon class="runner-lower" points="330,238 386,222 470,292 430,404 390,388 414,308" fill="#191F28"/>
-<polygon class="runner-upper" points="356,138 388,168 322,224 282,282 244,258 288,190" fill="#4E5968"/>
-<polygon class="runner-upper" points="348,126 424,166 362,268 286,226" fill="#191F28"/>
-<polygon class="runner-upper" points="386,138 438,178 472,118 504,158 474,228 414,190" fill="#00A86B"/>
-<polygon class="runner-head" points="380,84 418,68 448,96 444,136 410,158 378,140 368,108" fill="#191F28"/>
-</g></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20,14) scale(.92)">
+<g class="sp-bars"><polygon points="78,356 154,356 154,444 78,444" fill="#B7C9D6"/>
+<polygon points="182,294 258,294 258,444 182,444" fill="#FFFFFF" stroke="#D6DAE0" stroke-width="6"/></g>
+<g class="sp-runner">
+<polygon points="344,232 386,272 286,338 166,362 158,322 252,292" fill="#7FA6C9"/>
+<polygon points="330,238 386,222 470,292 430,404 390,388 414,308" fill="#191F28"/>
+<polygon points="356,138 388,168 322,224 282,282 244,258 288,190" fill="#4E5968"/>
+<polygon points="348,126 424,166 362,268 286,226" fill="#191F28"/>
+<polygon points="386,138 438,178 472,118 504,158 474,228 414,190" fill="#00A86B"/>
+<polygon points="380,84 418,68 448,96 444,136 410,158 378,140 368,108" fill="#191F28"/>
+</g></g></svg>
 <div id="splash-version"></div>
 </div>
-<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2";document.getElementById("splash-version").textContent=APP_VERSION;</script>
+<script>/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.3";document.getElementById("splash-version").textContent=APP_VERSION;</script>
 
 <div class="wrap" id="main-view">
 <header><div><div class="date" id="today"></div><h1 id="title">홈</h1></div></header>
@@ -757,7 +759,7 @@ function sparkSVG(pts,w=120,h=34){
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
    <line x1="0" x2="${w}" y1="${Y(pts[0])}" y2="${Y(pts[0])}" stroke="#48484a" stroke-width="1" stroke-dasharray="3 3"/>
    <polygon points="0,${h} ${line} ${w},${h}" fill="${up?"rgba(48,209,88,.12)":"rgba(255,69,58,.12)"}"/>
-   <polyline points="${line}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+   <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
 
 /* ---- risk index gauge (VIX-based when live) ---- */
@@ -1970,6 +1972,18 @@ const FORMATIONS={
    ["WB",13,66],["CB",38,70],["CB",62,70],["WB",87,66],["GK",50,90]]},
  "5-3-2":{label:"철벽수비",desc:"수비수 5명. 배당·리츠로 현금을 지키는 형.",slots:[
    ["ST",32,11],["ST",68,11],["CM",24,38],["CM",50,44],["CM",76,38],
+   ["WB",10,62],["CB",30,70],["CB",50,73],["CB",70,70],["WB",90,62],["GK",50,90]]},
+ "3-4-3":{label:"닥공",desc:"수비 3명, 공격 3명. 화력 몰빵형.",slots:[
+   ["ST",16,12],["ST",50,9],["ST",84,12],["CAM",14,36],["CM",38,42],["CM",62,42],["CAM",86,36],
+   ["CB",24,68],["CB",50,72],["CB",76,68],["GK",50,90]]},
+ "3-5-2":{label:"중원장악",desc:"미드필더 5명. 빅테크·지수로 중원을 잡는 형.",slots:[
+   ["ST",32,11],["ST",68,11],["CAM",50,26],["CAM",14,38],["CM",34,46],["CM",66,46],["CAM",86,38],
+   ["CB",24,68],["CB",50,72],["CB",76,68],["GK",50,90]]},
+ "4-1-4-1":{label:"역습형",desc:"수비형 미드필더 1명. 한 방을 노리는 형.",slots:[
+   ["ST",50,10],["CAM",14,32],["CAM",38,36],["CAM",62,36],["CAM",86,32],["CM",50,52],
+   ["WB",13,68],["CB",38,72],["CB",62,72],["WB",87,68],["GK",50,90]]},
+ "5-4-1":{label:"극수비",desc:"수비 5명·미드필더 4명. 지키는 데 올인.",slots:[
+   ["ST",50,10],["CAM",14,36],["CM",38,42],["CM",62,42],["CAM",86,36],
    ["WB",10,62],["CB",30,70],["CB",50,73],["CB",70,70],["WB",90,62],["GK",50,90]]}
 };
 const ROLE_KO={ST:"공격수",CAM:"공격형 미드필더",CM:"미드필더",WB:"윙백",CB:"수비수",GK:"골키퍼"};
@@ -1978,15 +1992,11 @@ const REC={NVDA:"ST",TSLA:"ST",AMD:"ST",MU:"ST",SNDK:"ST",COIN:"ST",RKLB:"ST",AS
  PLTR:"CAM",AVGO:"CAM",HOOD:"CAM",GOOGL:"CAM",GOOG:"CAM",AMZN:"CAM",META:"CAM",QQQ:"CAM",NFLX:"CAM",
  AAPL:"CM",MSFT:"CM",VOO:"CM",SPY:"CM",SPYM:"CM",CRM:"CM",ORCL:"CM",TSM:"CM",JEPI:"CM",JEPQ:"CM",
  SCHD:"CB",KO:"CB","BRK.B":"CB",BRK:"CB",PG:"CB",WMT:"CB",MO:"CB",CVX:"CB",WM:"CB",CAT:"CB",
- O:"WB",MAIN:"WB",SGOV:"GK",BIL:"GK",SHY:"GK","현금":"GK",CASH:"GK"};
+ O:"WB",MAIN:"WB",SGOV:"GK",BIL:"GK",SHY:"GK","현금":"GK",CASH:"GK",
+ TLT:"GK",IEF:"GK",GLD:"GK",IAU:"GK",JNJ:"CB",V:"CB",MA:"CB",LMT:"CB",RTX:"CB",XOM:"CB",JPM:"CB",
+ QQQM:"CM",LLY:"CM",UNH:"CM",ASTS:"ST",ARKK:"ST",SOXX:"ST",SMH:"ST",MSTR:"ST",TQQQ:"ST"};
 const recOf=t=>(portfolios[selPort]&&portfolios[selPort].items.find(p=>p.ticker===t)||{}).roleOverride||REC[t]||"CM";
-const CANDIDATES=[
- ["NVDA","NVIDIA"],["TSLA","Tesla"],["PLTR","Palantir"],["AVGO","Broadcom"],["MU","Micron"],["SNDK","SanDisk"],
- ["RKLB","Rocket Lab"],["IONQ","IonQ"],["COIN","Coinbase"],["HOOD","Robinhood"],
- ["AAPL","Apple"],["MSFT","Microsoft"],["GOOGL","Alphabet"],["AMZN","Amazon"],["META","Meta"],
- ["VOO","Vanguard S&P 500"],["QQQ","Invesco QQQ"],["JEPI","JPMorgan Equity Premium"],["JEPQ","JPMorgan Nasdaq Premium"],
- ["SCHD","Schwab Dividend"],["KO","Coca-Cola"],["BRK.B","Berkshire Hathaway"],["O","Realty Income"],["MAIN","Main Street Capital"],
- ["BAC","Bank of America"],["JPM","JPMorgan Chase"],["SGOV","iShares 0-3M Treasury"],["BIL","SPDR 1-3M T-Bill"],["현금","현금"]];
+const CANDIDATES=[["SGOV","iShares 0-3M Treasury"], ["BIL","SPDR 1-3M T-Bill"], ["SHY","iShares 1-3Y Treasury"], ["TLT","iShares 20+Y Treasury"], ["IEF","iShares 7-10Y Treasury"], ["GLD","SPDR Gold"], ["IAU","iShares Gold"], ["현금","현금"], ["SCHD","Schwab Dividend"], ["O","Realty Income"], ["MAIN","Main Street Capital"], ["KO","Coca-Cola"], ["PG","Procter & Gamble"], ["JNJ","Johnson & Johnson"], ["WMT","Walmart"], ["BRK.B","Berkshire Hathaway"], ["V","Visa"], ["MA","Mastercard"], ["CAT","Caterpillar"], ["LMT","Lockheed Martin"], ["RTX","RTX"], ["CVX","Chevron"], ["XOM","Exxon Mobil"], ["JPM","JPMorgan Chase"], ["BAC","Bank of America"], ["VOO","Vanguard S&P 500"], ["SPY","SPDR S&P 500"], ["QQQ","Invesco QQQ"], ["QQQM","Invesco Nasdaq 100"], ["SPYM","SPDR Portfolio S&P 500"], ["AAPL","Apple"], ["MSFT","Microsoft"], ["GOOGL","Alphabet"], ["AMZN","Amazon"], ["META","Meta"], ["AVGO","Broadcom"], ["TSM","TSMC"], ["JEPI","JPMorgan Equity Premium"], ["JEPQ","JPMorgan Nasdaq Premium"], ["LLY","Eli Lilly"], ["UNH","UnitedHealth"], ["NVDA","NVIDIA"], ["TSLA","Tesla"], ["PLTR","Palantir"], ["RKLB","Rocket Lab"], ["ASTS","AST SpaceMobile"], ["IONQ","IonQ"], ["RGTI","Rigetti"], ["ARKK","ARK Innovation"], ["SOXX","iShares Semiconductor"], ["SMH","VanEck Semiconductor"], ["AMD","AMD"], ["MU","Micron"], ["COIN","Coinbase"], ["MSTR","Strategy"], ["HOOD","Robinhood"], ["NFLX","Netflix"], ["TQQQ","ProShares UltraPro QQQ"],["SNDK","SanDisk"],["CRM","Salesforce"]];
 let customTickers=store.get("custom-tickers",[]);
 let selectedTicker=null,lastTap={t:null,time:0},pickerNew=false;
 
@@ -2462,5 +2472,219 @@ document.addEventListener("click",e=>{
 if($("port-view").style.display==="block")decorateFormation();
 })();
 </script>
+
+<style>
+/* ===== v1.3 ===== */
+#splash{background:#F5F6F8;transition:opacity .35s ease}
+#splash svg{width:262px;height:262px;overflow:visible}
+#splash .sp-bars{transform-box:fill-box;transform-origin:50% 100%;animation:spBars .3s cubic-bezier(.22,1,.36,1) both}
+#splash .sp-runner{transform-box:fill-box;animation:spRunner .5s cubic-bezier(.22,1,.36,1) .18s both}
+@keyframes spBars{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+@keyframes spRunner{from{transform:translate(-46px,46px);opacity:0}to{transform:translate(0,0);opacity:1}}
+.icard .pr{font-size:25px;font-weight:800;color:#191F28}
+.icard .pr small{font-size:16px;font-weight:800}
+.icard .nm{font-size:16px}
+.home-weather{margin-top:18px}
+.hw-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.hw-chip{font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 11px}
+.hw-chip.up{background:#E8F7F0;color:#00875A}.hw-chip.down{background:#FDECEC;color:#D92D3A}
+.club-card{background:#fff;border:1px solid #EAECEF;border-radius:20px;padding:17px 18px;margin:14px 0 4px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.club-card .cc-lab{font-size:13px;color:#8B95A1;font-weight:700}
+.club-card .cc-total{font-size:31px;font-weight:800;letter-spacing:-.02em;color:#191F28;margin-top:2px;font-variant-numeric:tabular-nums}
+.club-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.club-grid div{background:#F5F6F8;border-radius:14px;padding:11px 13px}
+.club-grid .cg-lab{font-size:12px;color:#8B95A1;font-weight:700}
+.club-grid .cg-val{font-size:18px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.cg-val.pos{color:#00A86B}.cg-val.neg{color:#F04452}
+.set-group{margin-top:22px}
+.set-group h3{font-size:13px;color:#8B95A1;font-weight:800;margin:0 4px 8px}
+.set-list{background:#fff;border:1px solid #EAECEF;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.set-row{display:flex;align-items:center;justify-content:space-between;width:100%;background:#fff;border:0;border-bottom:1px solid #F0F2F5;font:inherit;font-size:16px;font-weight:600;color:#191F28;padding:16px;cursor:pointer;text-align:left}
+.set-row:last-child{border-bottom:0}
+.set-row span{color:#B0B8C1;font-size:19px}
+.more-sub{display:none;animation:subIn .28s cubic-bezier(.22,1,.36,1)}
+.more-sub.on{display:block}
+@keyframes subIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.more-back{background:none;border:0;font:inherit;font-size:16px;font-weight:700;color:#2F80ED;cursor:pointer;padding:8px 0}
+section.tab.on{animation:tabFade .18s ease}
+@keyframes tabFade{from{opacity:0}to{opacity:1}}
+nav button .ic{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+nav button.bounce .ic{animation:iconBounce .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes iconBounce{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+button:active,.icard:active,.person:active,.port-card:active,.set-row:active{transform:scale(.97)}
+.gauge i{transition:width .7s cubic-bezier(.22,1,.36,1)}
+.donut{animation:donutIn .7s cubic-bezier(.22,1,.36,1)}
+@keyframes donutIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.sec-chip{display:inline-block;background:#F5F6F8;border:1px solid #EAECEF;border-radius:999px;font-size:12px;font-weight:700;color:#4E5968;padding:6px 10px;margin:0 6px 7px 0}
+.chg-badge{font-size:11px;font-weight:800;border-radius:5px;padding:2px 6px;margin-left:6px}
+.chg-신규{background:#EAF2FE;color:#1B64C8}.chg-증가{background:#E8F7F0;color:#00875A}.chg-감소{background:#FDECEC;color:#D92D3A}
+</style>
+<script>
+/* ===== v1.3 layer ===== */
+(function(){
+"use strict";
+/* --- home weather & condition --- */
+const hw=document.createElement("div");hw.className="home-weather";
+hw.innerHTML='<h2 style="margin-top:4px">오늘의 경기장 날씨 & 선수 컨디션</h2><div class="sub" id="hw-sub"></div><div class="hw-chips" id="hw-chips"></div>';
+$("index-cards").after(hw);
+function renderHomeWeather(){
+  const vix=(LIVE.quotes["^VIX"]||{}).price||14.82;
+  const tnx=(LIVE.quotes["^TNX"]||{}).price, fx=(LIVE.quotes["KRW=X"]||{}).price;
+  $("hw-sub").textContent="VIX "+fmt(vix,1)+(tnx?" · 미 10년물 "+fmt(tnx)+"%":" · 미 10년물 샘플")+(fx?" · 환율 "+Math.round(fx).toLocaleString("ko-KR")+"원":"");
+  let up,down;
+  if(vix>=25){up=["채권·금 컨디션 ↑","필수소비재 컨디션 ↑"];down=["고베타 성장주 압박 ↓","우주·양자 압박 ↓"]}
+  else if(vix>=20){up=["배당·가치 컨디션 ↑","현금(GK) 컨디션 ↑"];down=["고밸류 성장주 압박 ↓"]}
+  else{up=["빅테크·리츠 컨디션 ↑","AI·반도체 컨디션 ↑"];down=["현금 기회비용 압박 ↓"]}
+  if(tnx&&tnx>=4.8)down.push("리츠·배당 금리 압박 ↓");
+  $("hw-chips").innerHTML=up.map(x=>'<span class="hw-chip up">'+x+'</span>').join("")+down.map(x=>'<span class="hw-chip down">'+x+'</span>').join("");
+}
+renderHomeWeather();
+const _ri=renderIndex;renderIndex=function(){_ri();renderHomeWeather()};
+
+/* --- club value header --- */
+const club=document.createElement("div");club.className="club-card";club.id="club-card";
+club.innerHTML='<div class="cc-lab">구단 총 가치</div><div class="cc-total" id="cc-total">0원</div>'+
+ '<div class="club-grid"><div><div class="cg-lab">총 수익률</div><div class="cg-val" id="cc-ret">—</div></div>'+
+ '<div><div class="cg-lab">월 예상 배당금</div><div class="cg-val" id="cc-div">0원</div></div></div>';
+const assetTab=$("tab-asset");assetTab.insertBefore(club,assetTab.firstChild);
+function renderClub(){
+  const items=combinedItems(),total=items.reduce((s,p)=>s+(+p.amount||0),0);
+  const cost=items.reduce((s,p)=>s+(p.hasCost?p.cost:0),0);
+  const hasCost=items.some(p=>p.hasCost)&&cost>0;
+  const monthly=items.reduce((s,p)=>s+(+p.amount||0)*(DIVY[p.ticker]||0)/100/12,0);
+  $("cc-total").textContent=won(total);
+  const ret=$("cc-ret");
+  if(hasCost){const r=(total-cost)/cost*100;ret.textContent=(r>=0?"+":"")+fmt(r,1)+"%";ret.className="cg-val "+(r>=0?"pos":"neg")}
+  else{ret.textContent="—";ret.className="cg-val"}
+  $("cc-div").textContent=won(monthly);
+  club.style.display="block";
+}
+const _ra=renderAsset;renderAsset=function(){_ra();renderClub()};
+renderClub();
+
+/* --- rich: add 4 managers (web-checked 13F, labeled) --- */
+const EXTRA=[
+ {name:"레이 달리오",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Ray_Dalio_2018.jpg?width=200",sub:"브리지워터 · 2025 Q3 13F",init:"달",rule:"올웨더 분산, 경제 기계처럼 나눠 담는다",style:"올웨더 분산형",holds:[
+  ["IVV","iShares S&P 500",10.6,null,"증가"],["SPY","SPDR S&P 500",6.7,null,"감소"],["GOOGL","Alphabet",2.5,null,"감소"],
+  ["MSFT","Microsoft",2.2,null,"감소"],["CRM","Salesforce",1.9,null,"증가"],["NVDA","NVIDIA",1.8,null,"감소"],
+  ["LRCX","Lam Research",1.8,null,"증가"],["ADBE","Adobe",1.7,null,"증가"],["GEV","GE Vernova",1.6,null,"감소"],["UBER","Uber",1.4,null,"감소"],["기타","그 외 13F 종목",65.8,null,""]]},
+ {name:"켄 그리핀",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Ken_Griffin_2011.jpg?width=200",sub:"시타델 · 2025 Q4 13F (주식 기준)",init:"그",rule:"멀티전략·마켓메이킹, 수천 종목 분산",style:"멀티전략 분산형",note:"옵션 명목금액이 큰 13F라 주식 포지션 기준으로만 표시합니다. 실제 방향성 베팅으로 읽으면 안 됩니다.",holds:[
+  ["NVDA","NVIDIA",2.8,null,"증가"],["AMZN","Amazon",2.3,null,"증가"],["DIA","SPDR Dow Jones ETF",1.6,null,"증가"],
+  ["V","Visa",1.1,null,"증가"],["MSFT","Microsoft",1.1,null,"감소"],["AAPL","Apple",1.0,null,"증가"],
+  ["GOOGL","Alphabet",0.6,null,"증가"],["TSM","TSMC",0.6,null,"증가"],["MU","Micron",0.6,null,"증가"],["MS","Morgan Stanley",0.6,null,"증가"],["기타","그 외 13F 종목",87.7,null,""]]},
+ {name:"짐 사이먼스",img:"https://commons.wikimedia.org/wiki/Special:FilePath/Jim_Simons_at_MSRI.jpg?width=200",sub:"르네상스 · 2025 Q4 13F",init:"사",rule:"수학 모델로 작은 우위를 수천 번 반복",style:"퀀트 분산형",note:"메달리온 펀드는 13F에 안 나옵니다. 외부 펀드 주식만 표시합니다.",holds:[
+  ["PLTR","Palantir",2.4,null,"증가"],["UTHR","United Therapeutics",1.4,null,"감소"],["MU","Micron",1.3,null,"증가"],
+  ["KGC","Kinross Gold",1.1,null,"감소"],["VRSN","VeriSign",1.0,null,"감소"],["NFLX","Netflix",1.0,null,"증가"],
+  ["TSLA","Tesla",1.0,null,"증가"],["EXEL","Exelixis",0.9,null,"감소"],["COST","Costco",0.9,null,"증가"],["CVNA","Carvana",0.9,null,"증가"],["기타","그 외 13F 종목",88.1,null,""]]},
+ {name:"데이비드 테퍼",img:"",sub:"아팔루사 · 2026 Q3 13F",init:"테",rule:"위기 때 싸게 사서 크게, 이벤트 드리븐",style:"역발상 집중형",holds:[
+  ["MU","Micron",17.6,null,"증가"],["AMZN","Amazon",14.7,null,"감소"],["TSM","TSMC",9.5,null,"감소"],
+  ["SPCX","SpaceX",7.4,null,"증가"],["UBER","Uber",6.6,null,"감소"],["NVDA","NVIDIA",6.0,null,"증가"],
+  ["BABA","Alibaba",2.6,null,"감소"],["기타","그 외 13F 종목",35.6,null,""]]},
+ {name:"세스 클라먼",img:"",sub:"바우포스트 · 2026 Q3 13F",init:"클",rule:"안전마진 최우선, 현금 들고 기다린다",style:"안전마진 수비형",holds:[
+  ["AMZN","Amazon",18.5,null,""],["ELV","Elevance Health",9.8,null,""],["QSR","Restaurant Brands",9.5,null,""],
+  ["GPC","Genuine Parts",7.7,null,"증가"],["FERG","Ferguson",6.9,null,"증가"],["GOOG","Alphabet C",6.4,null,"감소"],
+  ["기타","그 외 13F 종목",41.2,null,""]]}];
+EXTRA.forEach(x=>{if(!RICH.some(r=>r.name===x.name))RICH.push(x)});
+$("rich").innerHTML=RICH.map((p,i)=>
+ '<div class="person" data-i="'+i+'"><div class="avatar"><span class="init">'+p.init+'</span>'+
+ (p.img?'<img src="'+p.img+'" alt="'+p.name+'" loading="lazy" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">':"")+
+ '</div><div class="pn">'+p.name+'</div><div class="ps">'+p.sub+'</div></div>').join("");
+const SECMAP={AAPL:"IT",MSFT:"IT",GOOGL:"IT",GOOG:"IT",META:"IT",NVDA:"반도체",AVGO:"반도체",TSM:"반도체",MU:"반도체",AMD:"반도체",LRCX:"반도체",AMZN:"소비",TSLA:"소비",NFLX:"소비",UBER:"소비",BABA:"소비",KO:"필수소비",WMT:"필수소비",PG:"필수소비",COST:"필수소비",CVX:"에너지",XOM:"에너지",BAC:"금융",JPM:"금융",AXP:"금융",V:"금융",MA:"금융",BRK:"금융","BRK.B":"금융",O:"리츠",MAIN:"금융",SCHD:"ETF",VOO:"ETF",SPY:"ETF",IVV:"ETF",QQQ:"ETF",DIA:"ETF",JEPI:"ETF",JEPQ:"ETF",SPCX:"우주",PLTR:"IT",CRM:"IT",ADBE:"IT",GEV:"산업",CAT:"산업",LMT:"방산",RTX:"방산",LLY:"헬스케어",UNH:"헬스케어",JNJ:"헬스케어",ELV:"헬스케어",UTHR:"헬스케어",EXEL:"헬스케어",QSR:"소비",GPC:"소비",FERG:"산업",KGC:"원자재",VRSN:"IT",CVNA:"소비",MS:"금융",기타:"기타"};
+$("rich").addEventListener("click",e=>{
+  const el=e.target.closest(".person");if(!el)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const p=RICH[+el.dataset.i],holds=p.holds.slice(0,10);
+  const sec={};p.holds.forEach(h=>{const k=SECMAP[h[0]]||"기타";sec[k]=(sec[k]||0)+(h[2]||0)});
+  const secHTML=Object.entries(sec).sort((a,b)=>b[1]-a[1]).slice(0,6)
+    .map(([k,v])=>'<span class="sec-chip">'+k+" "+fmt(v,1)+"%</span>").join("");
+  openSheet('<div style="display:flex;align-items:center;gap:14px">'+
+   '<div class="avatar" style="margin:0;width:64px;height:64px"><span class="init">'+p.init+'</span>'+
+   (p.img?'<img src="'+p.img+'" alt="'+p.name+'" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">':"")+'</div>'+
+   '<div><div style="font-size:21px;font-weight:800">'+p.name+'</div><div class="sub">'+p.sub+'</div>'+
+   '<span class="style-badge" style="margin-top:6px;display:inline-block">'+(p.style||"")+'</span></div></div>'+
+   '<p class="sub" style="margin-top:12px">'+p.rule+'</p>'+
+   '<div style="margin-top:10px">'+secHTML+'</div>'+
+   '<div class="hold" style="color:var(--sub);font-size:13px;margin-top:8px"><span class="ht">종목</span><span class="hn"></span><span class="hw">비중</span><span class="ha">평단·변동</span></div>'+
+   holds.map(h=>'<div class="hold"><span class="ht">'+h[0]+'</span><span class="hn">'+h[1]+'</span>'+
+    '<span class="hw">'+(h[2]?fmt(h[2],1)+"%":"—")+'</span>'+
+    '<span class="ha">'+(h[3]?"$"+fmt(h[3],0):"")+(h[4]?'<span class="chg-badge chg-'+h[4]+'">'+h[4]+'</span>':"")+'</span></div>'+
+    (h[2]?'<div class="wbar"><i style="width:'+Math.min(100,h[2]*3.2)+'%"></i></div>':"")).join("")+
+   '<details class="basis"><summary>ⓘ 산출 기준 보기</summary>'+
+   '<p>13F 공시 비중 기준(기타 포함 100%). 평단은 분기별 수량 변화 × 분기 평균 주가 가중평균 추정치이며, 추정 불가 종목은 생략했습니다. 변동은 직전 분기 대비 수량 변화입니다.</p>'+
+   (p.note?'<p>'+p.note+'</p>':"")+'</details>');
+},true);
+
+/* --- more: settings structure --- */
+(function(){
+  const tab=$("tab-more");
+  const calc=$("more-calc"),masters=$("more-masters"),check=$("more-check"),fh=$("finnhub-card");
+  /* split calc into fair-value vs graham/peg/dcf by h2 */
+  const fair=document.createElement("div"),tools=document.createElement("div");
+  let cur=fair;
+  [...calc.childNodes].forEach(n=>{
+    if(n.nodeType===1&&n.tagName==="H2"&&/그레이엄/.test(n.textContent))cur=tools;
+    cur.appendChild(n);
+  });
+  const subs={fair:{t:"적정가·안전마진 계산기",el:fair},
+              tools:{t:"그레이엄·PEG·DCF 계산기",el:tools},
+              check:{t:"12개 종목 체크리스트",el:check},
+              masters:{t:"거장의 투자 기준",el:masters},
+              fh:{t:"실시간 시세 API 키 (Finnhub)",el:fh}};
+  tab.querySelectorAll(".menu-row").forEach(r=>r.remove());
+  const home=document.createElement("div");home.id="more-home";
+  home.innerHTML=
+   '<div class="set-group"><h3>도구</h3><div class="set-list">'+
+   '<button class="set-row" data-sub="fair">적정가·안전마진 계산기<span>›</span></button>'+
+   '<button class="set-row" data-sub="tools">그레이엄·PEG·DCF 계산기<span>›</span></button>'+
+   '<button class="set-row" data-sub="check">12개 종목 체크리스트<span>›</span></button></div></div>'+
+   '<div class="set-group"><h3>공부</h3><div class="set-list">'+
+   '<button class="set-row" data-sub="masters">거장의 투자 기준<span>›</span></button></div></div>'+
+   '<div class="set-group"><h3>설정</h3><div class="set-list">'+
+   '<button class="set-row" data-sub="fh">실시간 시세 API 키 (Finnhub)<span>›</span></button></div></div>';
+  tab.appendChild(home);
+  Object.entries(subs).forEach(([k,v])=>{
+    const wrap=document.createElement("div");wrap.className="more-sub";wrap.id="sub-"+k;
+    wrap.innerHTML='<button class="more-back">‹ 더보기</button><h2 style="margin-top:6px">'+v.t+'</h2>';
+    wrap.appendChild(v.el);tab.appendChild(wrap);
+    wrap.querySelector(".more-back").addEventListener("click",()=>{
+      wrap.classList.remove("on");home.style.display="block";window.scrollTo(0,0)});
+  });
+  calc.remove();
+  home.addEventListener("click",e=>{
+    const b=e.target.closest("[data-sub]");if(!b)return;
+    home.style.display="none";
+    tab.querySelectorAll(".more-sub").forEach(x=>x.classList.toggle("on",x.id==="sub-"+b.dataset.sub));
+    window.scrollTo(0,0);
+  });
+})();
+
+/* --- motion: tab bounce + sheet swipe down --- */
+$("tabbar").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  b.classList.remove("bounce");void b.offsetWidth;b.classList.add("bounce");
+});
+(function(){
+  const sheet=$("sheet");let startY=null,dy=0;
+  sheet.addEventListener("pointerdown",e=>{
+    if(sheet.scrollTop>4)return;
+    if(e.target.closest("input,select,textarea,button"))return;
+    startY=e.clientY;dy=0;
+  });
+  sheet.addEventListener("pointermove",e=>{
+    if(startY==null)return;dy=e.clientY-startY;
+    if(dy>0)sheet.style.transform="translateY("+dy+"px)";
+  });
+  const end=()=>{
+    if(startY==null)return;
+    sheet.style.transform="";
+    if(dy>90)closeSheet();
+    startY=null;dy=0;
+  };
+  sheet.addEventListener("pointerup",end);
+  sheet.addEventListener("pointercancel",end);
+})();
+})();
+</script>
+
 </body>
 </html>
