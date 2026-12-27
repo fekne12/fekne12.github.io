@@ -839,6 +839,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .slot.cash-cover .jersey{opacity:.92;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 .slot.cash-cover .s-lab{color:#FFE9A8}
 .tool-btn.danger{color:#FF8A94;border-color:rgba(240,68,82,.45)}
+.aw-list.many .aw-row{padding:2.5px 0;font-size:12.5px}
 .watch-price .weight-neutral{color:#8B95A1!important;font-weight:700}
 .guide-edit-note{margin-top:10px;background:rgba(0,200,117,.12);border:1px solid rgba(0,200,117,.35);
  color:#D7F5E8;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.55}
@@ -1074,7 +1075,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.2";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v4.3";document.getElementById("splash-version").textContent=APP_VERSION;
 ;
 
 "use strict";
@@ -2640,7 +2641,7 @@ window.renderFormation=function(){
     <button class="tool-btn danger" id="port-reset">초기화</button>
     <button class="tool-btn" id="port-delete">삭제</button>
    </div></div>
-   ${p.name==="가이드 포트"?'<div class="guide-edit-note">가이드로 짠 포트예요. 마음에 안 들면 유니폼을 눌러 비중·역할을 바꾸고, ✕로 빼고, 아래 종목 패널에서 추가하세요. 전부 비우려면 위 <b>초기화</b>를 누르면 됩니다.</div>':""}
+   ${(p.guide||p.name==="가이드 포트")?'<div class="guide-edit-note">가이드로 짠 포트예요. 마음에 안 들면 유니폼을 눌러 비중·역할을 바꾸고, ✕로 빼고, 아래 종목 패널에서 추가하세요. 전부 비우려면 위 <b>초기화</b>를 누르면 됩니다.</div>':""}
    <div class="pitch2" id="pitch2">
     <div class="pl pl-outer"></div><div class="pl pl-half"></div><div class="pl pl-circle"></div>
     <div class="pl pl-box-t"></div><div class="pl pl-box-b"></div>
@@ -4125,6 +4126,24 @@ if(assetTab&&club){
     });
     if(migrated)savePorts();
   }catch(e){}
+  /* v4.3 스쿼드 정리: 가이드 포트가 결국 내 스쿼드가 되게 하나로 합치고,
+     빈 스쿼드 중복(내 스쿼드/새 스쿼드 0원)은 제거한다. 한 번만 실행. */
+  try{
+    if(!store.get("squad-cleanup-v43",false)){
+      store.set("squad-cleanup-v43",true);
+      var guide=portfolios.find(function(p){return p.name==="가이드 포트"&&p.items&&p.items.length});
+      var mine=portfolios.find(function(p){return p.name==="내 스쿼드"&&p.items&&p.items.length});
+      if(guide&&!mine){guide.name="내 스쿼드";guide.guide=true}
+      var hasItems=portfolios.some(function(p){return p.items&&p.items.length});
+      if(hasItems){
+        for(var i=portfolios.length-1;i>=0;i--)
+          if(!portfolios[i].items||!portfolios[i].items.length)portfolios.splice(i,1);
+      }
+      var sel=guide?portfolios.indexOf(guide):portfolios.findIndex(function(p){return p.items&&p.items.length});
+      if(sel>=0){selPort=sel;portfolios[sel].on=true;store.set("selPort",selPort)}
+      savePorts();
+    }
+  }catch(e){}
   function startGuide(){
     var step=0,answers=[];
     function renderStep(){
@@ -4172,7 +4191,10 @@ if(assetTab&&club){
        '<button class="guide-opt" id="guide-retry" style="text-align:center">다시 하기</button>');
       $("guide-retry").addEventListener("click",startGuide);
       $("guide-make").addEventListener("click",function(){
-        portfolios.push({name:"가이드 포트",on:true,formation:plan.formation,
+        for(var i=portfolios.length-1;i>=0;i--)
+          if(!portfolios[i].items||!portfolios[i].items.length)portfolios.splice(i,1);
+        var taken=portfolios.some(function(p){return p.name==="내 스쿼드"});
+        portfolios.push({name:taken?"내 스쿼드 2":"내 스쿼드",guide:true,on:true,formation:plan.formation,
           items:plan.items.map(function(it,i){
             var amount=Math.round(total*it[1]/100);
             return {ticker:it[0],target:it[1],amount:amount,cost:amount,slot:i,roleOverride:it[3]}})});
@@ -4305,14 +4327,15 @@ if(assetTab&&club){
          '" stroke-width="17" stroke-dasharray="'+Math.max(dash-2,0)+' '+(C-dash+2)+
          '" stroke-dashoffset="'+off+'" transform="rotate(-90 66 66)"/>';
       }).join("");
-      var legend=items.slice(0,5).map(function(it,i){
+      /* 종목 수가 적으면(11개 이하, 포메이션 한 팀) 기타로 묶지 않고 티커를 전부 표시한다 */
+      var legend=items.slice(0,11).map(function(it,i){
         return {tk:it.ticker,pct:it.amount/total*100,col:PAL[i%PAL.length]}});
-      if(items.length>5)legend.push({tk:"기타 "+(items.length-5)+"종목",
-        pct:items.slice(5).reduce(function(a,x){return a+x.amount},0)/total*100,col:"#8B95A1"});
+      if(items.length>11)legend.push({tk:"기타 "+(items.length-11)+"종목",
+        pct:items.slice(11).reduce(function(a,x){return a+x.amount},0)/total*100,col:"#8B95A1"});
       td.innerHTML='<div class="aw-flex"><div class="aw-donut">'+
        '<svg viewBox="0 0 132 132" width="132" height="132">'+circles+'</svg>'+
        '<div class="dc">'+(store.get("hide-amount",false)?"*".repeat(won(total).length):won(total))+'</div></div>'+
-       '<div class="aw-list">'+legend.map(function(it){
+       '<div class="aw-list'+(legend.length>8?' many':'')+'">'+legend.map(function(it){
          return '<div class="aw-row"><i style="background:'+it.col+'"></i>'+
           '<span class="aw-tk">'+esc(it.tk)+'</span>'+
           '<span class="aw-pct">'+fmt(it.pct,1)+'%</span></div>'}).join("")+
