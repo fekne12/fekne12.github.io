@@ -53,10 +53,10 @@ h2{font-size:22px;font-weight:700;margin:30px 0 10px;letter-spacing:-.01em}
 /* rich portfolios */
 .rich{display:flex;gap:18px;overflow-x:auto;margin:6px -20px 0;padding:4px 20px;scrollbar-width:none}
 .rich::-webkit-scrollbar{display:none}
-.person{flex:none;text-align:center;cursor:pointer;width:76px}
+.person{flex:none;text-align:center;cursor:pointer;width:84px}
 .avatar{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);background:#232326;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--gold);margin:0 auto}
-.person .pn{font-size:14px;margin-top:7px;white-space:nowrap}
-.person .ps{color:var(--sub);font-size:12px;white-space:nowrap}
+.person .pn{font-size:13.5px;margin-top:7px;line-height:1.25;word-break:keep-all}
+.person .ps{color:var(--sub);font-size:11.5px;line-height:1.25;word-break:keep-all}
 .detail{display:none;padding:6px 0 16px}.detail.open{display:block}
 .detail p{margin:9px 0}.detail ul{margin:8px 0 8px 20px}.detail li{margin:5px 0}
 .warn{color:var(--red);font-weight:600}
@@ -149,9 +149,9 @@ section.tab{display:none}section.tab.on{display:block}
 #splash .sname{font-size:26px;font-weight:700;letter-spacing:-.02em}
 #splash .ssub{color:#98989f;font-size:15px;font-weight:500;margin-top:-14px}
 
-.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;position:relative;z-index:1}
 .avatar{overflow:hidden;position:relative}
-.avatar .init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.avatar .init{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:0}
 .asset-total{font-size:40px;font-weight:700;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
 .asset-profit{font-size:16px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
 .port-toggles{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
@@ -599,7 +599,7 @@ const RICH=[
  {name:"피터 린치",sub:"마젤란",init:"린",rule:"아는 것에 투자, PEG 1 아래 성장주",holds:[
   ["—","현재 운용 포트폴리오 없음",0,null]]}];
 $("rich").innerHTML=RICH.map((p,i)=>`
- <div class="person" data-i="${i}"><div class="avatar"><span class="init">${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">`:""}</div>
+ <div class="person" data-i="${i}"><div class="avatar"><span class="init">${p.init}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`:""}</div>
  <div class="pn">${p.name}</div><div class="ps">${p.sub}</div></div>`).join("");
 $("rich").addEventListener("click",e=>{
   const el=e.target.closest(".person");if(!el)return;
