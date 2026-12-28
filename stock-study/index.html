@@ -275,6 +275,7 @@ nav button.on{color:#fff}
 .coach{background:#141416;border:1px solid #2c2c2e;border-radius:16px;padding:15px 16px;margin-top:16px;font-size:14.5px;line-height:1.5}
 .coach b{color:#ffd60a}
 .form-title{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.form-code-badge{display:inline-block;vertical-align:3px;margin-left:4px;background:#1E2126;border:1px solid #262930;color:#8B95A1;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 8px;font-variant-numeric:tabular-nums}
 .fab-add{display:flex;align-items:center;gap:8px;background:#17191D;color:#000;border:0;border-radius:999px;font:inherit;font-weight:700;padding:10px 16px;cursor:pointer;margin-top:14px}
 .fab-add svg{width:17px;height:17px;fill:none;stroke:#000;stroke-width:2;stroke-linecap:round}
 details.basis{margin-top:14px}details.basis summary{color:var(--sub);font-size:13.5px;font-weight:600;cursor:pointer;list-style:none}
@@ -368,8 +369,8 @@ th,td{border-bottom-color:#262930}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
 .form-card{background:#17191D;border:1px solid #262930;border-radius:20px;padding:14px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.04);transition:transform .15s cubic-bezier(.2,.8,.2,1)}
 .form-card:active{transform:scale(.97)}
-.form-card .fc-code{font-size:19px;font-weight:800;color:#FFFFFF}
-.form-card .fc-name{font-size:13px;font-weight:700;color:#3182F6;margin-top:1px}
+.form-card .fc-code{display:inline-block;margin-top:5px;background:#1E2126;border:1px solid #262930;color:#8B95A1;font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.form-card .fc-name{font-size:18px;font-weight:800;color:#FFFFFF;letter-spacing:-.02em}
 .form-card .fc-desc{font-size:12px;color:#8B95A1;line-height:1.45;margin-top:6px;min-height:34px}
 .mini-pitch{position:relative;height:104px;border-radius:12px;margin-top:10px;overflow:hidden;
  background:linear-gradient(180deg,#14171D,#0E1014);border:1px solid #262930}
@@ -379,7 +380,7 @@ th,td{border-bottom-color:#262930}
 .mini-dot.gk{border-color:#FFD60A}
 
 /* top-down pitch */
-.builder-head{display:block}.builder-head .sub{white-space:nowrap;font-size:12.5px}
+.builder-head{display:block}.builder-head .sub{white-space:normal;font-size:12.5px;line-height:1.5;word-break:keep-all}
 .builder-tools{display:flex;gap:6px;margin-top:10px}.builder-tools .tool-btn{flex:1}
 .tool-btn{background:#17191D;border:1px solid #262930;color:#B0B8C1;border-radius:999px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;cursor:pointer}
 .pitch2{position:relative;height:505px;border-radius:20px;margin-top:14px;overflow:hidden;
@@ -417,24 +418,11 @@ th,td{border-bottom-color:#262930}
 /* stock panel */
 .panel-card{background:#17191D;border:1px solid #262930;border-radius:20px;padding:15px 16px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .panel-card h3{font-size:16px;font-weight:800}
-.stock-search{margin-top:11px}
-.stock-list{margin-top:8px}
-.stock-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #262930;cursor:pointer;user-select:none;-webkit-user-select:none}
-.stock-row:last-child{border-bottom:0}
-.stock-row.sel{background:rgba(49,130,246,.16);border-radius:12px;padding-left:8px;padding-right:8px}
-.stock-row.in-squad{opacity:.45}
-.tk-badge{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
-.stock-row .sr-main{flex:1;min-width:0}
-.stock-row .sr-tk{font-weight:800;font-size:15px;color:#FFFFFF}
-.stock-row .sr-nm{color:#8B95A1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-add{width:100%;margin-top:12px;border:0;border-radius:14px;background:#FFFFFF;color:#0D0E10;font:inherit;font-weight:800;padding:14px;cursor:pointer}
+.panel-add:active{transform:scale(.98)}
 .rec-badge{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:5px 9px;background:#1E2126;color:#B0B8C1}
 .rec-badge.FW{background:rgba(240,68,82,.16);color:#FF8A94}.rec-badge.MF{background:rgba(49,130,246,.16);color:#6BA8FF}
 .rec-badge.DF{background:rgba(74,222,128,.14);color:#4ADE80}.rec-badge.GK{background:rgba(255,214,10,.14);color:#FFD60A}
-.drag-handle{flex:none;color:#B0B8C1;font-size:17px;padding:8px 4px;touch-action:none;cursor:grab}
-.drag-ghost{position:fixed;z-index:99;pointer-events:none;background:#2A2E35;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:8px 13px;transform:translate(-50%,-130%);box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.custom-row{display:flex;gap:8px;margin-top:11px}
-.custom-row input{flex:1;text-transform:uppercase}
-.custom-row button{flex:none;background:#2A2E35;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
 .warn-list{margin-top:10px}
 .warn-item{background:rgba(255,214,10,.10);border:1px solid rgba(255,214,10,.35);color:#FFD60A;border-radius:13px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:8px;line-height:1.45}
 .edit-weight{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -612,7 +600,7 @@ body,input,button,select{font-variant-numeric:tabular-nums}
 
 /* Domino reference: quick menu, holdings list, watch tab */
 nav#tabbar button{flex:1;min-width:0}
-.quick-menu{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.quick-menu{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
 .quick-menu button{border:0;background:#0D0E10;color:#D1D6DB;border-radius:13px;padding:11px 2px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .quick-menu button:active{background:#262930}
 .holdings-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
@@ -647,7 +635,7 @@ button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
 .club-card .cc-total{font-size:32px}
 #cc-line{font-size:14px;font-weight:700;margin-top:4px}
 #cc-line .sub{font-weight:600}
-.quick-menu{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.quick-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .quick-menu button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 2px!important;min-width:0;width:100%}
 .quick-menu svg{width:20px;height:20px;fill:none;stroke:#D1D6DB;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #port-cards,#new-port{display:none!important}
@@ -705,17 +693,28 @@ nav#tabbar button.on{color:#FFFFFF}
 section.tab.on{animation:tabFade .2s cubic-bezier(.22,1,.36,1) both}
 button,.watch-row,.scout-card,.port-card,.icard,.set-row{transition:transform .15s cubic-bezier(.22,1,.36,1),background .2s cubic-bezier(.22,1,.36,1),color .2s cubic-bezier(.22,1,.36,1)}
 button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
-#splash{position:fixed;inset:0;background:#0D0E10;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
-#splash.hide{opacity:0;transform:scale(1.04);pointer-events:none}
-.sp-glow{position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(0,200,117,.6),rgba(0,200,117,0) 65%);opacity:.12;filter:blur(12px);pointer-events:none}
-.sp-symbol{width:84px;height:84px;border-radius:22px;animation:spIn .4s cubic-bezier(.22,1,.36,1) both}
-.sp-word{position:relative;overflow:hidden;font-size:26px;font-weight:800;letter-spacing:.18em;text-indent:.18em;color:#FFFFFF;animation:spIn .4s .08s cubic-bezier(.22,1,.36,1) both}
-.sp-word::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-120%);animation:spShine .7s .3s cubic-bezier(.22,1,.36,1) both}
-.sp-bar{width:120px;height:2px;border-radius:2px;background:#262930;overflow:hidden}
-.sp-bar i{display:block;height:100%;width:40%;border-radius:2px;background:#00C875;animation:spBar .9s cubic-bezier(.22,1,.36,1) both}
+#splash{position:fixed;inset:0;background:#0D0E10;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1),filter .4s cubic-bezier(.22,1,.36,1)}
+#splash.hide{opacity:0;transform:scale(1.03);filter:blur(4px);pointer-events:none}
+.sp-grid{position:absolute;inset:0;width:100%;height:100%;opacity:.07;pointer-events:none}
+.sp-grid path,.sp-grid circle,.sp-grid rect{fill:none;stroke:#FFFFFF;stroke-width:1;stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw .6s cubic-bezier(.22,1,.36,1) forwards}
+.sp-grid .d1{animation-delay:.06s}.sp-grid .d2{animation-delay:.12s}.sp-grid .d3{animation-delay:.18s}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+.sp-main{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-18px)}
+.sp-symbol-wrap{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center;animation:spIn .45s cubic-bezier(.22,1,.36,1) both}
+.sp-ring{position:absolute;inset:0;width:104px;height:104px;animation:spRing 9s linear infinite;opacity:.82}
+@keyframes spRing{to{transform:rotate(360deg)}}
+.sp-tagline{margin-top:10px;font-size:13px;font-weight:600;color:#8B95A1;letter-spacing:.02em;animation:spIn .45s .22s cubic-bezier(.22,1,.36,1) both}
+.sp-load{position:absolute;left:0;right:0;bottom:calc(42px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:9px}
+.sp-status{font-size:12px;font-weight:600;color:#8B95A1;letter-spacing:.01em}
+.sp-symbol{width:76px;height:76px;display:block}
+.sp-word{position:relative;overflow:hidden;margin-top:22px;font-size:27px;font-weight:800;letter-spacing:.22em;text-indent:.22em;color:#FFFFFF;animation:spIn .45s .1s cubic-bezier(.22,1,.36,1) both}
+.sp-word::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.42) 50%,transparent 65%);transform:translateX(-120%);animation:spShine .75s .38s cubic-bezier(.22,1,.36,1) both}
+.sp-bar{width:148px;height:1.5px;border-radius:2px;background:#262930;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;border-radius:2px;background:#FFFFFF;animation:spBar .95s cubic-bezier(.22,1,.36,1) forwards;transition:width .28s cubic-bezier(.22,1,.36,1)}
+#splash.ready .sp-bar i{animation:none;width:100%}
 @keyframes spIn{from{opacity:0;filter:blur(6px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
 @keyframes spShine{to{transform:translateX(120%)}}
-@keyframes spBar{from{transform:translateX(-110%)}to{transform:translateX(310%)}}
+@keyframes spBar{from{width:4%}to{width:82%}}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:rgba(38,41,48,.96);color:#FFFFFF;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .25s cubic-bezier(.22,1,.36,1);z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;max-width:92vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .spark-wrap{position:relative;display:block}
@@ -737,6 +736,8 @@ button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
 .ind-row button{border:1px solid #262930;background:#17191D;color:#B0B8C1;border-radius:999px;padding:7px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
 .ind-row button.on{background:#FFFFFF;color:#0D0E10;border-color:#FFFFFF}
 .ind-val{margin-left:auto;font-size:12.5px;font-weight:700;color:#8B95A1;font-variant-numeric:tabular-nums}
+#d-bb{margin-top:8px;font-size:12.5px;font-weight:700;color:#8B95A1;font-variant-numeric:tabular-nums;line-height:1.5}
+#d-bb:empty{display:none}
 .bt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .bt-stats div{background:#17191D;border:1px solid #262930;border-radius:14px;padding:11px 8px;text-align:center}
 .bt-stats .bl{font-size:11px;color:#8B95A1;font-weight:700}
@@ -922,9 +923,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .fx-tape{overflow:hidden;background:#17191D;border:1px solid #262930;border-radius:999px;
  margin:12px 0;padding:9px 0;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.fx-track{display:inline-flex;gap:34px;padding-right:34px;animation:fxScroll 42s linear infinite;will-change:transform}
-.fx-tape:active .fx-track{animation-play-state:paused}
-@keyframes fxScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fx-track{display:inline-flex;gap:34px;padding-right:34px;will-change:transform}
 .fx-item{font-size:13.5px;font-weight:700;color:#8B95A1;font-variant-numeric:tabular-nums}
 .fx-item b{color:#FFFFFF;margin-left:6px}
 .fx-item .up{color:#F04452}.fx-item .down{color:#3182F6}
@@ -997,8 +996,9 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .asset-cta-row{display:flex;gap:8px;margin-top:14px}
 .asset-cta-row button{border:0;border-radius:14px;padding:15px 10px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;white-space:nowrap}
 .asset-cta-row button:active{transform:scale(.98)}
-#cta-add{flex:1.15;background:#FFFFFF;color:#0D0E10;font-size:13px;padding:15px 4px;letter-spacing:-.02em;white-space:nowrap}
-#cta-formation{flex:1.25;background:#2A2E35;color:#FFFFFF;font-size:12px;padding:15px 2px;gap:4px;letter-spacing:-.03em;white-space:nowrap}
+#cta-add{flex:1;background:#FFFFFF;color:#0D0E10;font-size:14px;padding:15px 6px;white-space:nowrap}
+#cta-formation{flex:1.35;background:#2A2E35;color:#FFFFFF;font-size:14px;padding:15px 6px;gap:4px;white-space:nowrap}
+#cta-form-badge{font-variant-numeric:tabular-nums}
 .cta-badge{background:#0D0E10;color:#FFFFFF;font-size:11px;font-weight:800;border-radius:999px;padding:3px 6px;font-variant-numeric:tabular-nums}
 .quick-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .pi-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;color:#FFFFFF}
@@ -1018,7 +1018,30 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-glow"></div><img class="sp-symbol" src="icon.svg" alt=""><div class="sp-word">SQUAD</div><div class="sp-bar"><i></i></div><div id="splash-version"></div></div>
+<div id="splash" aria-hidden="true">
+<svg class="sp-grid" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect x="34" y="92" width="322" height="660" pathLength="100"/>
+<path class="d1" d="M34 422H356M195 92V752" pathLength="100"/>
+<circle class="d2" cx="195" cy="422" r="72" pathLength="100"/>
+<path class="d3" d="M116 92v104h158V92M116 752V648h158v104M70 92v660M320 92v660" pathLength="100"/>
+</svg>
+<div class="sp-main">
+<div class="sp-symbol-wrap">
+<svg class="sp-ring" viewBox="0 0 104 104" aria-hidden="true">
+<circle cx="52" cy="52" r="49" fill="none" stroke="#262930" stroke-width="1.5"/>
+<circle cx="52" cy="52" r="49" fill="none" stroke="#F04452" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(-90 52 52)"/>
+<circle cx="52" cy="52" r="49" fill="none" stroke="#3182F6" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(0 52 52)"/>
+<circle cx="52" cy="52" r="49" fill="none" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(90 52 52)"/>
+<circle cx="52" cy="52" r="49" fill="none" stroke="#FFD60A" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(180 52 52)"/>
+</svg>
+<svg class="sp-symbol" viewBox="0 0 512 512" aria-hidden="true"><rect x="118" y="300" width="52" height="96" rx="14" fill="#2A2E35"/><rect x="208" y="248" width="52" height="148" rx="14" fill="#3A3F47"/><rect x="298" y="190" width="52" height="206" rx="14" fill="#00C875"/><polyline points="128,286 234,226 324,168 404,104" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="344,96 410,98 408,164" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div class="sp-word">SQUAD</div>
+<div class="sp-tagline">내 자산의 팀 밸런스</div>
+</div>
+<div class="sp-load"><div class="sp-bar"><i></i></div><div class="sp-status" id="splash-status">시세 동기화 중…</div></div>
+<div id="splash-version"></div>
+</div>
 
 
 <div class="wrap" id="main-view">
@@ -1046,7 +1069,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 
 <section class="tab" id="tab-asset">
   <h2 style="margin-top:14px">내 자산</h2>
-  <p class="sub">포트를 눌러 포메이션·구성·시뮬레이션을 봅니다. 이 폰에만 저장됩니다.</p>
+  <p class="sub">포트를 눌러 팀 밸런스·구성·시뮬레이션을 봅니다. 이 폰에만 저장됩니다.</p>
   <div id="port-cards"></div><button class="new-port" id="new-port">+ 새 포트폴리오 만들기</button>
   <button class="sim-entry legacy-hide" id="sim-open">
     <span class="se-ic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 L9 11 L13 14 L21 5" fill="none" stroke="#00A86B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -1179,7 +1202,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button class="back" id="port-back">‹ 자산</button>
   <div class="d-sym" id="port-name" style="font-size:24px">주식</div>
   <div class="ptabs" id="port-tabs">
-    <button data-p="formation" class="on">포메이션</button>
+    <button data-p="formation" class="on">팀 밸런스</button>
     <button data-p="comp">구성·배당</button>
     <button data-p="sim">비교·시뮬</button>
   </div>
@@ -1243,6 +1266,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
     <button type="button" data-ind="rsi">RSI</button>
     <span class="ind-val" id="d-rsi"></span>
   </div>
+  <div id="d-bb" aria-live="polite"></div>
   <p class="note" style="margin-top:6px">더블탭·좌우 핀치로 기간, 위아래 핀치로 가격 축을 조절해요.</p>
   <div class="stats" id="d-stats"></div>
   <p class="note" id="d-note"></p>
@@ -1256,7 +1280,8 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.4";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5";document.getElementById("splash-version").textContent=APP_VERSION;
+window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1600,6 +1625,7 @@ async function loadQuotes(){
   renderIndex();
   if(typeof renderAsset==="function")renderAsset();
   if(dCur)drawDetail();
+  if(window.__resolveQuotesReady)window.__resolveQuotesReady(LIVE.ok);
   return refreshLiveProxy();
 }
 /* best-effort fresher quotes via CORS proxy; snapshot stays if it fails.
@@ -1935,15 +1961,6 @@ document.addEventListener("click",e=>{
       if(btn)setTimeout(function(){btn.click()},60);
     }
     return;
-  }
-  if(e.target.id==="d-add-squad"&&dCur){
-    const p=portfolios[selPort];
-    if(!p){showToast("먼저 스쿼드를 만들어주세요");return}
-    if(p.items.some(x=>x.ticker===dCur.sym)){showToast("이미 스쿼드에 있어요");return}
-    p.items.push({ticker:dCur.sym,amount:1000000,target:0,slot:null,bench:true});
-    if(window.__syncTargets)window.__syncTargets(p);
-    savePorts();renderAsset();ensureQuote(dCur.sym);
-    showToast(p.name+"에 담았어요 · 자산 탭에서 비중을 조절하세요");
   }
 });
 const dChartEl=$("dchart");
@@ -2688,8 +2705,18 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 ;
 
 (function(){var s=document.getElementById("splash");if(!s)return;
-var done=false;function hide(){if(done)return;done=true;s.classList.add("hide");setTimeout(function(){s.remove()},380);}
-setTimeout(hide,1000);s.addEventListener("click",hide);})();
+var started=performance.now(),done=false,ready=false;
+function hide(){if(done)return;done=true;s.classList.add("hide");setTimeout(function(){s.remove()},420)}
+function finish(){
+  if(done||ready)return;ready=true;
+  s.classList.add("ready");
+  var status=document.getElementById("splash-status");
+  if(status)status.textContent="준비 완료";
+  setTimeout(hide,Math.max(0,1000-(performance.now()-started)));
+}
+if(window.__quotesReady)window.__quotesReady.then(finish);
+setTimeout(finish,2200);
+s.addEventListener("click",hide);})();
 
 ;
 
@@ -2759,13 +2786,13 @@ function statsOf(items){
 }
 function coachText(st){
   /* 실제 포지션 구성을 먼저 본다: 수비·골키퍼가 없는데 "고르게 잡혔다"고 하면 안 된다 */
-  if(st.w.DF+st.w.GK<10)return "공격수·미드필더만 있고 <b>수비수·골키퍼가 비어 있어요</b> (DF "+Math.round(st.w.DF)+"% · GK "+Math.round(st.w.GK)+"%). 하락장이 오면 막아줄 선수가 없으니 SCHD·O 같은 수비수나 현금(GK)을 15% 이상 채워보세요.";
-  if(st.w.FW<10)return "수비는 있는데 <b>공격수가 비어 있어요</b> (FW "+Math.round(st.w.FW)+"%). 성장주 공격수를 조금 넣어 화력을 만들어보세요.";
-  if(st.w.MF<10)return "<b>미드필더가 비어 있어요</b> (MF "+Math.round(st.w.MF)+"%). 빅테크·지수 같은 미드필더가 있어야 공격과 수비가 연결됩니다.";
-  if(st.w.FW>=45)return "공격수 비중 <b>"+Math.round(st.w.FW)+"%</b>로 화력은 최고지만 수비가 비어있어요. 하락장 대비해 DF(배당)나 GK(현금)를 15% 이상 채워보세요.";
-  if(st.w.DF+st.w.GK>=50)return "수비가 단단해요. 대신 성장 동력이 약하니 MF(빅테크·지수) 비중을 조금 올려 균형을 맞춰보세요.";
+  if(st.w.DF+st.w.GK<10)return "공격 · 성장과 중심 · 코어만 있고 <b>수비 · 배당과 현금 · 방어가 비어 있어요</b> (수비 · 배당 "+Math.round(st.w.DF)+"% · 현금 · 방어 "+Math.round(st.w.GK)+"%). 하락장을 버틸 완충이 부족하니 SCHD·O 같은 배당 종목이나 현금을 15% 이상 채워보세요.";
+  if(st.w.FW<10)return "방어는 있는데 <b>공격 · 성장이 비어 있어요</b> ("+Math.round(st.w.FW)+"%). 성장 종목을 조금 넣어 수익 동력을 만들어보세요.";
+  if(st.w.MF<10)return "<b>중심 · 코어가 비어 있어요</b> ("+Math.round(st.w.MF)+"%). 빅테크·지수 같은 코어 종목이 있어야 전체 균형이 잡힙니다.";
+  if(st.w.FW>=45)return "공격 · 성장 비중 <b>"+Math.round(st.w.FW)+"%</b>로 수익 동력은 강하지만 방어가 비어 있어요. 하락장 대비해 수비 · 배당이나 현금 · 방어를 15% 이상 채워보세요.";
+  if(st.w.DF+st.w.GK>=50)return "방어가 단단해요. 대신 성장 동력이 약하니 중심 · 코어(빅테크·지수) 비중을 조금 올려 균형을 맞춰보세요.";
   if(st.bal<45)return "한쪽으로 쏠려 있어요. 종목 수보다 포지션 분산이 먼저예요. 부족한 포지션부터 채워보세요.";
-  return "공격과 수비가 고르게 잡혀 있어요. 지금 포메이션을 유지하면서 리밸런싱만 챙기면 돼요.";
+  return "성장과 방어가 고르게 잡혀 있어요. 지금 팀 밸런스를 유지하면서 리밸런싱만 챙기면 돼요.";
 }
 function countUp(el,to,format){
   if(!el)return;const t0=performance.now(),dur=700;
@@ -2777,13 +2804,13 @@ window.benchHTML=function(p,total){
   const bench=p.items.filter(it=>it.slot==null)
     .sort((a,b)=>(+b.amount||0)-(+a.amount||0));
   if(!bench.length)return "";
-  return '<div class="bench-box"><div class="bench-head">벤치 · 교체 선수 '+bench.length+
-   '개</div><p class="sub" style="margin:2px 0 8px">선발은 비중 큰 순서예요. 벤치 종목도 자산·비중에 그대로 포함돼요.</p>'+
+  return '<div class="bench-box"><div class="bench-head">서브 종목 (비중 포함) '+bench.length+
+   '개</div><p class="sub" style="margin:2px 0 8px">메인 종목은 비중 큰 순서예요. 서브 종목도 자산·비중에 그대로 포함돼요.</p>'+
    bench.map(it=>{
      const pct=total?(+it.amount||0)/total*100:0;
      return '<div class="bench-row" data-bench="'+esc(it.ticker)+'"><span class="bench-tk">'+esc(it.ticker)+
       '</span><span class="bench-w">'+fmt(pct,1)+'%</span>'+
-      '<button type="button" class="bench-up" data-bench-up="'+esc(it.ticker)+'">선발로 ↑</button></div>';
+      '<button type="button" class="bench-up" data-bench-up="'+esc(it.ticker)+'">메인으로 ↑</button></div>';
    }).join("")+'</div>';
 };
 
@@ -2794,7 +2821,7 @@ window.renderPortCards=function(){
     const fm=items.length?formationOf(items):null;
     return `<div class="port-card" data-card="${i}">
      <div class="pc-top"><span class="pc-name">${esc(p.name)}</span>
-     ${fm?`<span class="style-badge">${fm.code} ${fm.name}</span>`:""}</div>
+     ${fm?`<span class="style-badge">${fm.name} · ${fm.code}</span>`:""}</div>
      <div class="pc-total">${total?won(total):"비어 있음"}</div>
      <div class="pc-sub">${items.length}개 종목${p.on?"":" · 꺼짐"}</div></div>`}).join("");
 };
@@ -2954,9 +2981,9 @@ $("pp-formation").addEventListener("click",e=>{
   const cashW=rows.filter(r=>["SGOV","BIL","SHY","현금","CASH"].includes(r.t)).reduce((sum,r)=>sum+r.w,0);
   const mvp=rows.slice().sort((a,b2)=>b2.sh-a.sh)[0];
   const worst=rows.slice().sort((a,b2)=>(a.w*a.sh)-(b2.w*b2.sh))[0];
-  const fb=grade==="S"||grade==="A"?"수비가 단단해요. 위기 때 리밸런싱으로 공격수를 싸게 사면 됩니다.":
-    grade==="B"?"지수보다 덜 맞았어요. 현금(GK)을 조금 더 두면 등급이 오릅니다.":
-    "공격 비중이 높아 위기 충격이 큽니다. DF·GK를 늘려보세요.";
+  const fb=grade==="S"||grade==="A"?"수비가 단단해요. 위기 때 리밸런싱으로 성장 종목을 싸게 사면 됩니다.":
+    grade==="B"?"지수보다 덜 맞았어요. 현금 · 방어를 조금 더 두면 등급이 오릅니다.":
+    "공격 · 성장 비중이 높아 위기 충격이 큽니다. 수비 · 배당과 현금 · 방어를 늘려보세요.";
   const fm=formationOf(items),st=statsOf(items);
   const diff=dd-c.sp, better=diff>=0;
   const scale=Math.max(Math.abs(dd),Math.abs(c.sp),1);
@@ -2964,13 +2991,13 @@ $("pp-formation").addEventListener("click",e=>{
   const remain=v=>Math.max(0,100+v).toFixed(1);
   openSheet(`<div class="sub">위기 방어전 · ${c.name}</div>
    <div style="display:flex;align-items:center;gap:16px;margin-top:8px"><div class="grade-big">${grade}</div>
-   <div><div style="font-size:19px;font-weight:800">${word}</div><div class="sub">내 포메이션 ${fm.code} ${fm.name} · 방어력 DEF ${st.def}</div></div></div>
+   <div><div style="font-size:19px;font-weight:800">${word}</div><div class="sub">내 팀 밸런스 ${fm.name} · ${fm.code} · 방어 점수 ${st.def}</div></div></div>
    <div class="crisis-compare">
-    <div class="crisis-side mine"><div class="cs-lab">내 포메이션 낙폭</div><div class="cs-dd" style="color:#F04452">${dd.toFixed(1)}%</div><div class="cs-sub">100원이 ${remain(dd)}원<br>FW ${Math.round(fm.w.FW)} · MF ${Math.round(fm.w.MF)} · DF ${Math.round(fm.w.DF)} · GK ${Math.round(fm.w.GK)}%</div></div>
+    <div class="crisis-side mine"><div class="cs-lab">내 팀 밸런스 낙폭</div><div class="cs-dd" style="color:#F04452">${dd.toFixed(1)}%</div><div class="cs-sub">100원이 ${remain(dd)}원<br>공격 · 성장 ${Math.round(fm.w.FW)} · 중심 · 코어 ${Math.round(fm.w.MF)} · 수비 · 배당 ${Math.round(fm.w.DF)} · 현금 · 방어 ${Math.round(fm.w.GK)}%</div></div>
     <div class="crisis-side"><div class="cs-lab">S&P 500 낙폭</div><div class="cs-dd" style="color:#8B95A1">${c.sp.toFixed(1)}%</div><div class="cs-sub">100원이 ${remain(c.sp)}원<br>같은 위기 구간 기준</div></div>
    </div>
    <div class="crisis-verdict${better?"":" bad"}">${better?`S&P 500보다 <b>${diff.toFixed(1)}%p 덜</b> 떨어지는 방어력이에요.`:`S&P 500보다 <b>${Math.abs(diff).toFixed(1)}%p 더</b> 떨어져요. 수비를 보강해야 해요.`}</div>
-   <div style="margin-top:16px">${bar("내 포메이션",dd,"#F04452")}${bar("S&P 500",c.sp,"#8B95A1")}</div>
+   <div style="margin-top:16px">${bar("내 팀 밸런스",dd,"#F04452")}${bar("S&P 500",c.sp,"#8B95A1")}</div>
    <div class="crisis-grade-basis"><b>방어 등급 근거</b><br>내 낙폭 ${Math.abs(dd).toFixed(1)}% ÷ S&P 500 낙폭 ${Math.abs(c.sp).toFixed(1)}% = <b>${ratio.toFixed(2)}배</b>라서 <b>${grade}등급</b>이에요.<br>S 0.50배 이하 · A 0.75배 이하 · B 0.95배 이하 · C 1.15배 이하 · F 그 이상</div>
    <p class="sub" style="margin-top:10px">현재 포트 구성(${rows.length}개 종목) 비중을 그대로 반영했어요. 현금성 비중 <b>${cashW.toFixed(1)}%</b>는 충격 ${ci===2?"-2":"0"}%로 계산합니다.</p>
    <div class="coach" style="margin-top:6px"><b>MVP</b> ${esc(mvp.t)} (${mvp.sh}%) · <b>워스트</b> ${esc(worst.t)} (${worst.sh}%, 비중 ${worst.w.toFixed(0)}%)<br>${fb}</div>
@@ -2993,48 +3020,48 @@ try{
 }catch(e){}
 if(!store.get("light-v1-reset",false))store.set("light-v1-reset",true);
 const FORMATIONS={
- "4-2-3-1":{label:"밸런스",desc:"공격과 수비가 고른 기본형. 처음이면 이걸 고르세요.",slots:[
+ "4-2-3-1":{label:"밸런스형",desc:"성장·코어·배당·현금을 고르게 나눈 기본형이에요.",slots:[
    ["ST",50,10],["CAM",18,27],["CAM",50,24],["CAM",82,27],["CM",34,45],["CM",66,45],
    ["WB",13,66],["CB",38,70],["CB",62,70],["WB",87,66],["GK",50,90]]},
- "4-3-3":{label:"공격형",desc:"공격수 3명. 성장주 비중을 높게 가져갈 때.",slots:[
+ "4-3-3":{label:"공격 성장형",desc:"성장 종목 비중을 높게 가져갈 때 좋아요.",slots:[
    ["ST",16,12],["ST",50,9],["ST",84,12],["CM",24,38],["CM",50,44],["CM",76,38],
    ["WB",13,66],["CB",38,70],["CB",62,70],["WB",87,66],["GK",50,90]]},
- "4-4-2":{label:"클래식",desc:"미드필더 4명. 빅테크·지수 중심으로 안정적으로.",slots:[
+ "4-4-2":{label:"중심 코어형",desc:"빅테크·지수 같은 코어 종목을 중심으로 안정적으로.",slots:[
    ["ST",32,11],["ST",68,11],["CAM",14,36],["CM",38,42],["CM",62,42],["CAM",86,36],
    ["WB",13,66],["CB",38,70],["CB",62,70],["WB",87,66],["GK",50,90]]},
- "5-3-2":{label:"철벽수비",desc:"수비수 5명. 배당·리츠로 현금을 지키는 형.",slots:[
+ "5-3-2":{label:"배당 수비형",desc:"배당·리츠·현금 비중을 두껍게 가져가는 형이에요.",slots:[
    ["ST",32,11],["ST",68,11],["CM",24,38],["CM",50,44],["CM",76,38],
    ["WB",10,62],["CB",30,70],["CB",50,73],["CB",70,70],["WB",90,62],["GK",50,90]]},
- "3-4-3":{label:"닥공",desc:"수비 3명, 공격 3명. 화력 몰빵형.",slots:[
+ "3-4-3":{label:"집중 성장형",desc:"성장 종목에 집중하는 고변동형이에요.",slots:[
    ["ST",16,12],["ST",50,9],["ST",84,12],["CAM",14,36],["CM",38,42],["CM",62,42],["CAM",86,36],
    ["CB",24,68],["CB",50,72],["CB",76,68],["GK",50,90]]},
- "3-5-2":{label:"중원장악",desc:"미드필더 5명. 빅테크·지수로 중원을 잡는 형.",slots:[
+ "3-5-2":{label:"코어 중심형",desc:"빅테크·지수 코어를 두껍게 가져가는 형이에요.",slots:[
    ["ST",32,11],["ST",68,11],["CAM",50,26],["CAM",14,38],["CM",34,46],["CM",66,46],["CAM",86,38],
    ["CB",24,68],["CB",50,72],["CB",76,68],["GK",50,90]]},
- "4-1-4-1":{label:"역습형",desc:"수비형 미드필더 1명. 한 방을 노리는 형.",slots:[
+ "4-1-4-1":{label:"기회 포착형",desc:"코어와 방어를 갖추고 성장 기회를 노리는 형이에요.",slots:[
    ["ST",50,10],["CAM",14,32],["CAM",38,36],["CAM",62,36],["CAM",86,32],["CM",50,52],
    ["WB",13,68],["CB",38,72],["CB",62,72],["WB",87,68],["GK",50,90]]},
- "5-4-1":{label:"극수비",desc:"수비 5명·미드필더 4명. 지키는 데 올인.",slots:[
+ "5-4-1":{label:"안정 수비형",desc:"배당과 현금으로 변동성을 낮추는 형이에요.",slots:[
    ["ST",50,10],["CAM",14,36],["CM",38,42],["CM",62,42],["CAM",86,36],
    ["WB",10,62],["CB",30,70],["CB",50,73],["CB",70,70],["WB",90,62],["GK",50,90]]},
- "1-2-1":{size:5,label:"다이아 밸런스",desc:"풋살 5인. 소액이면 종목 5개로 집중하세요.",slots:[
+ "1-2-1":{size:5,label:"밸런스형",desc:"5종목으로 성장·코어·배당·현금을 고르게 나눠요.",slots:[
    ["ST",50,12],["CM",26,42],["CM",74,42],["CB",50,68],["GK",50,90]]},
- "2-2":{size:5,label:"안정형",desc:"풋살 5인. 공격 2·수비 2로 단단하게.",slots:[
+ "2-2":{size:5,label:"배당 수비형",desc:"5종목 중 배당·방어 비중을 높인 구성.",slots:[
    ["ST",30,14],["ST",70,14],["CB",30,62],["CB",70,62],["GK",50,90]]},
- "1-1-2":{size:5,label:"공격형",desc:"풋살 5인. 공격수 2명으로 화력 집중.",slots:[
+ "1-1-2":{size:5,label:"공격 성장형",desc:"5종목 중 성장 종목 2개에 비중을 실은 구성.",slots:[
    ["ST",30,12],["ST",70,12],["CM",50,44],["CB",50,68],["GK",50,90]]},
- "1":{size:3,label:"집중 1",desc:"한 종목 집중. 확신이 있을 때만.",slots:[
+ "1":{size:3,label:"집중형 1",desc:"한 종목 집중. 확신이 있을 때만.",slots:[
    ["ST",50,42]]},
- "1-1":{size:3,label:"집중 2",desc:"공격 1·골키퍼 1. 화력과 현금을 반반.",slots:[
+ "1-1":{size:3,label:"집중형 2",desc:"성장 종목과 현금·방어를 반반 나눠요.",slots:[
    ["ST",50,22],["GK",50,74]]},
- "1-1-1":{size:3,label:"집중 3",desc:"공격·중원·골키퍼 세 종목 집중.",slots:[
+ "1-1-1":{size:3,label:"집중형 3",desc:"성장·코어·현금 세 역할로 집중해요.",slots:[
    ["ST",50,16],["CM",50,48],["GK",50,82]]},
- "2-3-1":{size:7,label:"밸런스",desc:"7인제. 중원 3명으로 고르게.",slots:[
+ "2-3-1":{size:7,label:"밸런스형",desc:"7종목으로 코어를 중심으로 고르게 나눠요.",slots:[
    ["ST",50,10],["CM",20,40],["CM",50,44],["CM",80,40],["CB",32,68],["CB",68,68],["GK",50,90]]},
- "3-2-1":{size:7,label:"수비형",desc:"7인제. 수비 3명으로 지키는 형.",slots:[
+ "3-2-1":{size:7,label:"배당 수비형",desc:"7종목 중 배당·방어 비중을 높인 구성.",slots:[
    ["ST",50,10],["CM",32,42],["CM",68,42],["CB",20,66],["CB",50,70],["CB",80,66],["GK",50,90]]}
 };
-const ROLE_KO={ST:"공격수",CAM:"공격형 미드필더",CM:"미드필더",WB:"윙백",CB:"수비수",GK:"골키퍼"};
+const ROLE_KO={ST:"공격 · 성장",CAM:"중심 · 코어",CM:"중심 · 코어",WB:"수비 · 배당",CB:"수비 · 배당",GK:"현금 · 방어"};
 const ROLE_GROUP={ST:"FW",CAM:"MF",CM:"MF",WB:"DF",CB:"DF",GK:"GK"};
 const recOf=t=>(portfolios[selPort]&&portfolios[selPort].items.find(p=>p.ticker===t)||{}).roleOverride||REC[t]||"CM";
 const CANDIDATES=[["SGOV","iShares 0-3M Treasury"], ["BIL","SPDR 1-3M T-Bill"], ["SHY","iShares 1-3Y Treasury"], ["TLT","iShares 20+Y Treasury"], ["IEF","iShares 7-10Y Treasury"], ["GLD","SPDR Gold"], ["IAU","iShares Gold"], ["현금","현금"], ["SCHD","Schwab Dividend"], ["O","Realty Income"], ["MAIN","Main Street Capital"], ["KO","Coca-Cola"], ["PG","Procter & Gamble"], ["JNJ","Johnson & Johnson"], ["WMT","Walmart"], ["BRK.B","Berkshire Hathaway"], ["V","Visa"], ["MA","Mastercard"], ["CAT","Caterpillar"], ["LMT","Lockheed Martin"], ["RTX","RTX"], ["CVX","Chevron"], ["XOM","Exxon Mobil"], ["JPM","JPMorgan Chase"], ["BAC","Bank of America"], ["VOO","Vanguard S&P 500"], ["SPY","SPDR S&P 500"], ["QQQ","Invesco QQQ"], ["QQQM","Invesco Nasdaq 100"], ["SPYM","SPDR Portfolio S&P 500"], ["AAPL","Apple"], ["MSFT","Microsoft"], ["GOOGL","Alphabet"], ["AMZN","Amazon"], ["META","Meta"], ["AVGO","Broadcom"], ["TSM","TSMC"], ["JEPI","JPMorgan Equity Premium"], ["JEPQ","JPMorgan Nasdaq Premium"], ["LLY","Eli Lilly"], ["UNH","UnitedHealth"], ["NVDA","NVIDIA"], ["TSLA","Tesla"], ["PLTR","Palantir"], ["RKLB","Rocket Lab"], ["ASTS","AST SpaceMobile"], ["IONQ","IonQ"], ["RGTI","Rigetti"], ["ARKK","ARK Innovation"], ["SOXX","iShares Semiconductor"], ["SMH","VanEck Semiconductor"], ["AMD","AMD"], ["MU","Micron"], ["COIN","Coinbase"], ["MSTR","Strategy"], ["HOOD","Robinhood"], ["NFLX","Netflix"], ["TQQQ","ProShares UltraPro QQQ"],["SNDK","SanDisk"],["CRM","Salesforce"]];
@@ -3100,7 +3127,7 @@ function formationCardsHTML(change,size){
     `<button type="button" data-size-seg="${x[0]}" class="${size===x[0]?"on":""}">${x[1]}</button>`).join("")}</div>`;
   return `<div class="form-picker" data-change="${change?1:0}">${seg}<div class="form-grid">${Object.keys(FORMATIONS).filter(code=>(FORMATIONS[code].size||11)===size).map(code=>`
    <button class="form-card" ${change?"data-form-change":"data-form"}="${code}">
-    <div class="fc-code">${code}</div><div class="fc-name">${FORMATIONS[code].label}</div>
+    <div class="fc-name">${FORMATIONS[code].label}</div><div class="fc-code">${code}</div>
     ${miniPitch(code)}<div class="fc-desc">${FORMATIONS[code].desc}</div>
    </button>`).join("")}</div></div>`;
 }
@@ -3111,8 +3138,8 @@ document.addEventListener("click",e=>{
 });
 /* onboarding container */
 const onboard=document.createElement("div");onboard.className="onboard";onboard.id="onboard";
-onboard.innerHTML=`<h2>포메이션을 골라주세요</h2>
- <p class="sub">축구 몰라도 괜찮아요. 성향에 맞는 모양을 고르면, 그 자리에 종목을 배치하면 됩니다.</p>
+onboard.innerHTML=`<h2>투자 스타일을 골라주세요</h2>
+ <p class="sub">성향에 맞는 팀 밸런스를 고르면, 역할별로 종목을 배치할 수 있어요.</p>
  ${formationCardsHTML()}`;
 const portCardsEl=$("port-cards");
 portCardsEl.parentNode.insertBefore(onboard,portCardsEl);
@@ -3164,7 +3191,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#new-port")){
     e.preventDefault();e.stopPropagation();
     pickerNew=true;
-    openSheet(`<h2>포메이션을 골라주세요</h2><p class="sub">새 스쿼드의 모양을 정합니다.</p>${formationCardsHTML()}`);
+    openSheet(`<h2>투자 스타일을 골라주세요</h2><p class="sub">새 스쿼드의 팀 밸런스를 정합니다.</p>${formationCardsHTML()}`);
     return;
   }
   const card=e.target.closest("[data-card]");
@@ -3192,8 +3219,8 @@ window.renderPortCards=function(){
     const total=p.items.reduce((s,x)=>s+(+x.amount||0),0);
     return `<div class="port-card" data-card="${i}">
      <div class="pc-top"><span class="pc-name">${esc(p.name)}</span>
-     <span class="style-badge">${p.formation} ${FORMATIONS[p.formation].label}</span></div>
-     <div class="pc-total">${total?won(total):"선수를 배치해보세요"}</div>
+     <span class="style-badge">${FORMATIONS[p.formation].label} · ${p.formation}</span></div>
+     <div class="pc-total">${total?won(total):"종목을 배치해보세요"}</div>
      <div class="pc-sub">${p.items.length}개 종목</div></div>`}).join("");
 };
 
@@ -3230,8 +3257,8 @@ function statsLight(items,total){
   items.forEach(it=>{
     const pct=total?it.amount/total*100:0;
     const rec=recOf(it.ticker);let g=ROLE_GROUP[rec];
-    if(g==="MF"&&pct>=35){g="FW";warnings.push(`${it.ticker} 비중 ${fmt(pct,0)}% — 미드필더가 공격까지 가담 중이에요. 한 종목 집중 리스크를 보세요.`)}
-    if(rec==="WB"&&pct>25)warnings.push(`${it.ticker} 비중 ${fmt(pct,0)}% — 리츠 윙백은 금리 오를 때 흔들려요. 25% 아래가 편합니다.`);
+    if(g==="MF"&&pct>=35){g="FW";warnings.push(`${it.ticker} 비중 ${fmt(pct,0)}% — 중심 · 코어 종목이지만 비중이 커서 성장 종목처럼 움직여요. 한 종목 집중 리스크를 보세요.`)}
+    if(rec==="WB"&&pct>25)warnings.push(`${it.ticker} 비중 ${fmt(pct,0)}% — 리츠·배당 종목은 금리 오를 때 흔들려요. 25% 아래가 편합니다.`);
     w[g]+=pct;
   });
   const divY=total?items.reduce((s,p)=>s+p.amount*(DIVY[p.ticker]||0)/100,0)/total*100:0;
@@ -3241,38 +3268,20 @@ function statsLight(items,total){
   const def=Math.round(Math.max(0,Math.min(100,(w.DF+w.GK)*1.15+divY*4)));
   const bal=items.length?Math.round(Math.max(0,Math.min(100,(1-hhi)*115-Math.abs(w.FW-(w.DF+w.GK))*.25))):0;
   let coach;
-  if(!items.length)coach="아래 종목 패널에서 선수를 끌어다 놓거나 더블탭하면 추천 자리에 배치돼요.";
-  else if(w.DF+w.GK<10)coach=`공격수·미드필더만 있고 수비수·골키퍼가 비어 있어요 (DF ${Math.round(w.DF)}% · GK ${Math.round(w.GK)}%). 하락장이 오면 막아줄 선수가 없으니 SCHD·O 같은 수비수나 현금(GK)을 15% 이상 채워보세요.`;
-  else if(w.FW<10)coach=`수비는 있는데 공격수가 비어 있어요 (FW ${Math.round(w.FW)}%). 성장주 공격수를 조금 넣어 화력을 만들어보세요.`;
-  else if(w.MF<10)coach=`미드필더가 비어 있어요 (MF ${Math.round(w.MF)}%). 빅테크·지수 같은 미드필더가 있어야 공격과 수비가 연결됩니다.`;
-  else if(w.FW>=45)coach=`공격수 비중 ${Math.round(w.FW)}%로 화력은 최고지만 수비가 비어있어요. 하락장 대비 DF(배당)나 GK(현금)를 15% 이상 채워보세요.`;
-  else if(w.DF+w.GK>=50)coach="수비가 단단해요. 대신 성장 동력이 약하니 MF(빅테크·지수)를 조금 올려 균형을 맞춰보세요.";
-  else if(bal<45)coach="한쪽으로 쏠려 있어요. 종목 수보다 포지션 분산이 먼저예요. 부족한 포지션부터 채워보세요.";
-  else coach="공격과 수비가 고르게 잡혀 있어요. 지금 포메이션을 유지하면서 리밸런싱만 챙기면 돼요.";
+  if(!items.length)coach="아래 [+ 종목 추가]에서 종목을 고르거나, 빈 역할 자리를 눌러 배치해보세요.";
+  else if(w.DF+w.GK<10)coach=`공격 · 성장과 중심 · 코어만 있고 수비 · 배당과 현금 · 방어가 비어 있어요 (수비 · 배당 ${Math.round(w.DF)}% · 현금 · 방어 ${Math.round(w.GK)}%). 하락장을 버틸 완충이 부족하니 SCHD·O 같은 배당 종목이나 현금을 15% 이상 채워보세요.`;
+  else if(w.FW<10)coach=`방어는 있는데 공격 · 성장이 비어 있어요 (${Math.round(w.FW)}%). 성장 종목을 조금 넣어 수익 동력을 만들어보세요.`;
+  else if(w.MF<10)coach=`중심 · 코어가 비어 있어요 (${Math.round(w.MF)}%). 빅테크·지수 같은 코어 종목이 있어야 전체 균형이 잡힙니다.`;
+  else if(w.FW>=45)coach=`공격 · 성장 비중 ${Math.round(w.FW)}%로 수익 동력은 강하지만 방어가 비어 있어요. 하락장 대비 수비 · 배당이나 현금 · 방어를 15% 이상 채워보세요.`;
+  else if(w.DF+w.GK>=50)coach="방어가 단단해요. 대신 성장 동력이 약하니 중심 · 코어(빅테크·지수) 비중을 조금 올려 균형을 맞춰보세요.";
+  else if(bal<45)coach="한쪽으로 쏠려 있어요. 종목 수보다 역할 분산이 먼저예요. 부족한 역할부터 채워보세요.";
+  else coach="성장과 방어가 고르게 잡혀 있어요. 지금 팀 밸런스를 유지하면서 리밸런싱만 챙기면 돼요.";
   return {w,atk,def,bal,coach,warnings};
 }
 function stockPanelHTML(p){
-  const inSquad=new Set(p.items.map(x=>x.ticker));
-  const POPULAR=["VOO","QQQ","NVDA","AAPL","MSFT","GOOGL","AMZN","TSLA","META","SCHD","O","BRK.B","SGOV","PLTR","RKLB"];
-  const all=[...CANDIDATES,...customTickers.filter(t=>!CANDIDATES.some(c=>c[0]===t)).map(t=>[t,"직접 추가"])]
-    .map((c,i)=>[c,i]).sort((a,b)=>{
-      const pa=POPULAR.indexOf(a[0][0]),pb=POPULAR.indexOf(b[0][0]);
-      return ((pa<0?99:pa)-(pb<0?99:pb))||(a[1]-b[1]);
-    }).map(x=>x[0]);
-  return `<div class="panel-card"><h3>종목 선택</h3>
-   <p class="sub" style="margin-top:4px">≡를 끌어 구장에 놓거나, 더블탭하면 추천 자리에 자동 배치돼요. 한 번 탭해 고른 뒤 빈 자리를 눌러도 됩니다.</p>
-   <input class="stock-search" id="stock-search" placeholder="티커·이름 검색" autocapitalize="characters">
-   <div class="stock-list" id="stock-list">${all.map(([t,n])=>{
-     const rec=recOf(t),g=ROLE_GROUP[rec];
-     return `<div class="stock-row ${inSquad.has(t)?"in-squad":""} ${selectedTicker===t?"sel":""}" data-stock="${esc(t)}" data-name="${esc(n)}">
-      <span class="tk-badge" style="background:${g==="FW"?"#F04452":g==="MF"?"#2F80ED":g==="DF"?"#123B7A":"#E8A400"}">${esc(t.slice(0,4))}</span>
-      <span class="sr-main"><span class="sr-tk">${esc(t)}</span><div class="sr-nm">${esc(n)}</div></span>
-      <span class="rec-badge ${g}">${ROLE_KO[rec]}(추천)</span>
-      <span class="drag-handle" data-drag="${esc(t)}">≡</span></div>`}).join("")}
-   </div>
-   <button type="button" class="panel-add" id="panel-add">+ 종목 추가 (전 종목 검색)</button>
-   <div class="custom-row"><input id="custom-ticker" placeholder="티커 직접 입력" autocapitalize="characters">
-   <button id="custom-add">추가</button></div></div>`;
+  return `<div class="panel-card"><h3>종목 추가</h3>
+   <p class="sub" style="margin-top:4px">전 종목 검색에서 골라 이 스쿼드에 바로 추가해요. 빈 역할 자리를 눌러도 검색이 열립니다.</p>
+   <button type="button" class="panel-add" id="panel-add">+ 종목 추가 (전 종목 검색)</button></div>`;
 }
 window.renderFormation=function(){
   const p=portfolios[selPort],box=$("pp-formation");
@@ -3291,33 +3300,33 @@ window.renderFormation=function(){
          포메이션에 빈 자리가 없게 한다. 눌러서 실제 종목을 넣을 수도 있다. */
       if(cashPct>=10&&(ROLE_GROUP[s[0]]==="DF"||s[0]==="GK"))
         return `<button class="slot empty cash-cover" data-slot="${i}" data-role="${s[0]}" style="left:${s[1]}%;top:${s[2]}%" aria-label="현금이 ${ROLE_KO[s[0]]} 역할, 눌러서 종목 추가">
-          <span class="node-ring ${ROLE_GROUP[s[0]]}"><span class="cash-mark">₩</span></span><div class="s-lab">현금 ${s[0]==="GK"?"GK":"수비"}</div>
+          <span class="node-ring ${ROLE_GROUP[s[0]]}"><span class="cash-mark">₩</span></span><div class="s-lab">현금 · ${s[0]==="GK"?"방어":"배당"}</div>
           <div class="s-w">${fmt(cashPct,0)}%</div></button>`;
       return `<button class="slot empty" data-slot="${i}" data-role="${s[0]}" style="left:${s[1]}%;top:${s[2]}%">
-      <span class="empty-dot">${s[0]}</span><div class="s-lab">${ROLE_KO[s[0]]}</div></button>`;
+      <span class="empty-dot">+</span><div class="s-lab">${ROLE_KO[s[0]]}</div></button>`;
     }
     const pct=total?it.amount/total*100:0;
     const rec=recOf(it.ticker),advanced=ROLE_GROUP[rec]==="MF"&&pct>=35;
     return `<div class="slot ${advanced?"advanced":""} ${chemOf(it.ticker,items)}" role="button" tabindex="0" aria-label="${esc(it.ticker)} 수정" data-slot="${i}" data-filled="${esc(it.ticker)}" style="left:${s[1]}%;top:${s[2]}%">
       <span class="node-ring ${ROLE_GROUP[s[0]]}">${window.logoHTML?logoHTML(it.ticker):esc(it.ticker.slice(0,2))}</span>
       <button type="button" class="slot-x" data-remove="${esc(it.ticker)}" aria-label="${esc(it.ticker)} 빼기" title="${esc(it.ticker)} 빼기">✕</button>
-      <div class="s-lab">${esc(it.ticker)}${advanced?'<span class="adv-tag">공격 가담</span>':""}</div>
+      <div class="s-lab">${esc(it.ticker)}${advanced?'<span class="adv-tag">비중 큼</span>':""}</div>
       <div class="s-w">${fmt(pct,0)}%</div></div>`;
   }).join("");
   const bar=(lab,v,col)=>`<div class="statbar"><div class="sb-top"><span>${lab}</span><span>${v}</span></div>
     <div class="sb-track"><div class="sb-fill" style="width:0;background:${col}" data-w="${v}"></div></div></div>`;
   box.innerHTML=`
    <div class="builder-head"><div>
-    <div class="sub">포메이션</div>
-    <div class="form-title">${p.formation} ${FORMATIONS[p.formation].label}</div>
-    <div class="sub">FW ${Math.round(st.w.FW)}% · MF ${Math.round(st.w.MF)}% · DF ${Math.round(st.w.DF)}% · GK ${Math.round(st.w.GK)}%</div>
+    <div class="sub">팀 밸런스</div>
+    <div class="form-title">${FORMATIONS[p.formation].label} <span class="form-code-badge">${p.formation}</span></div>
+    <div class="sub">공격 · 성장 ${Math.round(st.w.FW)}% · 중심 · 코어 ${Math.round(st.w.MF)}% · 수비 · 배당 ${Math.round(st.w.DF)}% · 현금 · 방어 ${Math.round(st.w.GK)}%</div>
    </div><div class="builder-tools">
-    <button class="tool-btn" id="form-change">포메이션 변경</button>
+    <button class="tool-btn" id="form-change">스타일 변경</button>
     <button class="tool-btn" id="port-rename">이름</button>
     <button class="tool-btn danger" id="port-reset">초기화</button>
     <button class="tool-btn" id="port-delete">삭제</button>
    </div></div>
-   ${(p.guide||p.name==="가이드 포트")?'<div class="guide-edit-note">가이드로 짠 포트예요. 마음에 안 들면 종목 노드를 눌러 비중·역할을 바꾸고, ✕로 빼고, 아래 종목 패널에서 추가하세요. 전부 비우려면 위 <b>초기화</b>를 누르면 됩니다.</div>':""}
+   ${(p.guide||p.name==="가이드 포트")?'<div class="guide-edit-note">가이드로 짠 포트예요. 마음에 안 들면 종목 노드를 눌러 비중·역할을 바꾸고, ✕로 빼고, 아래 [+ 종목 추가]에서 추가하세요. 전부 비우려면 위 <b>초기화</b>를 누르면 됩니다.</div>':""}
    <div class="pitch2${(FORMATIONS[p.formation].size||11)<=3?" focus":(FORMATIONS[p.formation].size||11)<11?" compact":""}" id="pitch2">
     <div class="pl pl-outer"></div><div class="pl pl-half"></div><div class="pl pl-circle"></div>
     <div class="pl pl-box-t"></div><div class="pl pl-box-b"></div>
@@ -3329,9 +3338,9 @@ window.renderFormation=function(){
    ${window.benchHTML(p,total)}
    <div class="chem-legend">케미<i style="background:#ff9f0a"></i>같은 테마 화력<i style="background:#63e6be"></i>보완 테마 · 종목 노드를 누르면 비중 수정</div>
    ${stockPanelHTML(p)}
-   ${bar("공격력 ATK",st.atk,"#F04452")}${bar("방어력 DEF",st.def,"#00A86B")}${bar("밸런스 BAL",st.bal,"#2F80ED")}
+   ${bar("성장 점수",st.atk,"#F04452")}${bar("방어 점수",st.def,"#00A86B")}${bar("균형 점수",st.bal,"#2F80ED")}
    ${st.warnings.length?`<div class="warn-list">${st.warnings.map(x=>`<div class="warn-item">⚠ ${esc(x)}</div>`).join("")}</div>`:""}
-   <div class="coach"><b>감독 한마디</b><br>${st.coach}</div>
+   <div class="coach"><b>포트폴리오 진단</b><br>${st.coach}</div>
    `;
   requestAnimationFrame(()=>box.querySelectorAll(".sb-fill").forEach(f=>f.style.width=f.dataset.w+"%"));
   bindBuilder();
@@ -3341,7 +3350,7 @@ function openEditSheet(ticker){
   const total=p.items.reduce((s,x)=>s+(+x.amount||0),0);
   const pct=total?it.amount/total*100:100;
   openSheet(`<h2>${esc(ticker)}</h2>
-   <p class="sub">${ROLE_KO[recOf(ticker)]}(추천) · 비중을 조절하면 공격·수비 스탯이 바로 바뀝니다.</p>
+   <p class="sub">${ROLE_KO[recOf(ticker)]} 추천 · 비중을 조절하면 팀 밸런스 점수가 바로 바뀝니다.</p>
    <div class="edit-weight" id="ew-pct">${fmt(pct,0)}%</div>
    <input type="range" id="ew-range" min="1" max="90" step="1" value="${Math.round(pct)}">
    <div class="grid2">
@@ -3352,8 +3361,8 @@ function openEditSheet(ticker){
     <div><label>평단가 (${isKRWStock(ticker)?"원":"$"})</label><input id="ew-avg" type="number" inputmode="decimal" placeholder="예: 150" value="${it.avgPrice??""}"></div>
    </div>
    <p class="sub" style="margin-top:8px">수량과 평단가를 넣으면 현재가×환율로 평가금액·수익이 자동으로 움직여요. 비우면 위 금액 직접 입력 방식을 씁니다.</p>
-   <label>포지션 역할</label>
-   <select id="ew-role">${Object.keys(ROLE_KO).map(r=>`<option value="${r}" ${recOf(ticker)===r?"selected":""}>${ROLE_KO[r]} (${r})</option>`).join("")}</select>
+   <label>투자 역할</label>
+   <select id="ew-role">${Object.keys(ROLE_KO).map(r=>`<option value="${r}" ${recOf(ticker)===r?"selected":""}>${ROLE_KO[r]}</option>`).join("")}</select>
    <div class="sheet-actions"><button class="remove" id="ew-remove">이 종목 삭제</button><button class="save" id="ew-save">저장</button></div>`);
   const range=$("ew-range"),amount=$("ew-amount");
   range.addEventListener("input",()=>{
@@ -3433,62 +3442,9 @@ function bindBuilder(){
       if(selectedTicker){assignToSlot(selectedTicker,+el.dataset.slot);selectedTicker=null}
     });
   });
-  const search=$("stock-search");
-  if(search)search.addEventListener("input",()=>{
-    const q=search.value.trim().toUpperCase();
-    box.querySelectorAll(".stock-row").forEach(r=>{
-      r.style.display=(!q||r.dataset.stock.includes(q)||r.dataset.name.toUpperCase().includes(q))?"flex":"none"});
-  });
-  box.querySelectorAll(".stock-row").forEach(row=>{
-    row.addEventListener("click",e=>{
-      if(e.target.closest("[data-drag]"))return;
-      const t=row.dataset.stock,nowT=Date.now();
-      if(lastTap.t===t&&nowT-lastTap.time<380){lastTap={t:null,time:0};autoAssign(t);return}
-      lastTap={t,time:nowT};selectedTicker=t;
-      box.querySelectorAll(".stock-row").forEach(r=>r.classList.toggle("sel",r.dataset.stock===t));
-    });
-    row.addEventListener("dblclick",()=>autoAssign(row.dataset.stock));
-  });
-  box.querySelectorAll("[data-drag]").forEach(handle=>{
-    handle.addEventListener("pointerdown",e=>{
-      e.preventDefault();
-      const ticker=handle.dataset.drag;
-      const ghost=document.createElement("div");ghost.className="drag-ghost";ghost.textContent=ticker;
-      document.body.appendChild(ghost);
-      const move=ev=>{
-        ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
-        box.querySelectorAll(".slot").forEach(s=>s.classList.remove("drop-hot"));
-        const el=document.elementFromPoint(ev.clientX,ev.clientY);
-        const slot=el&&el.closest?el.closest(".slot"):null;
-        if(slot)slot.classList.add("drop-hot");
-      };
-      move(e);
-      const up=ev=>{
-        document.removeEventListener("pointermove",move);
-        document.removeEventListener("pointerup",up);
-        ghost.remove();
-        const el=document.elementFromPoint(ev.clientX,ev.clientY);
-        const slot=el&&el.closest?el.closest(".slot"):null;
-        box.querySelectorAll(".slot").forEach(s=>s.classList.remove("drop-hot"));
-        if(slot)assignToSlot(ticker,+slot.dataset.slot);
-      };
-      document.addEventListener("pointermove",move);
-      document.addEventListener("pointerup",up);
-    });
-  });
-  const addCustom=()=>{
-    const inp=$("custom-ticker"),t=inp.value.trim().toUpperCase();
-    if(!t)return;
-    if(!customTickers.includes(t)){customTickers.push(t);store.set("custom-tickers",customTickers)}
-    selectedTicker=t;renderFormation();
-    setTimeout(()=>{const r=document.querySelector(`[data-stock="${CSS.escape(t)}"]`);
-      if(r)r.scrollIntoView({block:"nearest"})},30);
-  };
-  const ca=$("custom-add");if(ca)ca.onclick=addCustom;
-  const ct=$("custom-ticker");if(ct)ct.addEventListener("keydown",e=>{if(e.key==="Enter")addCustom()});
   const fc=$("form-change");
   if(fc)fc.onclick=()=>{
-    openSheet(`<h2>포메이션 변경</h2><p class="sub">바꾸면 선수들이 추천 자리로 다시 배치됩니다. 인원이 줄면 비중 큰 종목이 선발, 나머지는 벤치로 가요.</p>${formationCardsHTML(true,FORMATIONS[portfolios[selPort].formation].size||11)}`);
+    openSheet(`<h2>투자 스타일 변경</h2><p class="sub">바꾸면 종목이 추천 역할로 다시 배치됩니다. 종목 수가 줄면 비중 큰 종목이 메인, 나머지는 서브 종목으로 가요.</p>${formationCardsHTML(true,FORMATIONS[portfolios[selPort].formation].size||11)}`);
   };
   const rn=$("port-rename");
   if(rn)rn.onclick=()=>{
@@ -3500,7 +3456,7 @@ function bindBuilder(){
   if(rst)rst.onclick=()=>{
     const p=portfolios[selPort];if(!p)return;
     if(!p.items.length){appAlert("이미 비어 있어요.");return}
-    appConfirm("'"+p.name+"' 포메이션을 초기화할까요?\n배치한 종목이 전부 비워집니다. (포트 자체는 남아요)",ok=>{
+    appConfirm("'"+p.name+"' 팀 밸런스를 초기화할까요?\n배치한 종목이 전부 비워집니다. (포트 자체는 남아요)",ok=>{
       if(!ok)return;
       p.items=[];savePorts();renderAsset();renderFormation();
     },{okText:"초기화",danger:true});
@@ -3545,7 +3501,7 @@ const REPORT={
  div:{sum:"배당 현금흐름 구간, 금리와 경쟁하는 자산",good:"배당이 꾸준히 들어와 하락장 완충 역할을 합니다.",bad:"장기금리가 오르면 배당수익률 매력이 줄고 주가가 눌립니다.",chips:["tnx","fomc","cpi"]},
  reit:{sum:"금리 민감 구간 — 리츠는 채권과 경쟁합니다",good:"임대료와 월배당이 현금흐름을 만듭니다.",bad:"10년물 금리가 오르면 조달비용과 밸류에이션이 동시에 압박받습니다.",chips:["tnx","fomc","cpi"]},
  index:{sum:"시장 전체의 체온을 그대로 받는 구간",good:"종목 하나가 무너져도 전체가 버티는 분산이 강점입니다.",bad:"지수 자체가 빠지는 위기 땐 피할 곳이 없습니다.",chips:["vix","fomc","cpi"]},
- cash:{sum:"골키퍼 구간 — 위기 때 가장 든든합니다",good:"단기채 금리가 높을수록 앉아서 이자를 받습니다.",bad:"금리 인하가 시작되면 이자 수익이 줄고, 강세장에선 기회비용이 큽니다.",chips:["fomc","cpi","vix"]},
+ cash:{sum:"현금 · 방어 구간 — 위기 때 가장 든든합니다",good:"단기채 금리가 높을수록 앉아서 이자를 받습니다.",bad:"금리 인하가 시작되면 이자 수익이 줄고, 강세장에선 기회비용이 큽니다.",chips:["fomc","cpi","vix"]},
  def:{sum:"매크로 바람을 같이 맞는 구간",good:"실적 전망이 오르면 주가도 따라갑니다.",bad:"금리와 VIX가 오르면 밸류에이션부터 눌립니다.",chips:["tnx","vix","cpi"]}};
 const CHIPS={
  tnx:{tag:"#미국10년물국채금리",desc:"미국 정부가 10년 빌릴 때 내는 이자율. 오르면 성장주·리츠·배당주의 밸류에이션이 눌리고, 내리면 반대로 풀립니다."},
@@ -3649,7 +3605,7 @@ if($("port-view").style.display==="block")decorateFormation();
 "use strict";
 /* --- home weather & condition --- */
 const hw=document.createElement("div");hw.className="home-weather";
-hw.innerHTML='<h2 style="margin-top:4px">오늘의 경기장 날씨 & 선수 컨디션</h2><div class="sub" id="hw-sub"></div><div class="hw-chips" id="hw-chips"></div>';
+hw.innerHTML='<h2 style="margin-top:4px">오늘의 시장 날씨 & 종목 컨디션</h2><div class="sub" id="hw-sub"></div><div class="hw-chips" id="hw-chips"></div>';
 $("index-cards").after(hw);
 function renderHomeWeather(){
   const vix=(LIVE.quotes["^VIX"]||{}).price||14.82;
@@ -3657,7 +3613,7 @@ function renderHomeWeather(){
   $("hw-sub").textContent="VIX "+fmt(vix,1)+(tnx?" · 미 10년물 "+fmt(tnx)+"%":" · 미 10년물 샘플")+"";
   let up,down;
   if(vix>=25){up=["채권·금 컨디션 ↑","필수소비재 컨디션 ↑"];down=["고베타 성장주 압박 ↓","우주·양자 압박 ↓"]}
-  else if(vix>=20){up=["배당·가치 컨디션 ↑","현금(GK) 컨디션 ↑"];down=["고밸류 성장주 압박 ↓"]}
+  else if(vix>=20){up=["배당·가치 컨디션 ↑","현금 · 방어 컨디션 ↑"];down=["고밸류 성장주 압박 ↓"]}
   else{up=["빅테크·리츠 컨디션 ↑","AI·반도체 컨디션 ↑"];down=["현금 기회비용 압박 ↓"]}
   if(tnx&&tnx>=4.8)down.push("리츠·배당 금리 압박 ↓");
   $("hw-chips").innerHTML=up.map(x=>'<span class="hw-chip up">'+x+'</span>').join("")+down.map(x=>'<span class="hw-chip down">'+x+'</span>').join("");
@@ -3667,7 +3623,7 @@ const _ri=renderIndex;renderIndex=function(){_ri();renderHomeWeather()};
 
 /* --- club value header --- */
 const club=document.createElement("div");club.className="club-card";club.id="club-card";
-club.innerHTML='<div class="cc-lab">구단 총 가치</div><div class="cc-total" id="cc-total">0원</div>'+
+club.innerHTML='<div class="cc-lab">총 자산</div><div class="cc-total" id="cc-total">0원</div>'+
  '<div class="club-grid"><div><div class="cg-lab">총 수익률</div><div class="cg-val" id="cc-ret">—</div></div>'+
  '<div><div class="cg-lab">월 예상 배당금</div><div class="cg-val" id="cc-div">0원</div></div></div>';
 const assetTab=$("tab-asset");assetTab.insertBefore(club,assetTab.firstChild);
@@ -4303,15 +4259,15 @@ renderAsset();
 })();
 
 /* empty slot -> global symbol search sheet */
-var ROLE_KO2={ST:"공격수",CAM:"공격형 미드필더",CM:"미드필더",WB:"윙백",CB:"수비수",GK:"골키퍼"};
+var ROLE_KO2={ST:"공격 · 성장",CAM:"중심 · 코어",CM:"중심 · 코어",WB:"수비 · 배당",CB:"수비 · 배당",GK:"현금 · 방어"};
 function recLabel(t,name,type){
   var known=(window.__squadCandidates||[]).some(function(c){return c[0]===t});
-  if(known&&window.__squadRec)return ROLE_KO2[window.__squadRec(t)]+"(추천)";
+  if(known&&window.__squadRec)return ROLE_KO2[window.__squadRec(t)]+" 추천";
   var n=(name||"").toLowerCase();
-  if(/treasury|bond|cash|gold|money market/.test(n))return "골키퍼(추천)";
-  if(/reit|realty|dividend/.test(n))return "수비수(추천)";
-  if(type==="ETF"||/etf|index|s&p|nasdaq/.test(n))return "미드필더(추천)";
-  return "미드필더(추천)";
+  if(/treasury|bond|cash|gold|money market/.test(n))return "현금 · 방어 추천";
+  if(/reit|realty|dividend/.test(n))return "수비 · 배당 추천";
+  if(type==="ETF"||/etf|index|s&p|nasdaq/.test(n))return "중심 · 코어 추천";
+  return "중심 · 코어 추천";
 }
 var POPULAR=["VOO","QQQ","NVDA","AAPL","MSFT","AMZN","GOOGL","META","TSLA","AVGO","SCHD","SPY","QQQM","BRK.B","JPM","V","MA","LLY","UNH","XOM","COST","HD","PG","JNJ","WMT","NFLX","CRM","ORCL","AMD","PLTR","COIN","HOOD","O","JEPI","SGOV","005930.KS","000660.KS","035420.KS","035720.KS"];
 function popRank(t){var i=POPULAR.indexOf(t);return i<0?999:i}
@@ -4380,8 +4336,8 @@ function openSearchSheet(slotIdx,slotRole){
     if(q.value.trim())q.dispatchEvent(new Event("input",{bubbles:true}));
   });
   var roleKo=role?ROLE_KO2[role]:null;
-  openSheet('<h2>종목 검색'+(roleKo?' · '+roleKo+' 자리':'')+'</h2><p class="sub">'+
-   (roleKo?roleKo+' 추천 종목을 먼저 보여줍니다. ':'')+'미국·한국·ETF 전 종목에서 골라 이 자리에 배치합니다.</p>'+
+  openSheet('<h2>종목 검색'+(roleKo?' · '+roleKo:'')+'</h2><p class="sub">'+
+   (roleKo?roleKo+' 추천 종목을 먼저 보여줍니다. ':'')+'미국·한국·ETF 전 종목에서 골라 이 역할에 배치합니다.</p>'+
    '<input class="gs-search" id="gs-q" placeholder="티커·회사명 검색 (예: 삼성전자, 005930.KS, AVGO)" autocapitalize="characters" style="margin-top:12px">'+
    '<div class="gs-note" id="gs-note">'+(roleKo?roleKo+' 추천 먼저 · ':'')+'내장 목록 · 검색하면 전 종목에서 찾습니다.</div>'+
    '<div id="gs-results">'+gsRows(built.slice(0,30))+'</div>');
@@ -5088,22 +5044,22 @@ if(assetTab&&club){
   /* 가이드 포트는 포메이션 11자리를 전부 채운다 (공격형도 수비·골키퍼 포함).
      items 순서 = 포메이션 슬롯 순서, [티커, 비중%, 역할명, 역할코드] */
   var GUIDE_PLANS=[
-    {name:"철벽 배당형",formation:"5-3-2",desc:"수비를 두껍게, 배당과 현금으로 버티는 형이에요.",
-     items:[["MSFT",7,"공격수","ST"],["AAPL",7,"공격수","ST"],["VOO",12,"미드필더","CM"],
-      ["JEPI",8,"미드필더","CM"],["JEPQ",6,"미드필더","CM"],["O",10,"윙백","WB"],
-      ["SCHD",14,"수비수","CB"],["KO",7,"수비수","CB"],["BRK.B",8,"수비수","CB"],
-      ["MAIN",6,"윙백","WB"],["SGOV",15,"골키퍼","GK"]]},
-    {name:"밸런스형",formation:"4-2-3-1",desc:"공격과 수비가 고른 기본형이에요.",
-     items:[["NVDA",12,"공격수","ST"],["AVGO",10,"공격형 미드필더","CAM"],
-      ["GOOGL",10,"공격형 미드필더","CAM"],["AMZN",8,"공격형 미드필더","CAM"],
-      ["MSFT",12,"미드필더","CM"],["VOO",14,"미드필더","CM"],["O",6,"윙백","WB"],
-      ["SCHD",10,"수비수","CB"],["BRK.B",6,"수비수","CB"],["MAIN",4,"윙백","WB"],
-      ["SGOV",8,"골키퍼","GK"]]},
-    {name:"공격 성장형",formation:"4-3-3",desc:"성장주 화력을 앞세우되, 수비와 현금 골키퍼는 챙기는 형이에요.",
-     items:[["NVDA",16,"공격수","ST"],["TSLA",10,"공격수","ST"],["PLTR",10,"공격수","ST"],
-      ["AVGO",12,"미드필더","CM"],["MSFT",12,"미드필더","CM"],["QQQ",12,"미드필더","CM"],
-      ["O",5,"윙백","WB"],["SCHD",7,"수비수","CB"],["BRK.B",5,"수비수","CB"],
-      ["MAIN",3,"윙백","WB"],["현금",8,"골키퍼","GK"]]}];
+    {name:"배당 수비형",formation:"5-3-2",desc:"배당과 현금·방어를 두껍게 가져가는 형이에요.",
+     items:[["MSFT",7,"공격 · 성장","ST"],["AAPL",7,"공격 · 성장","ST"],["VOO",12,"중심 · 코어","CM"],
+      ["JEPI",8,"중심 · 코어","CM"],["JEPQ",6,"중심 · 코어","CM"],["O",10,"수비 · 배당","WB"],
+      ["SCHD",14,"수비 · 배당","CB"],["KO",7,"수비 · 배당","CB"],["BRK.B",8,"수비 · 배당","CB"],
+      ["MAIN",6,"수비 · 배당","WB"],["SGOV",15,"현금 · 방어","GK"]]},
+    {name:"밸런스형",formation:"4-2-3-1",desc:"성장과 방어가 고른 기본형이에요.",
+     items:[["NVDA",12,"공격 · 성장","ST"],["AVGO",10,"중심 · 코어","CAM"],
+      ["GOOGL",10,"중심 · 코어","CAM"],["AMZN",8,"중심 · 코어","CAM"],
+      ["MSFT",12,"중심 · 코어","CM"],["VOO",14,"중심 · 코어","CM"],["O",6,"수비 · 배당","WB"],
+      ["SCHD",10,"수비 · 배당","CB"],["BRK.B",6,"수비 · 배당","CB"],["MAIN",4,"수비 · 배당","WB"],
+      ["SGOV",8,"현금 · 방어","GK"]]},
+    {name:"공격 성장형",formation:"4-3-3",desc:"성장 종목을 앞세우되, 배당과 현금·방어는 챙기는 형이에요.",
+     items:[["NVDA",16,"공격 · 성장","ST"],["TSLA",10,"공격 · 성장","ST"],["PLTR",10,"공격 · 성장","ST"],
+      ["AVGO",12,"중심 · 코어","CM"],["MSFT",12,"중심 · 코어","CM"],["QQQ",12,"중심 · 코어","CM"],
+      ["O",5,"수비 · 배당","WB"],["SCHD",7,"수비 · 배당","CB"],["BRK.B",5,"수비 · 배당","CB"],
+      ["MAIN",3,"수비 · 배당","WB"],["현금",8,"현금 · 방어","GK"]]}];
   /* 옛 가이드 포트(공격수만 있던 5~6종목 구성)는 총액을 유지한 채
      11자리 구성으로 교체한다. 사용자가 이미 바꾼 포트는 건드리지 않는다. */
   try{
@@ -5198,15 +5154,15 @@ if(assetTab&&club){
     },400);
   })();
   var GUIDE_SIZE_PLANS={
-    3:[{formation:"1-1-1",items:[["MSFT",40,"공격수","ST"],["VOO",35,"미드필더","CM"],["SGOV",25,"골키퍼","GK"]]},
-       {formation:"1-1-1",items:[["NVDA",40,"공격수","ST"],["VOO",40,"미드필더","CM"],["SGOV",20,"골키퍼","GK"]]},
-       {formation:"1-1",items:[["NVDA",70,"공격수","ST"],["현금",30,"골키퍼","GK"]]}],
-    5:[{formation:"2-2",items:[["AAPL",15,"공격수","ST"],["MSFT",15,"공격수","ST"],["SCHD",25,"수비수","CB"],["BRK.B",20,"수비수","CB"],["SGOV",25,"골키퍼","GK"]]},
-       {formation:"1-2-1",items:[["NVDA",20,"공격수","ST"],["MSFT",20,"미드필더","CM"],["VOO",25,"미드필더","CM"],["SCHD",20,"수비수","CB"],["SGOV",15,"골키퍼","GK"]]},
-       {formation:"1-1-2",items:[["NVDA",25,"공격수","ST"],["TSLA",20,"공격수","ST"],["QQQ",25,"미드필더","CM"],["SCHD",15,"수비수","CB"],["현금",15,"골키퍼","GK"]]}],
-    7:[{formation:"3-2-1",items:[["MSFT",12,"공격수","ST"],["VOO",14,"미드필더","CM"],["JEPI",10,"미드필더","CM"],["SCHD",18,"수비수","CB"],["KO",12,"수비수","CB"],["BRK.B",14,"수비수","CB"],["SGOV",20,"골키퍼","GK"]]},
-       {formation:"2-3-1",items:[["NVDA",16,"공격수","ST"],["AVGO",12,"미드필더","CM"],["MSFT",16,"미드필더","CM"],["VOO",18,"미드필더","CM"],["SCHD",16,"수비수","CB"],["BRK.B",10,"수비수","CB"],["SGOV",12,"골키퍼","GK"]]},
-       {formation:"2-3-1",items:[["NVDA",20,"공격수","ST"],["AVGO",14,"미드필더","CM"],["MSFT",14,"미드필더","CM"],["QQQ",18,"미드필더","CM"],["SCHD",14,"수비수","CB"],["O",10,"수비수","CB"],["현금",10,"골키퍼","GK"]]}]};
+    3:[{formation:"1-1-1",items:[["MSFT",40,"공격 · 성장","ST"],["VOO",35,"중심 · 코어","CM"],["SGOV",25,"현금 · 방어","GK"]]},
+       {formation:"1-1-1",items:[["NVDA",40,"공격 · 성장","ST"],["VOO",40,"중심 · 코어","CM"],["SGOV",20,"현금 · 방어","GK"]]},
+       {formation:"1-1",items:[["NVDA",70,"공격 · 성장","ST"],["현금",30,"현금 · 방어","GK"]]}],
+    5:[{formation:"2-2",items:[["AAPL",15,"공격 · 성장","ST"],["MSFT",15,"공격 · 성장","ST"],["SCHD",25,"수비 · 배당","CB"],["BRK.B",20,"수비 · 배당","CB"],["SGOV",25,"현금 · 방어","GK"]]},
+       {formation:"1-2-1",items:[["NVDA",20,"공격 · 성장","ST"],["MSFT",20,"중심 · 코어","CM"],["VOO",25,"중심 · 코어","CM"],["SCHD",20,"수비 · 배당","CB"],["SGOV",15,"현금 · 방어","GK"]]},
+       {formation:"1-1-2",items:[["NVDA",25,"공격 · 성장","ST"],["TSLA",20,"공격 · 성장","ST"],["QQQ",25,"중심 · 코어","CM"],["SCHD",15,"수비 · 배당","CB"],["현금",15,"현금 · 방어","GK"]]}],
+    7:[{formation:"3-2-1",items:[["MSFT",12,"공격 · 성장","ST"],["VOO",14,"중심 · 코어","CM"],["JEPI",10,"중심 · 코어","CM"],["SCHD",18,"수비 · 배당","CB"],["KO",12,"수비 · 배당","CB"],["BRK.B",14,"수비 · 배당","CB"],["SGOV",20,"현금 · 방어","GK"]]},
+       {formation:"2-3-1",items:[["NVDA",16,"공격 · 성장","ST"],["AVGO",12,"중심 · 코어","CM"],["MSFT",16,"중심 · 코어","CM"],["VOO",18,"중심 · 코어","CM"],["SCHD",16,"수비 · 배당","CB"],["BRK.B",10,"수비 · 배당","CB"],["SGOV",12,"현금 · 방어","GK"]]},
+       {formation:"2-3-1",items:[["NVDA",20,"공격 · 성장","ST"],["AVGO",14,"중심 · 코어","CM"],["MSFT",14,"중심 · 코어","CM"],["QQQ",18,"중심 · 코어","CM"],["SCHD",14,"수비 · 배당","CB"],["O",10,"수비 · 배당","CB"],["현금",10,"현금 · 방어","GK"]]}]};
   function guidePlanFor(idx,total,size){
     var base=GUIDE_PLANS[idx];
     size=size||5; /* 금액으로 강제하지 않는다. 사용자가 직접 고른 구장 크기 */
@@ -5260,8 +5216,8 @@ if(assetTab&&club){
       var total=(answers[4]||1000)*10000;
       var plan=guidePlanFor(score<=2?0:score<=5?1:2,total,answers[5]||5);
       openSheet('<h2 style="margin-top:2px">'+plan.name+'</h2>'+
-       '<p class="sub">'+plan.desc+' 포메이션 '+plan.formation+' · '+
-       (uiMode()==="formation"?"포메이션 모드":"일반 주식형 모드")+
+       '<p class="sub">'+plan.desc+' '+plan.formation+' · '+
+       (uiMode()==="formation"?"팀 밸런스 모드":"일반 주식형 모드")+
        ' · '+(plan.size===3?"집중 1~3":plan.size===5?"스몰 5":plan.size===7?"미들 7":"풀 11")+' 구성으로 맞췄어요</p>'+
        '<div style="margin-top:14px">'+guideAlloc(plan,total).map(function(it){
          return '<div class="kv"><span>'+it.ticker+' <span class="sub">'+
@@ -5294,7 +5250,7 @@ if(assetTab&&club){
     var gb=document.createElement("div");gb.id="guide-bar";gb.className="asset-cta";
     gb.innerHTML='<div class="ac-t">처음이면 가이드부터</div>'+
      '<div class="ac-s">성향 테스트와 자산 확인만 하면<br>맞는 포트를 임의로 짜드려요.</div>'+
-     '<div class="mode-seg2"><button type="button" data-ui-mode="formation">포메이션 모드</button>'+
+     '<div class="mode-seg2"><button type="button" data-ui-mode="formation">팀 밸런스 모드</button>'+
      '<button type="button" data-ui-mode="plain">일반 주식형</button></div>'+
      '<button type="button" data-guide-start="1">가이드 시작 ›</button>';
     onboardEl.parentNode.insertBefore(gb,onboardEl);
@@ -5336,7 +5292,7 @@ if(assetTab&&club){
     if(!cta){cta=document.createElement("div");cta.id="asset-cta";cta.className="asset-cta";
       cta.innerHTML='<div class="ac-t">자산을 넣어주세요</div>'+
        '<div class="ac-s">아직 배치한 종목이 없어요.<br>가이드로 성향에 맞는 포트를 짜거나, 직접 배치해보세요.</div>'+
-       '<div class="mode-seg2"><button type="button" data-ui-mode="formation">포메이션 모드</button>'+
+       '<div class="mode-seg2"><button type="button" data-ui-mode="formation">팀 밸런스 모드</button>'+
        '<button type="button" data-ui-mode="plain">일반 주식형</button></div>'+
        '<button type="button" data-guide-start="1">가이드 시작 ›</button>'+
        '<button type="button" class="ac-sub-btn" id="asset-cta-btn">직접 포트 짜기</button>';
@@ -5454,17 +5410,13 @@ if(assetTab&&club){
     if(e.target.closest&&e.target.closest("[data-ah-hide]")){closeSheet();
       var hb=$("cc-hide");if(hb)hb.click()}
   });
-  /* quick menu: add 포메이션 as first of 5 */
+  /* quick menu: 수익 · 배당 · 추이 3칸 */
   var qm=club.querySelector(".quick-menu");
-  if(qm&&!qm.querySelector('[data-quick="formation"]')){
-    var fb=document.createElement("button");fb.dataset.quick="formation";fb.textContent="포메이션";
-    qm.insertBefore(fb,qm.firstChild);
-    fb.addEventListener("click",function(){if(portfolios.length)openPort("formation")});
-    var QI={formation:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
-      profit:'<path d="M4 17l5-6 4 3 6-8M15 6h4v4"/>',div:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M15 9.5c-.6-1-5.4-1-5.4.8 0 2.4 5.8 1.2 5.8 3.4 0 1.9-5 1.9-5.8.6"/>',
-      trend:'<path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/>',weight:'<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/>'};
+  if(qm){
+    var QI={profit:'<path d="M4 17l5-6 4 3 6-8M15 6h4v4"/>',div:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M15 9.5c-.6-1-5.4-1-5.4.8 0 2.4 5.8 1.2 5.8 3.4 0 1.9-5 1.9-5.8.6"/>',
+      trend:'<path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/>'};
     qm.querySelectorAll("button").forEach(function(b){
-      b.innerHTML='<svg viewBox="0 0 24 24">'+(QI[b.dataset.quick]||"")+'</svg>'+b.textContent});
+      if(!b.querySelector("svg"))b.innerHTML='<svg viewBox="0 0 24 24">'+(QI[b.dataset.quick]||"")+'</svg>'+b.textContent});
   }
   /* holdings: 투자 title + 정렬 */
   var hh=document.querySelector("#holdings-domino .holdings-head h2");
@@ -6309,7 +6261,7 @@ function addTickerToSquad(t){
   if(window.__syncTargets)window.__syncTargets(p);
   savePorts();renderAsset();
   if(window.ensureQuote)ensureQuote(t);
-  showToast(t+"를 "+p.name+"에 추가했어요 · 포메이션으로 보기에서 배치·비중을 조절하세요");
+  showToast(t+"를 "+p.name+"에 추가했어요 · 팀 밸런스에서 배치·비중을 조절하세요");
 }
 function openAddSearch(){
   if(!window.__openSymbolSearch)return;
@@ -6321,9 +6273,8 @@ function openAddSearch(){
 var club=$("club-card");
 if(club&&!$("asset-cta-row")){
   var row=document.createElement("div");row.className="asset-cta-row";row.id="asset-cta-row";
-  row.innerHTML='<button type="button" id="cta-add">+ 종목 추가 / 매매 기록</button>'+
-   '<button type="button" id="cta-formation">포메이션으로 보기'+
-   '<span class="cta-badge" id="cta-form-badge">4-2-3-1</span><span>›</span></button>';
+  row.innerHTML='<button type="button" id="cta-add">+ 종목 추가</button>'+
+   '<button type="button" id="cta-formation">팀 밸런스 (<span id="cta-form-badge">4-2-3-1</span>)<span>›</span></button>';
   var qm=club.querySelector(".quick-menu");
   if(qm){
     club.insertBefore(row,qm);
@@ -6389,7 +6340,6 @@ var st=document.createElement("style");
 st.textContent=
 ".fx-tape{overflow:hidden;touch-action:pan-y;cursor:grab}"+
 ".fx-tape:active{cursor:grabbing}"+
-".fx-track{animation:none!important}"+
 ".fg{cursor:pointer}.fg-more{float:right;color:#8B95A1;font-size:12.5px;font-weight:700}"+
 ".v64-card{background:#17191D;border:1px solid #262930;border-radius:16px;padding:14px;margin:12px 0}"+
 ".v64-row{display:flex;gap:8px}.v64-row input,.v64-row select{flex:1;min-width:0;background:#0D0E10;border:1px solid #2A2E35;border-radius:12px;color:#fff;font:inherit;font-weight:700;padding:12px}"+
