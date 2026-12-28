@@ -992,6 +992,29 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .sg-rule-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #262930}
 .sg-rule-row input[type=number]{width:84px;background:#0D0E10;border:1px solid #3A3F47;border-radius:10px;color:#fff;padding:9px;font:inherit;text-align:right}
 .sg-log{font-size:12.5px;color:#8B95A1;line-height:1.6}
+
+/* v6.3 UX: 5탭 + 자산 CTA + 관리 진입 */
+.asset-cta-row{display:flex;gap:8px;margin-top:14px}
+.asset-cta-row button{border:0;border-radius:14px;padding:15px 10px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;white-space:nowrap}
+.asset-cta-row button:active{transform:scale(.98)}
+#cta-formation{flex:2.15;background:#FFFFFF;color:#0D0E10;font-size:13px;padding:15px 6px;gap:5px;letter-spacing:-.02em}
+#cta-add{flex:.85;background:#2A2E35;color:#FFFFFF;font-size:13px;padding:15px 4px}
+.cta-badge{background:#0D0E10;color:#FFFFFF;font-size:11px;font-weight:800;border-radius:999px;padding:3px 6px;font-variant-numeric:tabular-nums}
+.quick-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pi-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;color:#FFFFFF}
+.pi-main:active{opacity:.7}
+.pi-go{flex:none;font-size:12px;font-weight:700;color:#8B95A1}
+.pi-new{width:100%;margin-top:12px;background:#0D0E10;border:1.5px dashed #3A3F47;color:#FFFFFF;border-radius:14px;padding:13px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.pi-new:active{transform:scale(.98)}
+#holdings-domino .holdings-head{flex-wrap:wrap;row-gap:6px}
+#holdings-domino .holdings-head h2{margin-right:auto}
+#holdings-domino .holdings-head .sub{order:5;flex-basis:100%}
+#hold-add{flex:none;border:0;background:#FFFFFF;color:#0D0E10;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+#hold-add:active{transform:scale(.96)}
+.d-holding-edit{flex:none;border:0;background:#2A2E35;color:#FFFFFF;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.d-holding-edit:active{transform:scale(.96)}
+#d-holding .r-lab{align-items:center;gap:8px}
+#d-holding .r-lab .dh-main{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1233,7 +1256,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.2";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.3";document.getElementById("splash-version").textContent=APP_VERSION;
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -1306,9 +1329,18 @@ const won=n=>{
 };
 const now=new Date();
 $("today").textContent=now.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
-const TITLES={home:"시장",asset:"자산",watch:"관심",more:"연구실"};
+const TITLES={home:"시장",asset:"자산",squad:"스쿼드",watch:"관심",more:"연구실"};
 $("tabbar").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab==="squad"){
+    closeDetail();
+    document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-asset"));
+    $("title").textContent="스쿼드";
+    if(typeof portfolios!=="undefined"&&portfolios.length)openPort("formation");
+    else{$("main-view").style.display="block";window.scrollTo(0,0)}
+    return;
+  }
   closeDetail();if(typeof closePort==="function")closePort();
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));
@@ -1790,10 +1822,10 @@ function drawDetail(scrub){
         if(it.shares!=null)shares=(shares||0)+it.shares}})}catch(e){}
     if(amt>0){
       const pp=hasCost&&cost?(amt-cost)/cost*100:null;
-      hEl.innerHTML='<div class="range52"><div class="r-lab"><span>내 보유</span><span>'+
+      hEl.innerHTML='<div class="range52"><div class="r-lab"><span class="dh-main">내 보유 · '+
         (shares!=null?fmt(shares,shares%1?2:0)+"주 · ":"")+won(amt)+
         (pp!=null?' · <span class="'+(pp>=0?"up":"down")+'">수익 '+(pp>=0?"+":"")+fmt(pp,1)+'%</span>':"")+
-        '</span></div></div>';
+        '</span><button type="button" class="d-holding-edit" id="d-holding-edit">수량·비중 수정 ›</button></div></div>';
     }else hEl.innerHTML="";
   }
   paintDetailQuick();
@@ -1909,7 +1941,7 @@ document.addEventListener("click",e=>{
     if(!p){showToast("먼저 스쿼드를 만들어주세요");return}
     if(p.items.some(x=>x.ticker===dCur.sym)){showToast("이미 스쿼드에 있어요");return}
     p.items.push({ticker:dCur.sym,amount:1000000,target:0,slot:null,bench:true});
-    if(typeof syncTargets==="function")syncTargets(p);
+    if(window.__syncTargets)window.__syncTargets(p);
     savePorts();renderAsset();ensureQuote(dCur.sym);
     showToast(p.name+"에 담았어요 · 자산 탭에서 비중을 조절하세요");
   }
@@ -3360,6 +3392,7 @@ function openEditSheet(ticker){
     renderAsset();renderFormation();
   };
 }
+window.__openEditSheet=openEditSheet;window.__syncTargets=syncTargets;
 function bindBuilder(){
   const box=$("pp-formation");
   box.querySelectorAll("[data-bench-up]").forEach(btn=>{
@@ -4893,14 +4926,15 @@ renderAsset();
 /* ===== v3.0 layer: 4 tabs + domino asset + market scouting + lab ===== */
 (function(){
 "use strict";
-TITLES.home="시장";TITLES.asset="자산";TITLES.watch="관심";TITLES.more="연구실";
+TITLES.home="시장";TITLES.asset="자산";TITLES.squad="스쿼드";TITLES.watch="관심";TITLES.more="연구실";
 var ICON={asset:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/></svg>',
+ squad:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.6"/></svg>',
  watch:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
  home:'<svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-8M22 19H2"/></svg>',
  more:'<svg viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M6 7h12v3a6 6 0 0 1-12 0zM12 16v5"/></svg>'};
 /* rebuild tabbar: 자산 / 관심 / 시장 / 연구실 */
 var tabbar=$("tabbar");
-tabbar.innerHTML='<span id="tab-ind"></span>'+[["asset","자산"],["watch","관심"],["home","시장"],["more","연구실"]]
+tabbar.innerHTML='<span id="tab-ind"></span>'+[["asset","자산"],["squad","스쿼드"],["watch","관심"],["home","시장"],["more","연구실"]]
  .map(function(t){return '<button data-tab="'+t[0]+'"><span class="ic">'+ICON[t[0]]+'</span>'+t[1]+'</button>'}).join("");
 function moveInd(){
   var on=tabbar.querySelector("button.on"),ind=$("tab-ind");if(!on||!ind)return;
@@ -4972,7 +5006,7 @@ if(assetTab&&club){
    '<span class="ah-icons"><span class="cur-seg" id="cur-seg" role="group" aria-label="통화 선택">'+
    '<button type="button" data-cur="KRW">원화</button><button type="button" data-cur="USD">달러</button></span>'+
    '<button id="ah-refresh" aria-label="새로고침"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg></button>'+
-   '<button id="ah-formation" aria-label="포메이션 설정"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M12 12h.01"/><circle cx="12" cy="12" r="2.6"/></svg></button></span>';
+   '</span>';
   assetTab.insertBefore(head,assetTab.firstChild);
   var curSeg=head.querySelector("#cur-seg");
   function paintCur(){var cur=store.get("currency","KRW");
@@ -5360,11 +5394,12 @@ if(assetTab&&club){
      '<div class="pi-sub">켠 포트만 총자산에 반영돼요. 다 켜면 전부 반영됩니다.</div>'+
      portfolios.map(function(p,i){
        var tot=(p.items||[]).reduce(function(a,x){return a+(+x.amount||0)},0);
-       return '<div class="pi-row"><span class="pi-name">'+esc(p.name)+'</span>'+
-        '<span class="pi-amt">'+(store.get("hide-amount",false)?"*".repeat(won(tot).length):won(tot))+'</span>'+
+       return '<div class="pi-row"><button type="button" class="pi-main" data-manage="'+i+'" aria-label="'+esc(p.name)+' 관리">'+
+        '<span class="pi-name">'+esc(p.name)+'</span><span class="pi-go">관리 ›</span>'+
+        '<span class="pi-amt">'+(store.get("hide-amount",false)?"*".repeat(won(tot).length):won(tot))+'</span></button>'+
         '<button type="button" class="pi-sw'+(p.on?" on":"")+'" data-incl="'+i+'" role="switch" '+
         'aria-checked="'+(p.on?"true":"false")+'" aria-label="'+esc(p.name)+' 총자산 반영"><span class="knob"></span></button></div>';
-     }).join("");
+     }).join("")+'<button type="button" class="pi-new" id="pi-new">+ 새 포트폴리오 만들기</button>';
     /* 비중은 별도 섹션 없이, 자산이 생기면 총자산 카드 상단에 원형 그래프로 */
     var oldAw=$("asset-weight");if(oldAw)oldAw.remove();
     var td=$("asset-top-donut");
@@ -5406,9 +5441,6 @@ if(assetTab&&club){
     }).catch(function(){btn.classList.remove("spinning");
       showToast("시세 갱신에 실패했어요 · 저장된 시세 표시 중")});
   });
-  $("ah-formation").addEventListener("click",function(){
-    if(portfolios.length)openPort("formation");
-    else{var ob=$("onboard");if(ob)ob.scrollIntoView({behavior:"smooth"})}});
   $("ah-title").addEventListener("click",function(){
     var rows=portfolios.map(function(p,i){
       return '<button class="set-row" data-ah-port="'+i+'">'+esc(p.name)+
@@ -6199,6 +6231,137 @@ function injectSettings(){
 var _renderAssetSig=renderAsset;
 renderAsset=function(){_renderAssetSig();try{renderSignalCard()}catch(e){}try{injectSettings()}catch(e){}};
 try{renderSignalCard();injectSettings()}catch(e){}
+})();
+</script>
+
+<script>
+/* ===== v6.3 UX: 자산 CTA · 관리 진입 · 빠른 추가 ===== */
+(function(){
+"use strict";
+function syncTab(tab){
+  var btns=document.querySelectorAll("nav#tabbar button"),on=null;
+  btns.forEach(function(b){var is=b.dataset.tab===tab;b.classList.toggle("on",is);if(is)on=b});
+  if(window.TITLES&&TITLES[tab])$("title").textContent=TITLES[tab];
+  var ind=$("tab-ind");
+  if(on&&ind)ind.style.left=(on.offsetLeft+on.offsetWidth/2-17)+"px";
+}
+function goSquad(pane){
+  document.querySelectorAll("section.tab").forEach(function(s){
+    s.classList.toggle("on",s.id==="tab-asset")});
+  openPort(pane||"formation");
+}
+window.__goSquad=goSquad;
+/* 포메이션 화면에 들어가면 스쿼드 탭, 나오면 자산 탭으로 표시를 맞춘다 */
+var _openPort63=openPort;
+openPort=function(pane){_openPort63(pane);syncTab("squad")};
+var _closePort63=closePort;
+closePort=function(){_closePort63();
+  var on=document.querySelector("nav#tabbar button.on");
+  if(on&&on.dataset.tab==="squad")syncTab("asset")};
+/* port-back은 옛 closePort를 직접 잡고 있어 래퍼를 안 거친다 */
+var _pb=$("port-back");
+if(_pb)_pb.addEventListener("click",function(){
+  document.querySelectorAll("section.tab").forEach(function(x){
+    x.classList.toggle("on",x.id==="tab-asset")});
+  syncTab("asset");
+});
+window.addEventListener("popstate",function(){
+  setTimeout(function(){
+    var on=document.querySelector("nav#tabbar button.on");
+    if(on&&on.dataset.tab==="squad"&&$("port-view").style.display!=="block"){
+      document.querySelectorAll("section.tab").forEach(function(s){
+        s.classList.toggle("on",s.id==="tab-asset")});
+      syncTab("asset");
+    }
+  },0);
+});
+/* 종목 추가: 전 종목 검색 -> 현재 스쿼드에 바로 추가 */
+function addTickerToSquad(t){
+  if(!portfolios.length){
+    portfolios.push({name:"내 스쿼드",on:true,formation:"4-2-3-1",items:[]});selPort=0;
+  }
+  if(selPort>=portfolios.length)selPort=0;
+  var p=portfolios[selPort];
+  if(p.items.some(function(x){return x.ticker===t})){
+    showToast(t+"는 이미 "+p.name+"에 있어요");return;
+  }
+  var total=p.items.reduce(function(a,x){return a+(+x.amount||0)},0);
+  var amount=p.items.length&&total>0?Math.round(total/p.items.length):1000000;
+  p.items.push({ticker:t,amount:amount,cost:amount,target:0,slot:null,bench:true});
+  p.on=true;
+  if(window.__syncTargets)window.__syncTargets(p);
+  savePorts();renderAsset();
+  if(window.ensureQuote)ensureQuote(t);
+  showToast(t+"를 "+p.name+"에 추가했어요 · 스쿼드 탭에서 배치·비중을 조절하세요");
+}
+function openAddSearch(){
+  if(!window.__openSymbolSearch)return;
+  var p=portfolios[selPort];
+  window.__openSymbolSearch(addTickerToSquad,
+    "스쿼드에 종목 추가"+(p?" · "+p.name:""));
+}
+/* 자산 탭 핵심 CTA (총자산 카드 하단, 퀵메뉴 위) */
+var club=$("club-card");
+if(club&&!$("asset-cta-row")){
+  var row=document.createElement("div");row.className="asset-cta-row";row.id="asset-cta-row";
+  row.innerHTML='<button type="button" id="cta-formation">포메이션·스쿼드 관리'+
+   '<span class="cta-badge" id="cta-form-badge">4-2-3-1</span><span>›</span></button>'+
+   '<button type="button" id="cta-add">+ 종목 추가</button>';
+  var qm=club.querySelector(".quick-menu");
+  if(qm){
+    club.insertBefore(row,qm);
+    var fb=qm.querySelector('[data-quick="formation"]');
+    if(fb)fb.remove();
+  }else club.appendChild(row);
+  row.querySelector("#cta-formation").addEventListener("click",function(){
+    if(portfolios.length)goSquad("formation");
+    else{var ob=$("onboard");if(ob)ob.scrollIntoView({behavior:"smooth"})}
+  });
+  row.querySelector("#cta-add").addEventListener("click",openAddSearch);
+}
+function paintCtaBadge(){
+  var b=$("cta-form-badge");if(!b)return;
+  var p=portfolios[selPort];
+  b.textContent=(p&&p.formation)||"4-2-3-1";
+}
+/* 보유 종목 헤더 + 추가 */
+var head=document.querySelector("#holdings-domino .holdings-head");
+if(head&&!$("hold-add")){
+  var addBtn=document.createElement("button");
+  addBtn.type="button";addBtn.id="hold-add";addBtn.textContent="+ 추가";
+  head.appendChild(addBtn);
+  addBtn.addEventListener("click",openAddSearch);
+}
+/* 포트 행 관리 진입 · 새 포트 · 상세 보유 수정 (위임: 행은 매 렌더 재생성) */
+document.addEventListener("click",function(e){
+  var mg=e.target.closest&&e.target.closest("[data-manage]");
+  if(mg){
+    var i=+mg.dataset.manage;if(!portfolios[i])return;
+    selPort=i;portfolios[i].on=true;
+    store.set("selPort",selPort);savePorts();renderAsset();
+    goSquad("formation");return;
+  }
+  if(e.target.id==="pi-new"){
+    var nb=$("new-port");if(nb)nb.click();return;
+  }
+  if(e.target.id==="d-holding-edit"&&typeof dCur!=="undefined"&&dCur){
+    var t=dCur.sym,idx=-1;
+    if(portfolios[selPort]&&portfolios[selPort].items.some(function(x){return x.ticker===t}))idx=selPort;
+    else idx=portfolios.findIndex(function(p){return p.on&&p.items.some(function(x){return x.ticker===t})});
+    if(idx<0)idx=portfolios.findIndex(function(p){return p.items.some(function(x){return x.ticker===t})});
+    if(idx<0){showToast("보유 포트에서 종목을 찾지 못했어요");return}
+    selPort=idx;store.set("selPort",selPort);
+    window.__openEditSheet(t);
+    ["ew-save","ew-remove"].forEach(function(id){
+      var b=$(id);
+      if(b)b.addEventListener("click",function(){
+        setTimeout(function(){if(typeof drawDetail==="function")drawDetail()},60)});
+    });
+  }
+});
+var _renderAsset63=renderAsset;
+renderAsset=function(){_renderAsset63();paintCtaBadge()};
+paintCtaBadge();
 })();
 </script>
 </body>
