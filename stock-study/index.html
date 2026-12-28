@@ -1286,7 +1286,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.3";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.4";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
@@ -5747,7 +5747,7 @@ function startMatch(){
   var myShock=weightedShock(items.map(function(x){return {t:x.ticker,w:+x.amount}}));
   var oppShock=weightedShock(oppWeighted(opp))*(opp.cat==="헤지펀드"?0.75:1);
   for(var k=0;k<SEG;k++){
-    var a=Math.floor(k*n/SEG),b=Math.max(a+1,Math.floor((k+1)*n/SEG)-1);
+    var a=Math.floor(k*n/SEG),b=k===SEG-1?n-1:Math.floor((k+1)*n/SEG);
     var wave=[.03,.05,.14,.18,.18,.12,.10,.07,.05,.04,.02,.02][k];
     var mr=(mine.curve[b]/mine.curve[a])*(1+myShock/100*wave)-1;
     var tr=(theirs.curve[b]/theirs.curve[a])*(1+oppShock/100*wave)-1;
@@ -5768,15 +5768,16 @@ function startMatch(){
   var defItem=items.find(function(x){return ["SGOV","BIL","SHY","현금","CASH","SCHD","O"].includes(x.ticker)});
   function makeEvent(k,gAdj,cAdj){
     var sg=segs[k];
-    var thr=level.ci==null?2.0:2.2;
+    var thr=level.ci==null?4.0:4.5;
     var type=sg.diff+gAdj>thr?"goal":sg.diff+cAdj<-thr?"concede":(sg.mr<0?"save":"chance");
     var pct=function(v){return (v*100>=0?"+":"")+(v*100).toFixed(1)+"%"};
     var when=sg.minute+"'"+(sg.month?" · "+sg.month:"");
-    var text=type==="goal"?when+" "+(sg.best||"내 스쿼드")+"("+window.__posOf(sg.best||"")+") 중거리 슛 — 골! (구간 "+pct(sg.mr)+" vs "+pct(sg.tr)+")"
-      :type==="concede"?when+" 상대팀 역습에 실점 (구간 "+pct(sg.mr)+" vs "+pct(sg.tr)+")"
+    var goals=(type==="goal"||type==="concede")&&Math.abs(sg.diff)>=10?2:1;
+    var text=type==="goal"?when+" "+(sg.best||"내 스쿼드")+"("+window.__posOf(sg.best||"")+") 중거리 슛 — "+(goals===2?"멀티골!":"골!")+" (구간 "+pct(sg.mr)+" vs "+pct(sg.tr)+")"
+      :type==="concede"?when+" 상대팀 역습에 "+(goals===2?"연속 실점!":"실점")+" (구간 "+pct(sg.mr)+" vs "+pct(sg.tr)+")"
       :type==="save"?when+" "+(defItem?defItem.ticker+"("+window.__posOf(defItem.ticker)+")":"수비진")+" 결정적 선방! 하락 구간을 버텼어요"
       :when+" 중원 싸움, 득점 없이 지나갑니다";
-    return {type:type,text:text,minute:sg.minute};
+    return {type:type,text:text,minute:sg.minute,goals:goals};
   }
   for(var k2=0;k2<SEG;k2++)events.push(makeEvent(k2,0,0));
   var mom=null,momV=-1e9,total=items.reduce(function(a,x){return a+(+x.amount)},0);
@@ -5820,7 +5821,7 @@ function startMatch(){
   });
   function fire(k){
     var ev=events[k];
-    if(ev.type==="goal")scoreM++;if(ev.type==="concede")scoreO++;
+    if(ev.type==="goal")scoreM+=(ev.goals||1);if(ev.type==="concede")scoreO+=(ev.goals||1);
     $("match-score").textContent=scoreM+" : "+scoreO;
     var log=$("match-log"),div=document.createElement("div");
     div.textContent=ev.text;log.prepend(div);
