@@ -696,18 +696,23 @@ button,.watch-row,.scout-card,.port-card,.icard,.set-row{transition:transform .1
 button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
 #splash{position:fixed;inset:0;background:#0D0E10;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1),filter .4s cubic-bezier(.22,1,.36,1)}
 #splash.hide{opacity:0;transform:scale(1.03);filter:blur(4px);pointer-events:none}
-.sp-grid{position:absolute;inset:0;width:100%;height:100%;opacity:.07;pointer-events:none}
+.sp-grid{position:absolute;inset:0;width:100%;height:100%;opacity:.11;pointer-events:none}
 .sp-grid path,.sp-grid circle,.sp-grid rect{fill:none;stroke:#FFFFFF;stroke-width:1;stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw .6s cubic-bezier(.22,1,.36,1) forwards}
 .sp-grid .d1{animation-delay:.06s}.sp-grid .d2{animation-delay:.12s}.sp-grid .d3{animation-delay:.18s}
 @keyframes spDraw{to{stroke-dashoffset:0}}
 .sp-main{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-18px)}
-.sp-symbol-wrap{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center;animation:spIn .45s cubic-bezier(.22,1,.36,1) both}
-.sp-ring{position:absolute;inset:0;width:104px;height:104px;animation:spRing 9s linear infinite;opacity:.82}
-@keyframes spRing{to{transform:rotate(360deg)}}
+.sp-symbol-wrap{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center}
+.sp-link{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw .32s .38s cubic-bezier(.22,1,.36,1) forwards}
+.sp-node{transform-box:fill-box;transform-origin:center;animation:.45s cubic-bezier(.22,1,.36,1) both}
+.sp-node-top{animation-name:spNodeTop}.sp-node-left{animation-name:spNodeLeft}.sp-node-right{animation-name:spNodeRight}.sp-node-bottom{animation-name:spNodeBottom}
+@keyframes spNodeTop{from{opacity:0;transform:translateY(-16px) scale(.55)}to{opacity:1;transform:none}}
+@keyframes spNodeLeft{from{opacity:0;transform:translateX(-16px) scale(.55)}to{opacity:1;transform:none}}
+@keyframes spNodeRight{from{opacity:0;transform:translateX(16px) scale(.55)}to{opacity:1;transform:none}}
+@keyframes spNodeBottom{from{opacity:0;transform:translateY(16px) scale(.55)}to{opacity:1;transform:none}}
 .sp-tagline{margin-top:10px;font-size:13px;font-weight:600;color:#8B95A1;letter-spacing:.02em;animation:spIn .45s .22s cubic-bezier(.22,1,.36,1) both}
 .sp-load{position:absolute;left:0;right:0;bottom:calc(42px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:9px}
 .sp-status{font-size:12px;font-weight:600;color:#8B95A1;letter-spacing:.01em}
-.sp-symbol{width:76px;height:76px;display:block}
+.sp-symbol{width:94px;height:94px;display:block;overflow:visible}
 .sp-word{position:relative;overflow:hidden;margin-top:22px;font-size:27px;font-weight:800;letter-spacing:.22em;text-indent:.22em;color:#FFFFFF;animation:spIn .45s .1s cubic-bezier(.22,1,.36,1) both}
 .sp-word::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.42) 50%,transparent 65%);transform:translateX(-120%);animation:spShine .75s .38s cubic-bezier(.22,1,.36,1) both}
 .sp-bar{width:148px;height:1.5px;border-radius:2px;background:#262930;overflow:hidden}
@@ -1028,19 +1033,19 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 </svg>
 <div class="sp-main">
 <div class="sp-symbol-wrap">
-<svg class="sp-ring" viewBox="0 0 104 104" aria-hidden="true">
-<circle cx="52" cy="52" r="49" fill="none" stroke="#262930" stroke-width="1.5"/>
-<circle cx="52" cy="52" r="49" fill="none" stroke="#F04452" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(-90 52 52)"/>
-<circle cx="52" cy="52" r="49" fill="none" stroke="#3182F6" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(0 52 52)"/>
-<circle cx="52" cy="52" r="49" fill="none" stroke="#4ADE80" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(90 52 52)"/>
-<circle cx="52" cy="52" r="49" fill="none" stroke="#FFD60A" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="54 254" transform="rotate(180 52 52)"/>
+<svg class="sp-symbol" viewBox="0 0 120 120" aria-hidden="true">
+<path class="sp-link" d="M60 22L24 60L60 98L96 60Z" pathLength="100"/>
+<path class="sp-link" d="M24 60H96M60 22V98" pathLength="100"/>
+<circle class="sp-node sp-node-top" cx="60" cy="22" r="13" fill="#F04452"/>
+<circle class="sp-node sp-node-left" cx="24" cy="60" r="13" fill="#3182F6"/>
+<circle class="sp-node sp-node-right" cx="96" cy="60" r="13" fill="#4ADE80"/>
+<circle class="sp-node sp-node-bottom" cx="60" cy="98" r="13" fill="#FFD60A"/>
 </svg>
-<svg class="sp-symbol" viewBox="0 0 512 512" aria-hidden="true"><rect x="118" y="300" width="52" height="96" rx="14" fill="#2A2E35"/><rect x="208" y="248" width="52" height="148" rx="14" fill="#3A3F47"/><rect x="298" y="190" width="52" height="206" rx="14" fill="#00C875"/><polyline points="128,286 234,226 324,168 404,104" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="344,96 410,98 408,164" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
 <div class="sp-word">SQUAD</div>
-<div class="sp-tagline">내 자산의 팀 밸런스</div>
+<div class="sp-tagline">내 종목으로 짜는 투자 팀</div>
 </div>
-<div class="sp-load"><div class="sp-bar"><i></i></div><div class="sp-status" id="splash-status">시세 동기화 중…</div></div>
+<div class="sp-load"><div class="sp-bar"><i></i></div><div class="sp-status" id="splash-status">라인업 불러오는 중…</div></div>
 <div id="splash-version"></div>
 </div>
 
@@ -1281,7 +1286,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.2";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.3";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
@@ -2714,7 +2719,7 @@ function finish(){
   if(done||ready)return;ready=true;
   s.classList.add("ready");
   var status=document.getElementById("splash-status");
-  if(status)status.textContent="준비 완료";
+  if(status)status.textContent="스쿼드 준비 완료";
   setTimeout(hide,Math.max(0,1000-(performance.now()-started)));
 }
 if(window.__quotesReady)window.__quotesReady.then(finish);
