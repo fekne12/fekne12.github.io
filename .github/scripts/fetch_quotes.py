@@ -3,7 +3,7 @@
 Runs in GitHub Actions every 20 min; the app reads the JSON same-origin."""
 import http.cookiejar, json, sys, time, urllib.parse, urllib.request
 
-SYMBOLS = ["^GSPC","^NDX","^DJI","^VIX","^TNX","KRW=X","JPY=X","EURUSD=X","CNY=X","GBPUSD=X",
+SYMBOLS = ["^GSPC","^NDX","^DJI","^KS11","^VIX","^TNX","KRW=X","JPY=X","EURUSD=X","CNY=X","GBPUSD=X",
  "AAPL","MSFT","NVDA","GOOGL","GOOG","AMZN","META","TSLA","AVGO","AMD","MU","SNDK","INTC","NFLX","CRM","ORCL","PLTR","COIN",
  "VOO","SPY","QQQ","QQQM","SCHD","SPYM","JEPI","JEPQ","O","MAIN","MO","KO","AXP","BAC","CVX","OXY","BRK-B",
  "SGOV","BIL","SHY","TLT","IEF","GLD","IAU","LLY","JNJ","CAT","LMT","RTX","ASTS","IONQ","RGTI","ARKK","SOXX","SMH","MSTR","TQQQ",

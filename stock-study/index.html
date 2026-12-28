@@ -652,6 +652,7 @@ button:active,.watch-row:active,.scout-card:active{transform:scale(.98)}
 /* market */
 #index-cards{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;overflow:visible!important}
 #index-cards .icard{min-width:0!important;width:auto!important}
+#index-cards .icard:last-child:nth-child(odd){grid-column:1 / -1}
 .scout-chips{display:flex;gap:7px;margin:10px 0 12px;overflow-x:auto;scrollbar-width:none}
 .scout-chips::-webkit-scrollbar{display:none}
 .scout-chips button{flex:0 0 auto;border:1px solid #262930;background:#17191D;color:#B0B8C1;border-radius:999px;padding:8px 15px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
@@ -1280,7 +1281,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.1";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.2";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
@@ -1440,7 +1441,8 @@ function aliasQuotes(){
 const INDEX=[
  {nm:"S&P 500",sym:"^GSPC",base:7430.93,seed:5,drift:.0016,vol:.007},
  {nm:"나스닥 100",sym:"^NDX",base:28003.51,seed:9,drift:.0011,vol:.009},
- {nm:"다우존스",sym:"^DJI",base:48000,seed:19,drift:.001,vol:.006}];
+ {nm:"다우존스",sym:"^DJI",base:48000,seed:19,drift:.001,vol:.006},
+ {nm:"코스피",sym:"^KS11",base:2500,seed:23,drift:.001,vol:.008}];
 /* 환율 티커 테이프: 박스 대신 천천히 왼쪽으로 지나간다 */
 function fxTapeHTML(){
   const q=s=>(LIVE.quotes[s]||{}).price||null;
@@ -1634,7 +1636,7 @@ let proxyBusy=false;
 async function refreshLiveProxy(){
   if(proxyBusy)return false;
   proxyBusy=true;
-  const syms=["^GSPC","^NDX","^DJI","^VIX","KRW=X","JPY=X","EURUSD=X","CNY=X","GBPUSD=X","^TNX"];
+  const syms=["^GSPC","^NDX","^DJI","^KS11","^VIX","KRW=X","JPY=X","EURUSD=X","CNY=X","GBPUSD=X","^TNX"];
   const add=t=>{const y=yahooSymOf(t);if(y&&!syms.includes(y))syms.push(y)};
   try{combinedItems().forEach(p=>add(p.ticker))}catch(e){}
   try{
@@ -1739,6 +1741,7 @@ function drawDetail(scrub){
     $("d-abs").textContent="";
     $("d-stats").innerHTML=["시가","당일 고가","당일 저가","전일 종가","거래량","52주 최고","52주 최저"]
       .map(k=>`<div class="kv"><span>${k}</span><span>—</span></div>`).join("");
+    ["d-rsi","d-bb","d-holding","d-range52"].forEach(id=>{const el=$(id);if(el)el.innerHTML=""});
     return;
   }
   const pts=livePts;
@@ -2961,6 +2964,8 @@ const CRISIS=[
  {name:"2008 리먼",sp:-50},{name:"2020 코로나",sp:-34},
  {name:"2022 금리인상",sp:-25},{name:"2025 트럼프 관세 쇼크",sp:-19}];
 function shockOf(ticker,ci){
+  if(["IEF","TLT"].includes(ticker))return [10,8,-18,2][ci];
+  if(["GLD","IAU"].includes(ticker))return [5,12,-1,15][ci];
   if(["SGOV","BIL","SHY","현금","CASH"].includes(ticker))return ci===2?-2:0;
   if(/\.(KS|KQ)$/.test(ticker))return CRISIS[ci].sp*1.1;
   if(["VOO","SPY","SPYM","IVV","PBUS","VUG","VTV","DIA","QQQM","SCHD"].includes(ticker))return CRISIS[ci].sp;
