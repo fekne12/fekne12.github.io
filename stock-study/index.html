@@ -1280,7 +1280,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.1";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
@@ -3362,7 +3362,7 @@ function openEditSheet(ticker){
    </div>
    <p class="sub" style="margin-top:8px">수량과 평단가를 넣으면 현재가×환율로 평가금액·수익이 자동으로 움직여요. 비우면 위 금액 직접 입력 방식을 씁니다.</p>
    <label>투자 역할</label>
-   <select id="ew-role">${Object.keys(ROLE_KO).map(r=>`<option value="${r}" ${recOf(ticker)===r?"selected":""}>${ROLE_KO[r]}</option>`).join("")}</select>
+   <select id="ew-role">${["ST","CM","CB","GK"].map(r=>`<option value="${r}" ${({CAM:"CM",WB:"CB"}[recOf(ticker)]||recOf(ticker))===r?"selected":""}>${ROLE_KO[r]}</option>`).join("")}</select>
    <div class="sheet-actions"><button class="remove" id="ew-remove">이 종목 삭제</button><button class="save" id="ew-save">저장</button></div>`);
   const range=$("ew-range"),amount=$("ew-amount");
   range.addEventListener("input",()=>{
@@ -3532,8 +3532,8 @@ function conditionOf(ticker){
 function weatherHTML(){
   const vix=vixVal(),vixWord=vix<16?"안정":vix<20?"보통":vix<25?"불안":"공포";
   const tnx=LIVE.quotes["^TNX"],fx=LIVE.quotes["KRW=X"];
-  return `<div class="weather-bar" id="weather-bar" title="눌러서 수혜·압박 선수 보기">
-   <span class="weather-pill"><span>경기장 날씨</span>VIX ${fmt(vix,1)} ${vixWord}</span>
+  return `<div class="weather-bar" id="weather-bar" title="눌러서 강세·압박 종목 보기">
+   <span class="weather-pill"><span>시장 날씨</span>VIX ${fmt(vix,1)} ${vixWord}</span>
    <span class="weather-pill"><span>미 10년물</span>${tnx&&tnx.price?fmt(tnx.price)+"%":'4.20%<span class="sample">샘플</span>'}</span>
    <span class="weather-pill"><span>환율</span>${fx&&fx.price?Math.round(fx.price).toLocaleString("ko-KR")+"원":'1,332원<span class="sample">샘플</span>'}</span>
   </div>`;
@@ -3559,11 +3559,11 @@ function openWeatherSheet(){
     .sort((a,b)=>b.c.score-a.c.score);
   const row=r=>`<div class="weather-row"><span class="wr-arrow cond-${r.c.grade}">${r.c.arrow}</span>
    <span class="wr-tk">${esc(r.t)}</span><span class="wr-why">${r.c.word} · ${REPORT[r.c.theme].sum}</span></div>`;
-  openSheet(`<h2>오늘의 경기장 날씨</h2>
-   <p class="sub">VIX ${fmt(vixVal(),1)} 기준, 내 선수들의 컨디션 순위예요. 등락률·VIX·섹터 매크로를 조합한 공부용 추정입니다.</p>
-   ${rows.length?`<h2 style="font-size:16px;margin-top:18px">수혜 선수</h2>${rows.slice(0,3).map(row).join("")}
-   <h2 style="font-size:16px;margin-top:18px">압박 선수</h2>${rows.slice(-3).reverse().map(row).join("")}`
-   :'<p class="sub" style="margin-top:14px">선수를 배치하면 수혜·압박 순위가 나옵니다.</p>'}`);
+  openSheet(`<h2>오늘의 시장 날씨</h2>
+   <p class="sub">VIX ${fmt(vixVal(),1)} 기준, 내 종목 컨디션 순위예요. 등락률·VIX·섹터 매크로를 조합한 공부용 추정입니다.</p>
+   ${rows.length?`<h2 style="font-size:16px;margin-top:18px">강세 종목</h2>${rows.slice(0,3).map(row).join("")}
+   <h2 style="font-size:16px;margin-top:18px">압박 종목</h2>${rows.slice(-3).reverse().map(row).join("")}`
+   :'<p class="sub" style="margin-top:14px">종목을 추가하면 강세·압박 순위가 나옵니다.</p>'}`);
 }
 const _rf=window.renderFormation;
 window.renderFormation=function(){_rf();decorateFormation()};
@@ -4857,7 +4857,7 @@ function renderHoldings(){
      (sharesText(x.ticker,x.amount,x.shares)?' · '+sharesText(x.ticker,x.amount,x.shares):"")+'</div></div>'+
      '<div class="watch-spark">'+daySparkHTML(q,120,30,pct)+'</div>'+
      '<div class="watch-price">'+right+'</div></div>';
-  }).join(""):'<div class="watch-row"><span class="sub">스쿼드에 선수를 배치하면 여기에 나옵니다.</span></div>';
+  }).join(""):'<div class="watch-row"><span class="sub">종목을 추가하면 여기에 나옵니다.</span></div>';
 }
 holdSec.addEventListener("click",function(e){
   var mode=e.target.closest("[data-hold-mode]");
@@ -5849,7 +5849,7 @@ function startMatch(){
      bar("상대 MDD",oppMdd,60,false,oppMdd.toFixed(1)+"%")+
      (level.ci!=null?'<div class="sub" style="margin-top:8px">'+level.name+' 충격 적용: 내 스쿼드 '+
        myShock.toFixed(1)+'% · 상대 '+oppShock.toFixed(1)+'% (shockOf 기준)</div>':"")+
-     '<div style="margin-top:12px;font-weight:800">선수 평점</div>'+
+     '<div style="margin-top:12px;font-weight:800">종목 평점</div>'+
      ratings.map(function(r){
        return '<div class="ms-row'+(r.t===mom?" mom":"")+'"><span class="ms-lab">'+esc(r.t)+
         (r.t===mom?" · MOM":"")+'</span>'+
@@ -5946,7 +5946,7 @@ function startMatch(){
        return (r>=0?"+":"")+r.toFixed(1)+"% vs 상대 "+(function(){var r2=(theirs.curve[b.b]/theirs.curve[a.a]-1)*100;
        return (r2>=0?"+":"")+r2.toFixed(1)+"%"})()})()+'</div>'+
      '<div class="match-chips" style="margin:0">'+
-     [["keep","유지"],["lock","수비 잠그기"],["allin","공격 올인"],["bench","벤치 투입"]].map(function(x){
+     [["keep","유지"],["lock","수비 잠그기"],["allin","공격 올인"],["bench","서브 종목 투입"]].map(function(x){
        return '<button type="button" class="match-chip" data-tactic="'+x[0]+'">'+x[1]+'</button>'}).join("")+
      '</div></div>';
     $("match-log").before(panel);
@@ -5964,9 +5964,9 @@ function startMatch(){
             var teamRet=mine.curve[n-1]/mine.curve[mid]-1;
             var adj=Math.max(-0.8,Math.min(0.8,(ranked[0].ret-teamRet)*100*0.3));
             gAdj=adj;cAdj=adj;
-            note="벤치 투입: "+ranked[0].t+" 후반 실제 수익률 "+(ranked[0].ret*100>=0?"+":"")+(ranked[0].ret*100).toFixed(1)+
+            note="서브 종목 투입: "+ranked[0].t+" 후반 실제 수익률 "+(ranked[0].ret*100>=0?"+":"")+(ranked[0].ret*100).toFixed(1)+
               "% vs 팀 "+(teamRet*100>=0?"+":"")+(teamRet*100).toFixed(1)+"% → 후반 판정 "+(adj>=0?"+":"")+adj.toFixed(2)+"%p 보정";
-          }else note="벤치 투입: 벤치에 투입할 종목이 없어 유지와 같아요.";
+          }else note="서브 종목 투입: 투입할 서브 종목이 없어 유지와 같아요.";
         }else note="유지: 전술 변화 없이 후반을 치릅니다.";
         for(var k3=SEG/2;k3<SEG;k3++)events[k3]=makeEvent(k3,gAdj,cAdj);
         panel.remove();
