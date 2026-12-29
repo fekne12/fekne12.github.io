@@ -1,0 +1,38 @@
+name: Stock study quotes
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-study-quotes
+  cancel-in-progress: false
+
+jobs:
+  update-quotes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Fetch quotes
+        run: python .github/scripts/fetch_quotes.py stock-study/quotes.json
+
+      - name: Commit and push updated quotes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stock-study/quotes.json
+          if git diff --cached --quiet; then
+            echo "No changes to stock-study/quotes.json"
+            exit 0
+          fi
+          git commit -m "Update stock study quotes"
+          git push
