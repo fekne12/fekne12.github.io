@@ -1375,7 +1375,7 @@ input,textarea,select{border:1px solid #23262D}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.3";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.4";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -2001,7 +2001,7 @@ function closeDetail(){$("detail-view").style.display="none";$("main-view").styl
 $("d-back").addEventListener("click",closeDetail);
 
 /* ===== v6.6: Lightweight Charts 상세 차트 + ±1% 변동 이유 ===== */
-let lwChart=null,lwMain=null,lwOverlays=[],lwFitKey="",lwMainType="",lwFitPeriod=-1;
+let lwChart=null,lwMain=null,lwOverlays=[],lwPriceLines=[],lwFitKey="",lwMainType="",lwFitPeriod=-1;
 let dChartType=store.get("chart-type","candle")==="line"?"line":"candle";
 function paintChartType(){
   document.querySelectorAll("#d-chart-type button").forEach(b=>
@@ -2051,6 +2051,7 @@ function ensureLWChart(){
 }
 function clearDetailChart(){
   if(!lwChart)return;
+  lwPriceLines=[];
   if(lwMain){try{lwChart.removeSeries(lwMain)}catch(e){}lwMain=null;lwMainType=""}
   lwOverlays.forEach(x=>{try{lwChart.removeSeries(x)}catch(e){}});
   lwOverlays=[];lwFitKey="";
@@ -2092,23 +2093,43 @@ function renderDetailChart(pts,times,ohlc){
   const data=[...byTime.values()].sort((a,b)=>
     typeof a.time==="number"?a.time-b.time:String(a.time).localeCompare(String(b.time)));
   const up=pts[pts.length-1]>=pts[0];
+  const isVix=dCur.sym==="^VIX";
+  const mainType=isVix?"vix":dChartType;
   const priceFormat=isKRWStock(dCur.sym)?
     {type:"price",precision:0,minMove:1}:{type:"price",precision:2,minMove:0.01};
-  if(!lwMain||lwMainType!==dChartType){
+  if(!lwMain||lwMainType!==mainType){
     if(lwMain){try{chart.removeSeries(lwMain)}catch(e){}}
-    lwMain=dChartType==="candle"?
+    lwPriceLines=[];
+    lwMain=isVix?
+      chart.addAreaSeries({lineColor:"#FFFFFF",topColor:"rgba(255,255,255,.16)",
+        bottomColor:"rgba(255,255,255,0)",lineWidth:2,priceFormat,
+        crosshairMarkerRadius:4}):
+      dChartType==="candle"?
       chart.addCandlestickSeries({upColor:"#F04452",downColor:"#3182F6",
         borderUpColor:"#F04452",borderDownColor:"#3182F6",
         wickUpColor:"#F04452",wickDownColor:"#3182F6",priceFormat}):
       chart.addLineSeries({color:up?"#F04452":"#3182F6",lineWidth:2,priceFormat,
         crosshairMarkerRadius:4});
-    lwMainType=dChartType;
+    lwMainType=mainType;
+  }else if(isVix){
+    lwMain.applyOptions({lineColor:"#FFFFFF",topColor:"rgba(255,255,255,.16)",
+      bottomColor:"rgba(255,255,255,0)",lineWidth:2,priceFormat});
   }else if(dChartType==="line"){
     lwMain.applyOptions({color:up?"#F04452":"#3182F6",priceFormat});
   }else lwMain.applyOptions({priceFormat});
-  lwMain.setData(dChartType==="candle"?
+  lwMain.setData(!isVix&&dChartType==="candle"?
     data.map(d=>({time:d.time,open:d.open,high:d.high,low:d.low,close:d.close})):
     data.map(d=>({time:d.time,value:d.value})));
+  /* VIX 전용 기준선 15 안정 · 20 경계 · 30 공포 (재렌더 시 중복 방지) */
+  lwPriceLines.forEach(x=>{try{lwMain.removePriceLine(x)}catch(e){}});
+  lwPriceLines=[];
+  if(isVix&&lwMain.createPriceLine){
+    [[15,"15 안정","#10B981"],[20,"20 경계","#F59E0B"],[30,"30 공포","#F04452"]]
+    .forEach(([price,title,color])=>{
+      try{lwPriceLines.push(lwMain.createPriceLine({price,color,lineWidth:1,
+        lineStyle:LightweightCharts.LineStyle.Dashed,axisLabelVisible:true,title}))}catch(e){}
+    });
+  }
   /* MA/볼린저 오버레이 (기존 토글 IND 재사용) */
   lwOverlays.forEach(x=>{try{chart.removeSeries(x)}catch(e){}});
   lwOverlays=[];
@@ -2124,11 +2145,11 @@ function renderDetailChart(pts,times,ohlc){
     ser.setData(dedup);lwOverlays.push(ser);
   };
   try{
-    if(typeof IND!=="undefined"&&IND.ma&&pts.length>=20){
+    if(!isVix&&typeof IND!=="undefined"&&IND.ma&&pts.length>=20){
       overlay(sma(pts,20),"#FFD60A",false);
       if(pts.length>=60)overlay(sma(pts,60),"#8B5CF6",false);
     }
-    if(typeof IND!=="undefined"&&IND.bb&&pts.length>=20){
+    if(!isVix&&typeof IND!=="undefined"&&IND.bb&&pts.length>=20){
       const mid=sma(pts,20),upA=[],dnA=[];
       for(let i=0;i<pts.length;i++){
         if(mid[i]==null){upA.push(null);dnA.push(null);continue}
@@ -2141,7 +2162,8 @@ function renderDetailChart(pts,times,ohlc){
     }
   }catch(e){}
   /* RSI/BB 수치 텍스트 (기존 drawIndicators의 텍스트 부분 재사용) */
-  try{if(typeof drawIndicators==="function")drawIndicators(null,pts,()=>0,()=>0,0,0)}catch(e){}
+  if(isVix){["d-rsi","d-bb"].forEach(id=>{const el=$(id);if(el)el.textContent=""})}
+  else try{if(typeof drawIndicators==="function")drawIndicators(null,pts,()=>0,()=>0,0,0)}catch(e){}
   const fitKey=[dCur.sym,dPeriod,dChartType,data.length,
     data.length?data[0].time:"",data.length?data[data.length-1].time:""].join("|");
   /* 기간이 바뀌면(특히 3년·5년) 데이터 키가 같아도 무조건 fitContent로 즉시 반영 */
@@ -2275,7 +2297,8 @@ function drawDetail(scrub){
     $("d-note").textContent="이 종목은 지연 시세 목록에 없어요. 가짜 가격 대신 시세 없음으로 표시합니다.";
     $("d-price-display").textContent="시세 없음";
     const pill0=$("d-pill");pill0.textContent="—";pill0.className="pill";
-    $("d-abs").textContent="";
+    pill0.style.background="";pill0.style.color="";
+    $("d-abs").textContent="";$("d-abs").style.color="";
     $("d-stats").innerHTML=(dCur.sym[0]==="^"?["거래량","52주 최고","52주 최저"]
       :["시가","당일 고가","당일 저가","전일 종가","거래량","52주 최고","52주 최저"])
       .map(k=>`<div class="kv"><span>${k}</span><span>—</span></div>`).join("");
@@ -2300,9 +2323,18 @@ function drawDetail(scrub){
   $("d-price-display").textContent=priceText(dCur.sym,price);
   const pill=$("d-pill");
   pill.textContent=(pct>=0?"+":"")+fmt(pct)+"%";
-  pill.className="pill "+(pct>=0?"up":"down");
   let when=DPERIODS[dPeriod][0];
   $("d-abs").textContent=(chg>=0?"+":"")+fmt(chg)+" · "+when;
+  if(dCur.sym==="^VIX"){
+    /* VIX 상승이 호재(빨강)로 보이지 않게 현재 구간 색으로 표시 */
+    const zone=price<16?["#10B981","#FFFFFF"]:price<20?["#FFFFFF","#0B0C0E"]:
+      price<25?["#F59E0B","#0B0C0E"]:["#FF4D5E","#FFFFFF"];
+    pill.className="pill";pill.style.background=zone[0];pill.style.color=zone[1];
+    $("d-abs").style.color=zone[0]==="#FFFFFF"?"#FFFFFF":zone[0];
+  }else{
+    pill.className="pill "+(pct>=0?"up":"down");
+    pill.style.background="";pill.style.color="";$("d-abs").style.color="";
+  }
   const f=(LIVE.fundamentals||{})[dCur.sym]||{};
   const money=v=>v==null?"—":v>=1e12?"$"+fmt(v/1e12)+"조":v>=1e8?"$"+fmt(v/1e8,0)+"억":"$"+fmt(v,0);
   const isIdx=dCur.sym[0]==="^";
@@ -4745,7 +4777,8 @@ drawDetail=function(scrub){
     $("d-name").innerHTML=dCur.name+'<span class="sample">지연 시세</span>';
     $("d-price-display").textContent=q&&q.price!=null?priceText(dCur.sym,q.price):"시세 없음";
     var pill=$("d-pill");pill.textContent="—";pill.className="pill";
-    $("d-abs").textContent=DPERIODS[dPeriod][0]+" 불러오는 중";
+    pill.style.background="";pill.style.color="";
+    $("d-abs").textContent=DPERIODS[dPeriod][0]+" 불러오는 중";$("d-abs").style.color="";
     $("d-note").textContent=DPERIODS[dPeriod][0]+" 차트 불러오는 중…";
     if(q)$("d-stats").innerHTML=(dCur.sym[0]==="^"?[
       ["거래량",q.volume!=null?Number(q.volume).toLocaleString("en-US"):"—"],
@@ -7755,10 +7788,15 @@ function vixZone(v){
 }
 function paintIndexDetail(){
   var isIdx=typeof dCur!=="undefined"&&dCur&&dCur.sym[0]==="^";
+  var isVix=isIdx&&dCur.sym==="^VIX";
   var typeBox=$("d-chart-type"),addBtn=$("d-add-squad"),fairBtn=$("d-fair");
   if(typeBox)typeBox.style.display=isIdx?"none":"";
   if(addBtn)addBtn.style.display=isIdx?"none":"";
   if(fairBtn)fairBtn.style.display=isIdx?"none":"";
+  /* VIX는 주식용 기술적 지표 토글·볼린저 수치를 숨긴다 */
+  var indRow=$("d-indicators"),bbBox=$("d-bb");
+  if(indRow)indRow.style.display=isVix?"none":"";
+  if(bbBox)bbBox.style.display=isVix?"none":"";
   var vc=$("d-vix-card");if(!vc)return;
   if(!isIdx||dCur.sym!=="^VIX"){vc.style.display="none";return}
   var q=LIVE.quotes["^VIX"]||{},v=q.price;

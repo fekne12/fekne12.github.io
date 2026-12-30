@@ -1,4 +1,4 @@
-const CACHE = "stock-study-v1.2.3"; /* APP_VERSION과 동기화 */
+const CACHE = "stock-study-v1.2.4"; /* APP_VERSION과 동기화 */
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "symbols.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
