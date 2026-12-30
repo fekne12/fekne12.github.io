@@ -1313,7 +1313,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.3";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.4";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -3760,7 +3760,7 @@ function conditionOf(ticker){
   if(defensive)vixAdj*=-.4;
   score+=vixAdj;
   if(["ai","big","quantum","space","fin"].includes(theme))score+=vix>20?-.4:.3;
-  if(theme==="reit"||theme==="div")score-=.4;
+  if(theme==="reit"||theme==="div"){const tnx=(LIVE.quotes["^TNX"]||{}).price;score+=tnx>=4.5?-.6:(tnx>0&&tnx<=3.8)?.5:0}
   if(theme==="bank")score+=.2;
   if(theme==="cash")score+=vix>20?.8:.2;
   const g=score>=2?4:score>=.7?3:score>-.7?2:score>-2?1:0;
@@ -3851,8 +3851,9 @@ function renderHomeWeather(){
   let up,down;
   if(vix>=25){up=["채권·금 컨디션 ↑","필수소비재 컨디션 ↑"];down=["고베타 성장주 압박 ↓","우주·양자 압박 ↓"]}
   else if(vix>=20){up=["배당·가치 컨디션 ↑","현금 · 방어 컨디션 ↑"];down=["고밸류 성장주 압박 ↓"]}
-  else{up=["빅테크·리츠 컨디션 ↑","AI·반도체 컨디션 ↑"];down=["현금 기회비용 압박 ↓"]}
-  if(tnx&&tnx>=4.8)down.push("리츠·배당 금리 압박 ↓");
+  else{up=["빅테크·성장주 컨디션 ↑","AI·반도체 컨디션 ↑"];down=["현금 기회비용 압박 ↓"]}
+  if(tnx>=4.5){up=up.filter(x=>!/리츠|배당|가치/.test(x));down.push("리츠·배당 금리 압박 ↓")}
+  else if(tnx>0&&tnx<=3.8){down=down.filter(x=>!/리츠|배당/.test(x));up.push("리츠·배당 금리 수혜 ↑")}
   $("hw-chips").innerHTML=up.map(x=>'<span class="hw-chip up">'+x+'</span>').join("")+down.map(x=>'<span class="hw-chip down">'+x+'</span>').join("");
 }
 renderHomeWeather();
