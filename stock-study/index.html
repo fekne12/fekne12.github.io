@@ -1313,7 +1313,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.1";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.2";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -1372,6 +1372,19 @@ function sharesText(ticker,amount,shares){
 }
 function fxRate(){try{const q=LIVE.quotes["KRW=X"];if(q&&q.price)return q.price}catch(e){}return 1332.78}
 const isKRWStock=sym=>/\.(KS|KQ)$/.test(sym||"");
+/* 담은 시점 시세를 매수 기준점으로 기록해 총수익률이 실시간 반영되게 한다 */
+function stampBasis(it){
+  if(!it||it.ticker==="현금"||it.ticker==="CASH")return it;
+  try{
+    const q=LIVE.quotes[it.ticker]||LIVE.quotes[String(it.ticker).replace(".","-")];
+    if(q&&q.price){
+      it.avgPrice=q.price;
+      if(it.shares==null)it.shares=(+it.amount||0)/(isKRWStock(it.ticker)?1:fxRate())/q.price;
+      it.buyFx=isKRWStock(it.ticker)?null:fxRate();
+    }
+  }catch(e){}
+  return it;
+}
 function priceText(sym,price){
   if(price==null)return "시세 없음";
   if(isKRWStock(sym))return Math.round(price).toLocaleString("ko-KR")+"원";
@@ -2311,7 +2324,7 @@ function combinedItems(){
     /* 수량×평단이 있으면 현재가×환율로 자동 평가한다 */
     let amt=+it.amount||0;
     const q=LIVE.quotes[it.ticker];
-    if(it.shares!=null&&it.shares>0&&it.avgPrice!=null&&q&&q.price)
+    if(it.shares!=null&&it.shares>0&&q&&q.price)
       amt=it.shares*q.price*(isKRWStock(it.ticker)?1:fxRate());
     m.amount+=amt;if(it.target!=null)m.target+=+it.target||0;
     if(it.shares!=null)m.shares=(m.shares||0)+(+it.shares||0);
@@ -3459,7 +3472,7 @@ function assignToSlot(ticker,slotIdx){
   let it=p.items.find(x=>x.ticker===ticker);
   if(!it){
     const amount=total>0&&p.items.length?Math.round(total/Math.max(p.items.length,1)):1000000;
-    it={ticker,target:0,amount,cost:amount,slot:slotIdx};
+    it=stampBasis({ticker,target:0,amount,cost:amount,slot:slotIdx});
     p.items.push(it);
   }else it.slot=slotIdx;
   p.on=true;syncTargets(p);savePorts();renderAsset();renderFormation();
@@ -3853,12 +3866,14 @@ club.innerHTML='<div class="cc-lab">총 자산</div><div class="cc-total" id="cc
 const assetTab=$("tab-asset");assetTab.insertBefore(club,assetTab.firstChild);
 function renderClub(){
   const items=combinedItems(),total=items.reduce((s,p)=>s+(+p.amount||0),0);
-  const cost=items.reduce((s,p)=>s+(p.hasCost?p.cost:0),0);
-  const hasCost=items.some(p=>p.hasCost)&&cost>0;
+  const withCost=items.filter(p=>p.hasCost);
+  const cost=withCost.reduce((s,p)=>s+p.cost,0);
+  const cur=withCost.reduce((s,p)=>s+p.amount,0);
+  const hasCost=withCost.length>0&&cost>0;
   const monthly=items.reduce((s,p)=>s+(+p.amount||0)*(DIVY[p.ticker]||0)/100/12,0);
   $("cc-total").textContent=won(total);
   const ret=$("cc-ret");
-  if(hasCost){const r=(total-cost)/cost*100;ret.textContent=(r>=0?"+":"")+fmt(r,1)+"%";ret.className="cg-val "+(r>=0?"pos":"neg")}
+  if(hasCost){const r=(cur-cost)/cost*100;ret.textContent=(r>=0?"+":"")+fmt(r,1)+"%";ret.className="cg-val "+(r>=0?"pos":"neg")}
   else{ret.textContent="—";ret.className="cg-val"}
   $("cc-div").textContent=won(monthly);
   club.style.display="block";
@@ -4004,6 +4019,7 @@ document.addEventListener("click",e=>{
   });
   const diff=TOTAL-items.reduce((a,x)=>a+x.amount,0);
   if(items.length)items[0].amount+=diff,items[0].cost+=diff;
+  items.forEach(stampBasis);
   let name=p.name+" 따라하기",n=2;
   while(portfolios.some(x=>x.name===name))name=p.name+" 따라하기 "+(n++);
   portfolios.push({name,on:false,formation:"4-2-3-1",items});
@@ -5370,6 +5386,7 @@ if(assetTab&&club){
       if(gk){gk.amount+=leftover;gk.cost+=leftover;if(gk.ticker!=="현금")gk.shares=null}
       else items.push({ticker:"현금",target:0,amount:leftover,cost:leftover,slot:plan.items.length-1,roleOverride:"GK",shares:null});
     }
+    items.forEach(stampBasis);
     var tot=items.reduce(function(a,x){return a+x.amount},0)||1;
     items.forEach(function(x){x.target=Math.round(x.amount/tot*1000)/10});
     return items;
