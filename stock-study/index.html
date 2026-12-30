@@ -1021,7 +1021,25 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .d-holding-edit:active{transform:scale(.96)}
 #d-holding .r-lab{align-items:center;gap:8px}
 #d-holding .r-lab .dh-main{flex:1;min-width:0}
+/* ===== v6.6: Lightweight Charts + 변동 이유 카드 ===== */
+#dchart{width:100%;height:260px;margin-top:6px;touch-action:none}
+.d-chart-tools{display:flex;align-items:center;gap:8px;margin-top:14px}
+.d-chart-tools .seg2{display:inline-flex;background:#17191D;border:1px solid #262930;border-radius:999px;padding:3px}
+.d-chart-tools .seg2 button{border:0;background:none;color:#8B95A1;font:inherit;font-size:13px;font-weight:700;padding:6px 16px;border-radius:999px;cursor:pointer}
+.d-chart-tools .seg2 button.on{background:#FFFFFF;color:#0D0E10}
+.d-chart-tools .hint{margin-left:auto;color:#5C6672;font-size:11.5px;font-weight:600;text-align:right}
+#d-reason{display:none;margin-top:14px;background:#17191D;border:1px solid #262930;border-radius:16px;padding:14px 16px}
+#d-reason.show{display:block}
+#d-reason .dr-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}
+#d-reason .dr-head .pill{margin:0;min-width:0}
+#d-reason .dr-diag{margin-top:8px;font-size:13.5px;line-height:1.6;color:#D1D6DB}
+#d-reason .dr-news{margin-top:10px;border-top:1px solid #262930;padding-top:10px;display:grid;gap:9px}
+#d-reason .dr-news a{display:block;color:#FFFFFF;text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.45}
+#d-reason .dr-news a span{display:block;color:#8B95A1;font-size:12px;font-weight:600;margin-top:2px}
+#d-reason .dr-empty{color:#8B95A1;font-size:13px}
+@media (max-width:430px){#dchart{height:240px}.d-chart-tools .hint{display:none}}
 </style>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -1257,7 +1275,15 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <div class="d-name" id="d-name">Apple Inc.<span class="sample">샘플</span></div>
   <div class="d-price" id="d-price-display">—</div>
   <div class="d-chg"><span class="pill up" id="d-pill">—</span><span class="sub" id="d-abs"></span><span class="sub" id="d-krw"></span><span class="sample" id="d-market-state"></span></div>
-  <div class="d-chart-wrap"><canvas id="dchart"></canvas><div class="scrub-badge" id="d-scrub-badge" style="display:none"></div></div>
+  <div id="d-reason" aria-live="polite"></div>
+  <div class="d-chart-tools">
+    <div class="seg2" id="d-chart-type" role="group" aria-label="차트 종류">
+      <button type="button" data-type="candle" class="on">일봉</button>
+      <button type="button" data-type="line">선</button>
+    </div>
+    <span class="hint">드래그 이동 · 핀치 확대 · 가격축 드래그</span>
+  </div>
+  <div class="d-chart-wrap"><div id="dchart" role="img" aria-label="주가 차트"></div><div class="scrub-badge" id="d-scrub-badge" style="display:none"></div></div>
   <div class="d-quick">
     <button type="button" id="d-watch-toggle">☆ 관심</button>
     <button type="button" id="d-add-squad">+ 스쿼드에 담기</button>
@@ -1273,7 +1299,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
     <span class="ind-val" id="d-rsi"></span>
   </div>
   <div id="d-bb" aria-live="polite"></div>
-  <p class="note" style="margin-top:6px">더블탭·좌우 핀치로 기간, 위아래 핀치로 가격 축을 조절해요.</p>
+  <p class="note" style="margin-top:6px">차트를 드래그해 과거를 보고, 핀치로 확대·축소해요. 우측 가격축을 드래그하면 상하 스케일이 바뀌어요.</p>
   <div class="stats" id="d-stats"></div>
   <p class="note" id="d-note"></p>
 </div>
@@ -1286,7 +1312,9 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.5.4";document.getElementById("splash-version").textContent=APP_VERSION;
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v6.6";
+/* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
+const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
 /* 앱 바텀시트 다이얼로그 (브라우저 prompt/confirm/alert 대체) */
 window.appDialogEsc=function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){
@@ -1522,6 +1550,41 @@ async function proxyFetch(target,timeoutMs){
   throw lastErr||new Error("all proxies failed");
 }
 window.proxyFetch=proxyFetch;
+/* ---- v6.6: Worker(API_BASE) 우선, 없으면 공용 프록시 ---- */
+function apiUrl(path){return API_BASE.replace(/\/+$/,"")+path}
+async function workerFetch(path,timeoutMs){
+  const ctl=new AbortController();
+  const to=setTimeout(()=>ctl.abort(),timeoutMs||12000);
+  try{
+    const r=await fetch(apiUrl(path),{signal:ctl.signal});
+    if(!r.ok)throw new Error(r.status);
+    return await r.json();
+  }finally{clearTimeout(to)}
+}
+window.workerFetch=workerFetch;
+/* 차트 조회: Worker가 있으면 /chart, 없으면 Yahoo chart를 프록시로 (응답 형태 동일) */
+function chartFetch(sym,range,interval,timeoutMs){
+  if(API_BASE)return workerFetch("/chart?sym="+encodeURIComponent(sym)+
+    "&range="+encodeURIComponent(range)+"&interval="+encodeURIComponent(interval),timeoutMs);
+  return proxyFetch("https://query1.finance.yahoo.com/v8/finance/chart/"+
+    encodeURIComponent(yahooSymOf(sym))+"?range="+range+"&interval="+interval,timeoutMs);
+}
+window.chartFetch=chartFetch;
+/* Yahoo quote 배열 -> [{time,open,high,low,close,volume}] (close 있는 행만) */
+function ohlcRows(qa,ts){
+  qa=qa||{};ts=ts||[];
+  const rows=[];
+  (qa.close||[]).forEach((c,i)=>{
+    if(c==null||ts[i]==null)return;
+    const o=qa.open&&qa.open[i]!=null?qa.open[i]:c;
+    const h=qa.high&&qa.high[i]!=null?qa.high[i]:Math.max(o,c);
+    const l=qa.low&&qa.low[i]!=null?qa.low[i]:Math.min(o,c);
+    rows.push({time:ts[i],open:o,high:Math.max(h,o,c),low:Math.min(l,o,c),close:c,
+      volume:qa.volume&&qa.volume[i]!=null?qa.volume[i]:null});
+  });
+  return rows;
+}
+window.ohlcRows=ohlcRows;
 function yahooSymOf(sym){
   if(/\.KS$|\.KQ$/.test(sym)||sym[0]==="^"||sym.indexOf("=")>=0)return sym;
   return sym.replace(/\./g,"-");
@@ -1556,22 +1619,20 @@ const ensureBusy={},ensureFailAt={};
 async function ensureQuote(sym){
   if(!sym||typeof sym!=="string")return;
   const q=LIVE.quotes[sym];
-  if(q&&q.price&&q.series&&q.series.length>4&&q.intraday&&q.intraday.length>1)return;
+  if(q&&q.price&&q.series&&q.series.length>4&&q.intraday&&q.intraday.length>1&&q.ohlc&&q.ohlc.length>4)return;
   if(ensureBusy[sym])return;
   if(ensureFailAt[sym]&&Date.now()-ensureFailAt[sym]<5*60*1000)return;
   ensureBusy[sym]=true;
   const ys=yahooSymOf(sym);
   try{
-    const day=await proxyFetch("https://query1.finance.yahoo.com/v8/finance/chart/"+
-      encodeURIComponent(ys)+"?range=1d&interval=5m",10000);
-    const yr=await proxyFetch("https://query1.finance.yahoo.com/v8/finance/chart/"+
-      encodeURIComponent(ys)+"?range=1y&interval=1d",10000);
+    const day=await chartFetch(sym,"1d","5m",10000);
+    const yr=await chartFetch(sym,"1y","1d",10000);
     const parse=d=>{
       const res=d.chart&&d.chart.result&&d.chart.result[0];
       if(!res)return null;
       const qa=res.indicators.quote[0]||{},raw=qa.close||[],ts=res.timestamp||[];
       const pairs=raw.map((c,i)=>[c,ts[i]]).filter(x=>x[0]!=null&&x[1]!=null);
-      return {meta:res.meta||{},pairs,qa};
+      return {meta:res.meta||{},pairs,qa,ts};
     };
     const pd=parse(day),py=parse(yr);
     if(!py||py.pairs.length<2)throw new Error("empty");
@@ -1590,8 +1651,11 @@ async function ensureQuote(sym){
       high52:m.fiftyTwoWeekHigh,low52:m.fiftyTwoWeekLow,
       name:m.longName||m.shortName||old.name||sym,
       series:closes.slice(-252),times:py.pairs.map(x=>x[1]).slice(-252),
+      ohlc:ohlcRows(py.qa,py.ts).slice(-252),
+      volumes:ohlcRows(py.qa,py.ts).slice(-252).map(r=>r.volume),
       intraday:pd&&pd.pairs.length>1?pd.pairs.map(x=>x[0]):old.intraday,
-      intradayTimes:pd&&pd.pairs.length>1?pd.pairs.map(x=>x[1]):old.intradayTimes});
+      intradayTimes:pd&&pd.pairs.length>1?pd.pairs.map(x=>x[1]):old.intradayTimes,
+      intradayOhlc:pd&&pd.pairs.length>1?ohlcRows(pd.qa,pd.ts):old.intradayOhlc});
     aliasQuotes();LIVE.ok=true;
     rerenderQuotes();
   }catch(e){ensureFailAt[sym]=Date.now()}
@@ -1670,6 +1734,8 @@ async function refreshLiveProxy(){
         high52:m.fiftyTwoWeekHigh,low52:m.fiftyTwoWeekLow,
         name:m.longName||m.shortName||old.name,series:closes.slice(-252),
         times:pairs.map(x=>x[1]).slice(-252),
+        ohlc:ohlcRows(resp.indicators.quote[0]||{},rawTimes).slice(-252),
+        volumes:ohlcRows(resp.indicators.quote[0]||{},rawTimes).slice(-252).map(r=>r.volume),
         intraday:old.intraday,intradayTimes:old.intradayTimes});
       n++;
     });
@@ -1713,31 +1779,271 @@ function openDetail(s){
 }
 function closeDetail(){$("detail-view").style.display="none";$("main-view").style.display="block"}
 $("d-back").addEventListener("click",closeDetail);
+
+/* ===== v6.6: Lightweight Charts 상세 차트 + ±1% 변동 이유 ===== */
+let lwChart=null,lwMain=null,lwOverlays=[],lwFitKey="",lwMainType="";
+let dChartType=store.get("chart-type","candle")==="line"?"line":"candle";
+function paintChartType(){
+  document.querySelectorAll("#d-chart-type button").forEach(b=>
+    b.classList.toggle("on",b.dataset.type===dChartType));
+}
+function lwTime(ts,intraday){
+  if(intraday)return ts;
+  const d=new Date(ts*1000);
+  return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
+}
+function ensureLWChart(){
+  const el=$("dchart");
+  if(!el||!window.LightweightCharts)return null;
+  if(lwChart){lwChart.applyOptions({width:el.clientWidth,height:el.clientHeight});return lwChart}
+  lwChart=LightweightCharts.createChart(el,{
+    width:el.clientWidth||320,height:el.clientHeight||260,
+    layout:{background:{type:"solid",color:"transparent"},textColor:"#8B95A1",fontSize:11,
+      attributionLogo:false},
+    grid:{vertLines:{visible:false},horzLines:{color:"#262930"}},
+    rightPriceScale:{borderColor:"#262930"},
+    timeScale:{borderColor:"#262930",timeVisible:false,secondsVisible:false,rightOffset:2},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+    handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
+    handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true}
+  });
+  lwChart.subscribeCrosshairMove(param=>{
+    const badge=$("d-scrub-badge");
+    if(!badge)return;
+    if(!param||!param.time||!param.point||!lwMain){badge.style.display="none";return}
+    const v=param.seriesData&&param.seriesData.get(lwMain);
+    const val=v?(v.close!=null?v.close:v.value):null;
+    if(val==null){badge.style.display="none";return}
+    let when="";
+    if(typeof param.time==="string"){
+      const a=param.time.split("-");when=(+a[1])+"월 "+(+a[2])+"일";
+    }else{
+      const d=new Date(param.time*1000);
+      when=d.toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" "+
+        d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+    }
+    badge.textContent=when+" · "+priceText(dCur?dCur.sym:"",val);
+    badge.style.display="block";
+    const w=$("dchart").clientWidth;
+    badge.style.left=Math.max(56,Math.min(w-56,param.point.x))+"px";
+  });
+  return lwChart;
+}
+function clearDetailChart(){
+  if(!lwChart)return;
+  if(lwMain){try{lwChart.removeSeries(lwMain)}catch(e){}lwMain=null;lwMainType=""}
+  lwOverlays.forEach(x=>{try{lwChart.removeSeries(x)}catch(e){}});
+  lwOverlays=[];lwFitKey="";
+  const badge=$("d-scrub-badge");if(badge)badge.style.display="none";
+}
+function renderDetailChart(pts,times,ohlc){
+  const el=$("dchart");
+  paintChartType();
+  const chart=ensureLWChart();
+  if(!chart){
+    if(el)el.innerHTML='<p class="sub" style="padding:28px 4px">차트 라이브러리를 불러오지 못했어요. 네트워크를 확인하고 새로고침해 주세요.</p>';
+    return;
+  }
+  const intraday=dPeriod===0;
+  chart.applyOptions({width:el.clientWidth,height:el.clientHeight,
+    timeScale:{timeVisible:intraday,secondsVisible:false}});
+  /* 시간축: 실제 timestamp 우선, 없으면 영업일 역산 */
+  let ts=times&&times.length===pts.length?times.slice():null;
+  if(!ts){
+    ts=[];const d=new Date();
+    if(intraday){const now=Math.floor(Date.now()/1000);
+      for(let i=0;i<pts.length;i++)ts.push(now-(pts.length-1-i)*300);}
+    else{const days=[];
+      while(days.length<pts.length){
+        if(d.getDay()!==0&&d.getDay()!==6)days.unshift(Math.floor(d.getTime()/1000));
+        d.setDate(d.getDate()-1);}
+      ts=days;}
+  }
+  const rows=ohlc&&ohlc.length===pts.length?ohlc:null;
+  const byTime=new Map();
+  pts.forEach((c,i)=>{
+    const t=lwTime(ts[i],intraday);
+    const r=rows?rows[i]:null;
+    const o=r&&r.open!=null?r.open:(i>0?pts[i-1]:c);
+    const h=r&&r.high!=null?Math.max(r.high,o,c):Math.max(o,c);
+    const l=r&&r.low!=null?Math.min(r.low,o,c):Math.min(o,c);
+    byTime.set(t,{time:t,open:o,high:h,low:l,close:c,value:c});
+  });
+  const data=[...byTime.values()].sort((a,b)=>
+    typeof a.time==="number"?a.time-b.time:String(a.time).localeCompare(String(b.time)));
+  const up=pts[pts.length-1]>=pts[0];
+  const priceFormat=isKRWStock(dCur.sym)?
+    {type:"price",precision:0,minMove:1}:{type:"price",precision:2,minMove:0.01};
+  if(!lwMain||lwMainType!==dChartType){
+    if(lwMain){try{chart.removeSeries(lwMain)}catch(e){}}
+    lwMain=dChartType==="candle"?
+      chart.addCandlestickSeries({upColor:"#F04452",downColor:"#3182F6",
+        borderUpColor:"#F04452",borderDownColor:"#3182F6",
+        wickUpColor:"#F04452",wickDownColor:"#3182F6",priceFormat}):
+      chart.addLineSeries({color:up?"#F04452":"#3182F6",lineWidth:2,priceFormat,
+        crosshairMarkerRadius:4});
+    lwMainType=dChartType;
+  }else if(dChartType==="line"){
+    lwMain.applyOptions({color:up?"#F04452":"#3182F6",priceFormat});
+  }else lwMain.applyOptions({priceFormat});
+  lwMain.setData(dChartType==="candle"?
+    data.map(d=>({time:d.time,open:d.open,high:d.high,low:d.low,close:d.close})):
+    data.map(d=>({time:d.time,value:d.value})));
+  /* MA/볼린저 오버레이 (기존 토글 IND 재사용) */
+  lwOverlays.forEach(x=>{try{chart.removeSeries(x)}catch(e){}});
+  lwOverlays=[];
+  const overlay=(arr,color,dash)=>{
+    const pts2=[];
+    arr.forEach((v,i)=>{if(v!=null&&isFinite(v))pts2.push({time:lwTime(ts[i],intraday),value:v})});
+    const dedup=[...new Map(pts2.map(x=>[x.time,x])).values()];
+    if(dedup.length<2)return;
+    const ser=chart.addLineSeries({color,lineWidth:1.4,priceLineVisible:false,
+      lastValueVisible:false,crosshairMarkerVisible:false,
+      lineStyle:dash?LightweightCharts.LineStyle.Dashed:LightweightCharts.LineStyle.Solid,
+      priceFormat});
+    ser.setData(dedup);lwOverlays.push(ser);
+  };
+  try{
+    if(typeof IND!=="undefined"&&IND.ma&&pts.length>=20){
+      overlay(sma(pts,20),"#FFD60A",false);
+      if(pts.length>=60)overlay(sma(pts,60),"#8B5CF6",false);
+    }
+    if(typeof IND!=="undefined"&&IND.bb&&pts.length>=20){
+      const mid=sma(pts,20),upA=[],dnA=[];
+      for(let i=0;i<pts.length;i++){
+        if(mid[i]==null){upA.push(null);dnA.push(null);continue}
+        let v=0;for(let j=i-19;j<=i;j++)v+=(pts[j]-mid[i])**2;
+        const sd=Math.sqrt(v/20);upA.push(mid[i]+2*sd);dnA.push(mid[i]-2*sd);
+      }
+      overlay(upA,"rgba(139,149,161,.85)",true);
+      overlay(dnA,"rgba(139,149,161,.85)",true);
+      overlay(mid,"rgba(139,149,161,.45)",false);
+    }
+  }catch(e){}
+  /* RSI/BB 수치 텍스트 (기존 drawIndicators의 텍스트 부분 재사용) */
+  try{if(typeof drawIndicators==="function")drawIndicators(null,pts,()=>0,()=>0,0,0)}catch(e){}
+  const fitKey=[dCur.sym,dPeriod,dChartType,data.length,
+    data.length?data[0].time:"",data.length?data[data.length-1].time:""].join("|");
+  if(fitKey!==lwFitKey){lwFitKey=fitKey;chart.timeScale().fitContent()}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("#d-chart-type button");
+  if(!b)return;
+  dChartType=b.dataset.type==="line"?"line":"candle";
+  store.set("chart-type",dChartType);paintChartType();drawDetail();
+});
+paintChartType();
+
+/* ---- ±1% 변동 이유: 데이터 진단 + 뉴스 ---- */
+const reasonNewsCache={};
+function reasonDiagnosis(sym,q){
+  const pct=q.changePct,parts=[];
+  const idxSym=isKRWStock(sym)?"^KS11":"^NDX";
+  const idxName=isKRWStock(sym)?"코스피":"나스닥100";
+  const iq=LIVE.quotes[idxSym];
+  if(iq&&iq.changePct!=null&&sym!==idxSym){
+    const rel=pct-iq.changePct;
+    parts.push(idxName+" "+(iq.changePct>=0?"+":"")+fmt(iq.changePct,1)+"% 대비 "+
+      (Math.abs(rel)<0.3?"지수와 비슷한 흐름":rel>0?fmt(rel,1)+"%p 더 강함":fmt(Math.abs(rel),1)+"%p 더 약함"));
+  }
+  const vols=(q.volumes||[]).filter(v=>v!=null&&v>0);
+  if(q.volume&&vols.length>=5){
+    const base=vols.slice(-21,-1);
+    if(base.length>=5){
+      const avg=base.reduce((a,v)=>a+v,0)/base.length;
+      if(avg>0)parts.push("거래량 20일 평균의 "+fmt(q.volume/avg,1)+"배");
+    }
+  }
+  if(q.price!=null&&q.low52!=null&&q.high52!=null&&q.high52>q.low52){
+    const pos=(q.price-q.low52)/(q.high52-q.low52)*100;
+    parts.push("52주 범위 "+fmt(Math.max(0,Math.min(100,pos)),0)+"% 위치"+
+      (pos>=95?" (고점 부근)":pos<=5?" (저점 부근)":""));
+  }
+  try{
+    const clean=(q.series||[]).filter(v=>v!=null&&isFinite(v));const r=clean.length>=15?rsi14(clean):null;
+    if(r!=null)parts.push("RSI "+fmt(r,0)+(r>=70?" 과열 구간":r<=30?" 침체 구간":" 중립 구간"));
+  }catch(e){}
+  return parts.length?parts.join(" · "):"지수·거래량 데이터가 부족해 진단 근거가 제한적이에요.";
+}
+async function fetchReasonNews(sym){
+  const key=sym+"|"+new Date().toDateString();
+  if(reasonNewsCache[key])return reasonNewsCache[key];
+  const job=(async()=>{
+    let items=[];
+    if(API_BASE){
+      const d=await workerFetch("/news?sym="+encodeURIComponent(sym),12000);
+      items=Array.isArray(d)?d:(d.news||[]);
+    }else{
+      const d=await proxyFetch("https://query1.finance.yahoo.com/v1/finance/search?q="+
+        encodeURIComponent(yahooSymOf(sym))+"&quotesCount=0&newsCount=5",12000);
+      items=d.news||[];
+    }
+    return items.slice(0,3).map(n=>({
+      title:n.title||"",publisher:n.publisher||n.source||"",
+      time:n.providerPublishTime||n.publishedAt||n.time||null,
+      link:n.link||n.url||""})).filter(n=>n.title&&n.link);
+  })();
+  reasonNewsCache[key]=job;
+  try{return await job}catch(e){delete reasonNewsCache[key];throw e}
+}
+let reasonSig="";
+function renderReasonCard(q){
+  const el=$("d-reason");
+  if(!el)return;
+  if(!dCur||!q||q.changePct==null||Math.abs(q.changePct)<1.0){
+    el.className="";el.innerHTML="";reasonSig="";return;
+  }
+  const sym=dCur.sym,pct=q.changePct;
+  const sig=sym+"|"+pct.toFixed(2)+"|"+(q.volume||"");
+  if(sig===reasonSig&&el.classList.contains("show"))return;
+  reasonSig=sig;
+  const up=pct>=0;
+  el.className="show";
+  el.innerHTML='<div class="dr-head"><span>오늘 '+(up?"상승":"하락")+' 이유</span>'+
+    '<span class="pill '+(up?"up":"down")+'">'+(up?"+":"")+fmt(pct,1)+'%</span></div>'+
+    '<div class="dr-diag">'+esc(reasonDiagnosis(sym,q))+'</div>'+
+    '<div class="dr-news"><div class="dr-empty">관련 뉴스 불러오는 중…</div></div>';
+  fetchReasonNews(sym).then(items=>{
+    if(!dCur||dCur.sym!==sym||reasonSig!==sig)return;
+    const box=el.querySelector(".dr-news");if(!box)return;
+    box.innerHTML=items.length?items.map(n=>{
+      const when=n.time?new Date(n.time*1000).toLocaleString("ko-KR",
+        {month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+      return '<a href="'+esc(n.link)+'" target="_blank" rel="noopener noreferrer">'+
+        esc(n.title)+'<span>'+esc([n.publisher,when].filter(Boolean).join(" · "))+'</span></a>';
+    }).join(""):'<div class="dr-empty">관련 뉴스를 찾지 못했어요.</div>';
+  }).catch(()=>{
+    if(!dCur||dCur.sym!==sym||reasonSig!==sig)return;
+    const box=el.querySelector(".dr-news");
+    if(box)box.innerHTML='<div class="dr-empty">뉴스 연동 실패 · 진단만 표시해요.</div>';
+  });
+}
+
 function drawDetail(scrub){
   if(!dCur)return;
-  const c=$("dchart"),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
-  if(!w)return;
-  c.width=w*dpr;c.height=h*dpr;
-  const ctx=c.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
   const q=LIVE.quotes[dCur.sym];
-  let livePts=null,liveTimes=null;
+  let livePts=null,liveTimes=null,liveOhlc=null;
   if(q&&dPeriod===0&&q.intraday&&q.intraday.length>1){
     livePts=q.intraday.slice();
     liveTimes=q.intradayTimes&&q.intradayTimes.length===q.intraday.length?q.intradayTimes.slice():null;
+    liveOhlc=q.intradayOhlc&&q.intradayOhlc.length===q.intraday.length?q.intradayOhlc.slice():null;
   }else if(q&&q.series&&q.series.length>1){
     const allT=q.times&&q.times.length===q.series.length?q.times:null;
+    const allO=q.ohlc&&q.ohlc.length===q.series.length?q.ohlc:null;
     if(dPeriod>=1&&dPeriod<=4&&allT){
-      /* 실제 날짜 기준: 1달=31일, 3달=93일, 6달=186일, 1년=366일 이내 종가만 */
       const days=[31,93,186,366][dPeriod-1],cut=allT[allT.length-1]-days*86400;
       let st=allT.findIndex(t=>t>=cut);if(st<0)st=0;
       livePts=q.series.slice(st);liveTimes=allT.slice(st);
+      liveOhlc=allO?allO.slice(st):null;
     }else{
       livePts=q.series.slice(-DPERIODS[dPeriod][1]);
       liveTimes=allT?allT.slice(-DPERIODS[dPeriod][1]):null;
+      liveOhlc=allO?allO.slice(-DPERIODS[dPeriod][1]):null;
     }
-    if(livePts.length<2){livePts=null;liveTimes=null}
+    if(livePts.length<2){livePts=null;liveTimes=null;liveOhlc=null}
   }
   if(!livePts){
+    clearDetailChart();renderReasonCard(null);
     $("d-sym").textContent=dCur.sym;
     $("d-name").innerHTML=dCur.name+'<span class="sample">시세 없음</span>';
     $("d-note").textContent="이 종목은 지연 시세 목록에 없어요. 가짜 가격 대신 시세 없음으로 표시합니다.";
@@ -1749,44 +2055,15 @@ function drawDetail(scrub){
     ["d-rsi","d-bb","d-holding","d-range52"].forEach(id=>{const el=$(id);if(el)el.innerHTML=""});
     return;
   }
-  const pts=livePts;
-  const min=Math.min(...pts),max=Math.max(...pts),pad=(max-min)*.12||1;
-  /* 가격 축: 위아래 핀치로 dYScale 조절 (벌리면 축 범위 넓어짐) */
-  const mid=(min+max)/2,half=((max-min)/2+pad)*dYScale;
-  const axMin=mid-half,axMax=mid+half;
-  const X=i=>i/(pts.length-1)*w,Y=v=>h-16-((v-axMin)/(axMax-axMin))*(h-32);
-  const up=pts[pts.length-1]>=pts[0],col=up?"#F04452":"#3182F6";
-  ctx.strokeStyle="#48484a";ctx.setLineDash([3,4]);ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(0,Y(pts[0]));ctx.lineTo(w,Y(pts[0]));ctx.stroke();ctx.setLineDash([]);
-  /* 가격 축 눈금 */
-  ctx.fillStyle="#8B95A1";ctx.font="11px -apple-system,sans-serif";ctx.textAlign="right";
-  ctx.fillText(fmt(max),w-2,14);ctx.fillText(fmt(min),w-2,h-4);ctx.textAlign="left";
-  ctx.beginPath();pts.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
-  ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.lineJoin="round";ctx.stroke();
-  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
-  ctx.fillStyle=up?"rgba(240,68,82,.12)":"rgba(49,130,246,.12)";ctx.fill();
-  drawIndicators(ctx,pts,X,Y,w,h);
+  /* 스냅샷 종가에 null(당일 미완성 봉)이 섞일 수 있어 정렬 유지하며 제거 */
+  const keep=livePts.map((v,i)=>v!=null&&isFinite(v)?i:-1).filter(i=>i>=0);
+  if(keep.length<2){clearDetailChart();renderReasonCard(null);return}
+  const pts=keep.map(i=>livePts[i]);
+  liveTimes=liveTimes?keep.map(i=>liveTimes[i]):null;
+  liveOhlc=liveOhlc?keep.map(i=>liveOhlc[i]):null;
+  renderDetailChart(pts,liveTimes,liveOhlc);
+  renderReasonCard(q);
   let idx=pts.length-1;
-  if(scrub!=null){idx=Math.max(0,Math.min(pts.length-1,Math.round(scrub/w*(pts.length-1))));
-    ctx.strokeStyle="#636366";ctx.beginPath();ctx.moveTo(X(idx),0);ctx.lineTo(X(idx),h);ctx.stroke();
-    ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(idx),Y(pts[idx]),5,0,7);ctx.fill();
-    ctx.strokeStyle="#000";ctx.lineWidth=2;ctx.stroke();
-    const badge=$("d-scrub-badge");
-    if(badge){
-      const bt=liveTimes&&liveTimes[idx]?new Date(liveTimes[idx]*1000):null;
-      badge.textContent=(bt?bt.toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+
-        (dPeriod===0?" "+bt.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}):"")+" · ":"")+
-        priceText(dCur.sym,pts[idx]);
-      badge.style.display="block";
-      badge.style.left=Math.max(52,Math.min(w-52,X(idx)))+"px";
-    }
-    if(navigator.vibrate&&window.__lastScrubIdx!==idx){
-      window.__lastScrubIdx=idx;navigator.vibrate(8);
-    }
-  }else{
-    const badge=$("d-scrub-badge");if(badge)badge.style.display="none";
-    window.__lastScrubIdx=null;
-  }
   const price=pts[idx],chg=price-pts[0],pct=chg/pts[0]*100;
   $("d-sym").textContent=dCur.sym;
   $("d-name").innerHTML=dCur.name+'<span class="sample">지연 시세</span>';
@@ -1798,18 +2075,6 @@ function drawDetail(scrub){
   pill.textContent=(pct>=0?"+":"")+fmt(pct)+"%";
   pill.className="pill "+(pct>=0?"up":"down");
   let when=DPERIODS[dPeriod][0];
-  if(scrub!=null){
-    let dt;
-    if(liveTimes&&liveTimes[idx])dt=new Date(liveTimes[idx]*1000);
-    else{
-      dt=new Date(((q&&q.time)||LIVE.generatedAt||Date.now()/1000)*1000);
-      let back=pts.length-1-idx;
-      if(dPeriod<=4){while(back>0){dt.setDate(dt.getDate()-1);if(dt.getDay()!==0&&dt.getDay()!==6)back--;}}
-      else if(dPeriod<=6)dt.setDate(dt.getDate()-7*back);
-      else dt.setMonth(dt.getMonth()-2*back);
-    }
-    when=dt.toLocaleDateString("ko-KR",{year:"numeric",month:"numeric",day:"numeric"});
-  }
   $("d-abs").textContent=(chg>=0?"+":"")+fmt(chg)+" · "+when;
   const f=(LIVE.fundamentals||{})[dCur.sym]||{};
   const money=v=>v==null?"—":v>=1e12?"$"+fmt(v/1e12)+"조":v>=1e8?"$"+fmt(v/1e8,0)+"억":"$"+fmt(v,0);
@@ -1889,6 +2154,7 @@ function rsi14(pts){
 }
 function drawIndicators(ctx,pts,X,Y,w,h){
   const line=(arr,col,dash)=>{
+    if(!ctx)return;
     ctx.beginPath();let started=false;
     arr.forEach((v,i)=>{if(v==null)return;
       if(!started){ctx.moveTo(X(i),Y(v));started=true}else ctx.lineTo(X(i),Y(v))});
@@ -1971,64 +2237,11 @@ document.addEventListener("click",e=>{
     return;
   }
 });
-const dChartEl=$("dchart");
-const dPos=e=>{const r=dChartEl.getBoundingClientRect();return Math.max(0,Math.min(r.width,e.clientX-r.left))};
-let dScrubbing=false;
-const dPointers=new Map();let dPinch=null,dLastTap=null;
-function setPeriod(i){
-  dPeriod=Math.max(0,Math.min(DPERIODS.length-1,i));dYScale=1;
-  document.querySelectorAll("#d-periods button").forEach((x,j)=>x.classList.toggle("on",j===dPeriod));
-  drawDetail();
-}
-dChartEl.addEventListener("pointerdown",e=>{
-  try{dChartEl.setPointerCapture(e.pointerId)}catch(err){}
-  dPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(dPointers.size===2){
-    dScrubbing=false;
-    const a=[...dPointers.values()];
-    dPinch={dx:Math.abs(a[0].x-a[1].x),dy:Math.abs(a[0].y-a[1].y)};
-    return;
-  }
-  /* 더블탭: 기간 한 단계 좁히기 (가장 좁으면 1년으로) */
-  const now=Date.now();
-  if(e.pointerType!=="mouse"&&dLastTap&&now-dLastTap.t<320&&
-     Math.hypot(e.clientX-dLastTap.x,e.clientY-dLastTap.y)<44){
-    dLastTap=null;dScrubbing=false;
-    setPeriod(dPeriod>0?dPeriod-1:4);
-    return;
-  }
-  dLastTap={t:now,x:e.clientX,y:e.clientY};
-  dScrubbing=true;drawDetail(dPos(e));
+window.addEventListener("resize",()=>{
+  if($("detail-view").style.display!=="block")return;
+  const el=$("dchart");
+  if(lwChart&&el)lwChart.applyOptions({width:el.clientWidth,height:el.clientHeight});
 });
-dChartEl.addEventListener("pointermove",e=>{
-  if(dPointers.has(e.pointerId))dPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(dPinch&&dPointers.size===2){
-    const a=[...dPointers.values()];
-    const dx=Math.abs(a[0].x-a[1].x),dy=Math.abs(a[0].y-a[1].y);
-    const rx=dPinch.dx>10?dx/dPinch.dx:1,ry=dPinch.dy>10?dy/dPinch.dy:1;
-    if(Math.abs(Math.log(rx))>=Math.abs(Math.log(ry))){
-      /* 좌우 핀치: 벌리면 기간 넓어지고, 좁히면 기간 좁아짐 */
-      if(rx>1.22&&dPeriod<DPERIODS.length-1){dPinch={dx,dy};setPeriod(dPeriod+1)}
-      else if(rx<0.82&&dPeriod>0){dPinch={dx,dy};setPeriod(dPeriod-1)}
-    }else{
-      /* 위아래 핀치: 벌리면 가격 축 범위 넓어지고, 좁히면 좁아짐 */
-      const next=Math.max(.25,Math.min(4,dYScale*ry));
-      if(Math.abs(next-dYScale)>.01){dYScale=next;dPinch={dx,dy};drawDetail()}
-    }
-    return;
-  }
-  if(dScrubbing||e.pointerType==="mouse")drawDetail(dPos(e));
-});
-const dScrubEnd=e=>{
-  if(e&&e.pointerId!=null)dPointers.delete(e.pointerId);
-  if(dPointers.size<2)dPinch=null;
-  if(dScrubbing){dScrubbing=false;drawDetail()}
-};
-dChartEl.addEventListener("pointerup",dScrubEnd);
-dChartEl.addEventListener("pointercancel",dScrubEnd);
-dChartEl.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!dScrubbing)drawDetail()});
-dChartEl.title="더블탭·좌우 핀치: 기간 조절 / 위아래 핀치: 가격 축 조절";
-window.addEventListener("resize",()=>{if($("detail-view").style.display==="block")drawDetail()});
 
 /* ---- rich portfolios (sample, avg = estimate) ---- */
 const RICH=[
@@ -4083,28 +4296,38 @@ function fetchLong(sym,idx){
   if(longCache[key]||longBusy[key]||longFail[key])return;
   longBusy[key]=true;
   var rm=RANGE_MAP[idx];
-  var target="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(yahooSym(sym))+
-    "?range="+rm[0]+"&interval="+rm[1];
-  var proxies=[
-    "https://api.allorigins.win/raw?url="+encodeURIComponent(target),
-    "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(target),
-    "https://corsproxy.io/?url="+encodeURIComponent(target)];
-  var attempt=function(url){
-    var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},5000);
-    return fetch(url,{signal:ctl.signal})
-     .then(function(r){clearTimeout(to);if(!r.ok)throw new Error(r.status);return r.json()})
-     .catch(function(e){clearTimeout(to);throw e});
-  };
-  Promise.any(proxies.map(attempt))
+  var load;
+  if(typeof API_BASE!=="undefined"&&API_BASE){
+    load=workerFetch("/chart?sym="+encodeURIComponent(sym)+
+      "&range="+encodeURIComponent(rm[0])+"&interval="+encodeURIComponent(rm[1]),12000);
+  }else{
+    var target="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(yahooSym(sym))+
+      "?range="+rm[0]+"&interval="+rm[1];
+    var proxies=[
+      "https://api.allorigins.win/raw?url="+encodeURIComponent(target),
+      "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(target),
+      "https://corsproxy.io/?url="+encodeURIComponent(target)];
+    var attempt=function(url){
+      var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},5000);
+      return fetch(url,{signal:ctl.signal})
+       .then(function(r){clearTimeout(to);if(!r.ok)throw new Error(r.status);return r.json()})
+       .catch(function(e){clearTimeout(to);throw e});
+    };
+    load=Promise.any(proxies.map(attempt));
+  }
+  load
    .then(function(d){
      var res=d.chart&&d.chart.result&&d.chart.result[0];
-     var raw=res&&res.indicators&&res.indicators.quote[0]&&res.indicators.quote[0].close;
+     var qa=(res&&res.indicators&&res.indicators.quote[0])||{};
      var stamps=(res&&res.timestamp)||[];
-     var pairs=(raw||[]).map(function(c,i){return [c,stamps[i]]}).filter(function(x){return x[0]!=null&&x[1]!=null});
-     if(pairs.length<2)throw new Error("empty");
-     /* 상장 기간이 짧으면 가능한 전체 구간을 그대로 표시한다 (시작일은 차트 하단에 명시) */
-     if(idx===7)pairs=pairs.filter(function(_,i){return i%2===0||i===pairs.length-1});
-     longCache[key]={closes:pairs.map(function(x){return x[0]}),times:pairs.map(function(x){return x[1]})};
+     var rows=typeof ohlcRows==="function"?ohlcRows(qa,stamps):
+       (qa.close||[]).map(function(c,i){return c==null||stamps[i]==null?null:
+         {time:stamps[i],open:c,high:c,low:c,close:c,volume:null}}).filter(Boolean);
+     if(rows.length<2)throw new Error("empty");
+     if(idx===7)rows=rows.filter(function(_,i){return i%2===0||i===rows.length-1});
+     longCache[key]={closes:rows.map(function(r){return r.close}),
+       times:rows.map(function(r){return r.time}),ohlc:rows,
+       volumes:rows.map(function(r){return r.volume})};
      if(dCur&&dCur.sym===sym&&dPeriod===idx)drawDetail();
    }).catch(function(){
      /* 영구 실패로 잠그지 않는다: 버튼을 다시 누르면 재시도 */
@@ -4130,15 +4353,14 @@ drawDetail=function(scrub){
     fetchLong(dCur.sym,dPeriod);
     if(longCache[key]&&q){
       var entry=longCache[key];
-      var saved=q.series,savedTimes=q.times;
-      q.series=entry.closes;q.times=entry.times;
-      _drawDetailV2(scrub);q.series=saved;q.times=savedTimes;
+      var saved=q.series,savedTimes=q.times,savedOhlc=q.ohlc,savedVols=q.volumes;
+      q.series=entry.closes;q.times=entry.times;q.ohlc=entry.ohlc;q.volumes=entry.volumes;
+      _drawDetailV2(scrub);
+      q.series=saved;q.times=savedTimes;q.ohlc=savedOhlc;q.volumes=savedVols;
       return;
     }
     /* 로딩 중: 다른 기간 데이터를 대신 그리지 않는다 */
-    var c=$("dchart"),dpr=window.devicePixelRatio||1;
-    if(c.clientWidth){c.width=c.clientWidth*dpr;c.height=c.clientHeight*dpr;
-      c.getContext("2d").clearRect(0,0,c.width,c.height)}
+    if(typeof clearDetailChart==="function")clearDetailChart();
     $("d-sym").textContent=dCur.sym;
     $("d-name").innerHTML=dCur.name+'<span class="sample">지연 시세</span>';
     $("d-price-display").textContent=q&&q.price!=null?priceText(dCur.sym,q.price):"시세 없음";
@@ -4625,6 +4847,22 @@ function loadCalc(ticker,msg){
   ticker=(ticker||"").trim().toUpperCase();
   if(!ticker){msg.textContent="티커를 입력하세요. 예: AAPL";return}
   msg.textContent=ticker+" 분석 중…";
+  var fund=(LIVE.fundamentals||{})[ticker]||
+    (LIVE.fundamentals||{})[ticker.replace(/^([A-Z]+)\.([A-Z])$/,"$1-$2")];
+  if(!(fund&&(fund.eps!=null||fund.targetMean!=null))&&
+     typeof API_BASE!=="undefined"&&API_BASE&&typeof workerFetch==="function"){
+    workerFetch("/fund?sym="+encodeURIComponent(ticker),15000).then(function(d){
+      var f=d&&(d.fundamentals||d);
+      if(!f||(f.eps==null&&f.targetMean==null))throw new Error("empty");
+      LIVE.fundamentals=LIVE.fundamentals||{};
+      LIVE.fundamentals[ticker]=f;
+      loadCalc(ticker,msg);
+    }).catch(function(){ loadCalcFallback(ticker,msg); });
+    return;
+  }
+  loadCalcFallback(ticker,msg);
+}
+function loadCalcFallback(ticker,msg){
   var fund=(LIVE.fundamentals||{})[ticker]||
     (LIVE.fundamentals||{})[ticker.replace(/^([A-Z]+)\.([A-Z])$/,"$1-$2")];
   if(fund&&(fund.eps!=null||fund.targetMean!=null)){
