@@ -594,7 +594,7 @@ body,input,button,select{font-variant-numeric:tabular-nums}
 .gs-rec{flex:none;font-size:11.5px;font-weight:700;color:#B0B8C1;background:#1E2126;border-radius:999px;padding:5px 8px}
 .calc-load{background:#17191D;border:1px solid #262930;border-radius:16px;padding:13px 14px;margin:12px 0 4px}
 .calc-load-row{display:flex;gap:7px}.calc-load input{flex:1;min-width:0;text-transform:uppercase}
-.calc-load button{flex:0 0 86px;border:0;border-radius:12px;background:#2A2E35;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.calc-load button{flex:0 0 64px;border:0;border-radius:12px;background:#2A2E35;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .calc-load-msg{font-size:12.5px;color:#8B95A1;margin-top:8px}
 #reset-all{color:#F04452!important}
 
@@ -1313,7 +1313,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.2";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.3";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -1356,7 +1356,7 @@ window.appAlert=function(msg,cb){
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("ss-"+k);return v?JSON.parse(v):d}catch(e){return d}},
 set(k,v){try{localStorage.setItem("ss-"+k,JSON.stringify(v))}catch(e){}}};
-const fmt=(n,d=2)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(n,d=2)=>n==null||!isFinite(n)?"—":Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 function sharesText(ticker,amount,shares){
   if(ticker==="현금"||ticker==="CASH")return "";
   if(shares!=null&&shares>0)return Math.round(shares).toLocaleString("en-US")+"주";
@@ -4837,16 +4837,18 @@ function renderFairAnalysis(ticker,f){
    kv("안전마진",margin!=null?fmt(margin,1)+"%":"—")+
    kv("매수 검토선 (안전마진 20%)",fair?"$"+fmt(fair*.8):"—")+
    '<p class="fa-note">산식: 내년 EPS 전망 $'+fmt(fwdEps)+' × 적정 PER '+fmt(fairPer,1)+
-   '배. 적정 PER은 EPS 성장률 '+fmt(growth,1)+'%에 PEG 2.0을 적용해 12~40배로 제한한 값이에요. '+
+   '배. 적정 PER은 EPS 성장률 '+(growth==null?"—":fmt(growth,1)+"%")+'에 PEG 2.0을 적용해 12~40배로 제한한 값이에요. '+
    '성장 가정이 바뀌면 적정가도 바뀌니, 필요하면 아래 수동 계산에서 EPS·PER을 직접 조정해 보세요.</p>'+
+   ((f.eps!=null&&f.eps<0)?'<p class="fa-note">적자 기업이라 PER 기반 적정가 대신 애널리스트 목표가·매출 성장·PBR을 참고하세요.</p>':"")+
    '<h4>재무제표 근거 (최근 12개월)</h4>'+
    kv("매출",moneyB(f.revenue)+" · 성장 "+pctText(f.revenueGrowth))+
    kv("영업이익률 / 순이익률",pctText(f.operatingMargin)+" / "+pctText(f.profitMargin))+
-   kv("EPS (실적) / 내년 전망","$"+fmt(f.eps)+" / $"+fmt(fwdEps))+
-   kv("PER (실적) / 선행 PER",fmt(f.per,1)+"배 / "+fmt(f.forwardPer,1)+"배")+
+   kv("EPS (실적) / 내년 전망",(f.eps==null?"—":"$"+fmt(f.eps))+" / "+(fwdEps==null?"—":"$"+fmt(fwdEps)))+
+   kv("PER (실적) / 선행 PER",(f.per==null?"—":fmt(f.per,1)+"배")+" / "+(f.forwardPer==null?"—":fmt(f.forwardPer,1)+"배"))+
    kv("잉여현금흐름 (FCF)",moneyB(f.fcf))+
    kv("현금 / 부채",moneyB(f.cash)+" / "+moneyB(f.debt))+
-   kv("ROE / 주당순자산",pctText(f.roe)+" / $"+fmt(f.bvps))+
+   kv("ROE / 주당순자산",pctText(f.roe)+" / "+(f.bvps==null?"—":"$"+fmt(f.bvps)))+
+   kv("PBR",f.priceToBook==null?"—":fmt(f.priceToBook,2)+"배")+
    '<h4>애널리스트 근거</h4>'+
    kv("목표가 의견 수",(f.analysts||"—")+"명")+
    kv("매수 / 보유 / 매도",buy+" / "+hold+" / "+sell)+
@@ -4864,6 +4866,7 @@ function loadCalc(ticker,msg){
   ticker=(ticker||"").trim().toUpperCase();
   if(!ticker){msg.textContent="티커를 입력하세요. 예: AAPL";return}
   msg.textContent=ticker+" 분석 중…";
+  var quoteP=(window.ensureQuote?Promise.resolve(window.ensureQuote(ticker)).catch(function(){}):Promise.resolve());
   var fund=(LIVE.fundamentals||{})[ticker]||
     (LIVE.fundamentals||{})[ticker.replace(/^([A-Z]+)\.([A-Z])$/,"$1-$2")];
   if(!(fund&&(fund.eps!=null||fund.targetMean!=null))&&
@@ -4874,10 +4877,10 @@ function loadCalc(ticker,msg){
       LIVE.fundamentals=LIVE.fundamentals||{};
       LIVE.fundamentals[ticker]=f;
       loadCalc(ticker,msg);
-    }).catch(function(){ loadCalcFallback(ticker,msg); });
+    }).catch(function(e){ msg.textContent="재무 연동 실패 ("+((e&&e.message)||"오류")+"), Finnhub/수동 모드로 전환해요."; quoteP.then(function(){loadCalcFallback(ticker,msg)}); });
     return;
   }
-  loadCalcFallback(ticker,msg);
+  quoteP.then(function(){loadCalcFallback(ticker,msg)});
 }
 function loadCalcFallback(ticker,msg){
   var fund=(LIVE.fundamentals||{})[ticker]||
@@ -4932,13 +4935,39 @@ function loadCalcFallback(ticker,msg){
     fetch("https://finnhub.io/api/v1/quote?symbol="+encodeURIComponent(ticker)+"&token="+encodeURIComponent(key))
       .then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
     fetch("https://finnhub.io/api/v1/stock/metric?symbol="+encodeURIComponent(ticker)+"&metric=all&token="+encodeURIComponent(key))
+      .then(function(r){return r.ok?r.json():null}).catch(function(){return null}),
+    fetch("https://finnhub.io/api/v1/stock/price-target?symbol="+encodeURIComponent(ticker)+"&token="+encodeURIComponent(key))
       .then(function(r){return r.ok?r.json():null}).catch(function(){return null})
   ]).then(function(res){
-    var quote=res[0],met=(res[1]&&res[1].metric)||{};
+    var quote=res[0],met=(res[1]&&res[1].metric)||{},pt=res[2]||{};
     if(!quote||!quote.c){yahoo();return}
+    var fund={price:quote.c,
+      eps:met.epsTTM!=null?met.epsTTM:met.epsBasicExclExtraItemsTTM,
+      forwardEps:null,
+      per:met.peTTM!=null?met.peTTM:met.peBasicExclExtraTTM,
+      forwardPer:null,
+      bvps:met.bookValuePerShareQuarterly!=null?met.bookValuePerShareQuarterly:met.bookValuePerShareAnnual,
+      priceToBook:met.pbQuarterly!=null?met.pbQuarterly:met.pbAnnual,
+      fcfPerShare:met.freeCashFlowPerShareTTM!=null?met.freeCashFlowPerShareTTM:met.fcfPerShareTTM,
+      fcf:null,revenue:null,
+      revenueGrowth:met.revenueGrowthTTMYoy!=null?met.revenueGrowthTTMYoy/100:null,
+      operatingMargin:met.operatingMarginTTM!=null?met.operatingMarginTTM/100:null,
+      profitMargin:met.netProfitMarginTTM!=null?met.netProfitMarginTTM/100:null,
+      roe:met.roeTTM!=null?met.roeTTM/100:null,
+      cash:null,debt:null,
+      targetMean:pt.targetMean!=null?pt.targetMean:null,
+      targetHigh:pt.targetHigh!=null?pt.targetHigh:null,
+      targetLow:pt.targetLow!=null?pt.targetLow:null,
+      targetMedian:pt.targetMedian!=null?pt.targetMedian:null,
+      analysts:pt.numberOfAnalysts!=null?pt.numberOfAnalysts:null,
+      rec:{},epsEst0y:null,
+      epsEst1y:met.epsGrowthTTMYoy!=null?{avg:null,analysts:null,growth:met.epsGrowthTTMYoy/100}:null,
+      revEst1y:null};
+    LIVE.fundamentals=LIVE.fundamentals||{};LIVE.fundamentals[ticker]=fund;
+    var calc=renderFairAnalysis(ticker,fund);
     applyMetrics({
       price:quote.c,
-      eps:met.epsTTM!=null?met.epsTTM:met.epsBasicExclExtraItemsTTM,
+      eps:calc&&calc.fwdEps!=null?calc.fwdEps:(met.epsTTM!=null?met.epsTTM:met.epsBasicExclExtraItemsTTM),
       per:met.peTTM!=null?met.peTTM:met.peBasicExclExtraTTM,
       bvps:met.bookValuePerShareQuarterly!=null?met.bookValuePerShareQuarterly:met.bookValuePerShareAnnual,
       fcf:met.freeCashFlowPerShareTTM!=null?met.freeCashFlowPerShareTTM:met.fcfPerShareTTM,
@@ -4950,11 +4979,14 @@ function loadCalcFallback(ticker,msg){
   var sub=$(id);if(!sub||sub.querySelector(".calc-load"))return;
   var box=document.createElement("div");box.className="calc-load";
   box.innerHTML='<div class="calc-load-row"><input placeholder="티커 (예: AAPL)" autocapitalize="characters">'+
-   '<button>분석</button></div><div class="calc-load-msg">티커만 입력하면 재무제표와 애널리스트 목표가를 분석해 적정가를 계산해요.</div>';
+   '<button class="calc-search" type="button">검색</button><button class="calc-go">분석</button></div><div class="calc-load-msg">티커만 입력하면 재무제표와 애널리스트 목표가를 분석해 적정가를 계산해요.</div>';
   var h=sub.querySelector("h2");
   if(h)h.after(box);else sub.prepend(box);
   var inp=box.querySelector("input"),msg=box.querySelector(".calc-load-msg");
-  box.querySelector("button").addEventListener("click",function(){loadCalc(inp.value,msg)});
+  box.querySelector(".calc-go").addEventListener("click",function(){loadCalc(inp.value,msg)});
+  box.querySelector(".calc-search").addEventListener("click",function(){
+    if(window.__openSymbolSearch)window.__openSymbolSearch(function(t){inp.value=t;loadCalc(t,msg)},"적정가 분석 종목 검색");
+  });
   inp.addEventListener("keydown",function(e){if(e.key==="Enter")loadCalc(inp.value,msg)});
 });
 
