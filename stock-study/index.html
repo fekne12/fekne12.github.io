@@ -1375,7 +1375,7 @@ input,textarea,select{border:1px solid #23262D}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.4";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.5";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -5177,21 +5177,19 @@ function renderFairAnalysis(ticker,f){
       {lab:"적정가",val:fair,col:"#F59E0B"},
       {lab:"최저",val:f.targetLow,col:"#3182F6"}].filter(function(t){return t.val&&isFinite(t.val)});
     if(price&&targets.length){
-      var W=340,H=236,padT=14,padB=24,x0=40,xNow=202,xEnd=252;
+      var W=340,H=236,padT=14,padB=28,x0=48,xNow=202,xEnd=252;
       var vals=series.concat([price],targets.map(function(t){return t.val}));
       var rawMn=Math.min.apply(null,vals),rawMx=Math.max.apply(null,vals);
-      /* 바닥 기준: 최저값 아래로 살짝만 여유 (0처럼 보이지 않게, 격차는 줄인다)
-         예: 최저 250이면 바닥은 200이 아니라 225 근처 */
-      var lowT=Math.min.apply(null,targets.map(function(t){return t.val}));
-      var mag=Math.pow(10,Math.floor(Math.log10(lowT)));
-      var step=lowT/mag<2?mag/5:(lowT/mag<5?mag/2:mag);
-      var half=step/2;
-      var padV=Math.max((rawMx-rawMn)*0.07,step*0.25);
-      var mn=Math.floor((rawMn-padV)/half)*half;
-      if(mn<0)mn=0;
-      var mx=Math.ceil((rawMx+padV)/half)*half;
-      if(mx<=rawMx)mx+=half;
-      if(mx-mn<step*2)mx=mn+step*2;
+      /* Y축 눈금: 전체 범위 기준 Nice Number(1·2·2.5·5·10 배수)로 4~6개 고정.
+         편차가 큰 종목(SPCX $70~$800 등)에서 눈금이 겹치지 않게 한다 */
+      var span=Math.max(rawMx-rawMn,price*0.2,1);
+      var rawStep=span/4;
+      var mag=Math.pow(10,Math.floor(Math.log10(rawStep)));
+      var norm=rawStep/mag;
+      var tickStep=(norm<=1?1:norm<=2?2:norm<=2.5?2.5:norm<=5?5:10)*mag;
+      var mn=Math.max(0,Math.floor((rawMn-span*0.06)/tickStep)*tickStep);
+      var mx=Math.ceil((rawMx+span*0.06)/tickStep)*tickStep;
+      if(mx<=mn)mx=mn+tickStep;
       var Y=function(v){return padT+(mx-v)/(mx-mn)*(H-padT-padB)};
       var up=series.length>1?series[series.length-1]>=series[0]:(f.targetMean||price)>=price;
       var lineCol=up?"#F04452":"#3182F6";
@@ -5204,7 +5202,7 @@ function renderFairAnalysis(ticker,f){
       /* label positions with min gap */
       var labs=targets.map(function(t){return {lab:t.lab,val:t.val,col:t.col,y:Y(t.val),ly:Y(t.val)}})
         .sort(function(a,b){return a.y-b.y});
-      var GAP=29,topLim=padT+10,botLim=H-padB-14;
+      var GAP=29,topLim=padT+10,botLim=H-padB-18;
       for(var i=1;i<labs.length;i++)if(labs[i].ly<labs[i-1].ly+GAP)labs[i].ly=labs[i-1].ly+GAP;
       if(labs.length&&labs[labs.length-1].ly>botLim){
         labs[labs.length-1].ly=botLim;
@@ -5224,8 +5222,8 @@ function renderFairAnalysis(ticker,f){
          'font-weight="700">$'+fmt(t.val)+'</text>'}).join("");
       var startLab=times.length?new Date(times[0]*1000):null;
       var startTxt=startLab?(String(startLab.getFullYear()).slice(2)+"."+(startLab.getMonth()+1)):"과거";
-      var tickStep=(mx-mn)/half>7?step:half,grid="";
-      for(var gv=mn;gv<=mx+0.001;gv+=tickStep){
+      var grid="",tickCount=0;
+      for(var gv=mn;gv<=mx+tickStep*0.01&&tickCount<8;gv+=tickStep,tickCount++){
         grid+='<line x1="'+x0+'" y1="'+Y(gv).toFixed(1)+'" x2="'+xEnd+'" y2="'+Y(gv).toFixed(1)+
          '" stroke="#262930" stroke-width="1"/>'+
          '<text x="'+(x0-5)+'" y="'+(Y(gv)+3.5).toFixed(1)+'" text-anchor="end" fill="#8B95A1" '+
