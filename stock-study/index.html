@@ -1375,7 +1375,7 @@ input,textarea,select{border:1px solid #23262D}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.2";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.3";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -5108,8 +5108,22 @@ function renderFairAnalysis(ticker,f){
   var price=f.price;
   var growth=(f.epsEst1y&&f.epsEst1y.growth!=null)?f.epsEst1y.growth*100
     :(f.revenueGrowth!=null?f.revenueGrowth*100:null);
-  var fairPer=growth!=null?Math.max(12,Math.min(40,growth*2)):20;
   var fwdEps=(f.epsEst1y&&f.epsEst1y.avg)||f.forwardEps||f.eps;
+  /* PEGY: EPS 성장률 + 인정 배당수익률(총주주수익률)에 2.0배.
+     배당 함정 방지: 적자·FCF 음수면 배당 가산 제외, 가산 배당률은 최대 5.0%p */
+  var rawDiv=f.divYield!=null?f.divYield*100:(DIVY[ticker]||0);
+  var divEligible=(fwdEps>0&&(f.eps==null||f.eps>=0)&&(f.fcf==null||f.fcf>0));
+  var cappedDiv=divEligible?Math.min(Math.max(rawDiv,0),5):0;
+  var divExcluded=rawDiv>0&&!divEligible;
+  var tsr=(growth!=null?growth:0)+cappedDiv;
+  var fairPer=growth!=null?Math.max(12,Math.min(40,tsr*2)):20;
+  var moatFloor=0;
+  if(cappedDiv>=2.0&&f.roe!=null&&f.roe>=0.15){
+    fairPer=Math.max(fairPer,20);moatFloor=20;
+    if(f.roe>=0.25&&f.operatingMargin!=null&&f.operatingMargin>=0.20){
+      fairPer=Math.max(fairPer,22);moatFloor=22;
+    }
+  }
   var fair=(fwdEps&&fwdEps>0)?fwdEps*fairPer:null;
   var margin=(fair&&price)?(fair-price)/fair*100:null;
   var targetUp=(f.targetMean&&price)?(f.targetMean-price)/price*100:null;
@@ -5213,7 +5227,14 @@ function renderFairAnalysis(ticker,f){
    kv("안전마진",margin!=null?fmt(margin,1)+"%":"—")+
    kv("매수 검토선 (안전마진 20%)",fair?"$"+fmt(fair*.8):"—")+
    '<p class="fa-note">산식: 내년 EPS 전망 $'+fmt(fwdEps)+' × 적정 PER '+fmt(fairPer,1)+
-   '배. 적정 PER은 EPS 성장률 '+(growth==null?"—":fmt(growth,1)+"%")+'에 PEG 2.0을 적용해 12~40배로 제한한 값이에요. '+
+   '배 (PEGY 기준). '+(growth==null
+     ?'EPS 성장률 데이터가 없어 기본 적정 PER을 적용했어요. 배당수익률 '+fmt(cappedDiv,1)+
+      '%(최대 5% 반영)를 더한 총주주수익률은 '+fmt(tsr,1)+'%예요. '
+     :'EPS 성장률 '+fmt(growth,1)+'%에 배당수익률 '+fmt(cappedDiv,1)+
+      '%(최대 5% 반영)를 더한 총주주수익률 '+fmt(tsr,1)+'%에 2.0배를 적용했어요. ')+
+   (moatFloor?'높은 ROE와 배당 안정성을 반영해 우량 방어주 하한('+moatFloor+'배)을 적용했어요. ':'')+
+   (divExcluded?'이익/현금흐름이 음수라 배당 함정 방지를 위해 배당 가산을 제외했어요. ':'')+
+   (SECTORS[ticker]==="리츠"?'리츠는 순이익(PER)보다 P/FFO와 배당수익률 중심으로 판단하는 게 정확해요. ':'')+
    '성장 가정이 바뀌면 적정가도 바뀌니, 필요하면 아래 수동 계산에서 EPS·PER을 직접 조정해 보세요.</p>'+
    ((f.eps!=null&&f.eps<0)?'<p class="fa-note">적자 기업이라 PER 기반 적정가 대신 애널리스트 목표가·매출 성장·PBR을 참고하세요.</p>':"")+
    '<h4>재무제표 근거 (최근 12개월)</h4>'+
@@ -5463,7 +5484,7 @@ function loadCalcFallback(ticker,msg,prefix,seq){
     applyMetrics({
       price:quote.c,
       eps:calc&&calc.fwdEps!=null?calc.fwdEps:(met.epsTTM!=null?met.epsTTM:met.epsBasicExclExtraItemsTTM),
-      per:met.peTTM!=null?met.peTTM:met.peBasicExclExtraTTM,
+      per:calc&&calc.fairPer!=null?calc.fairPer:(met.peTTM!=null?met.peTTM:met.peBasicExclExtraTTM),
       bvps:met.bookValuePerShareQuarterly!=null?met.bookValuePerShareQuarterly:met.bookValuePerShareAnnual,
       fcf:met.freeCashFlowPerShareTTM!=null?met.freeCashFlowPerShareTTM:met.fcfPerShareTTM,
       growth:met.epsGrowthTTMYoy!=null?met.epsGrowthTTMYoy:null
