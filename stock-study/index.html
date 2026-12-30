@@ -123,7 +123,8 @@ th{color:var(--sub);font-weight:600}th:first-child,td:first-child{text-align:lef
 .d-price{font-size:42px;font-weight:700;letter-spacing:-.03em;margin-top:10px;font-variant-numeric:tabular-nums}
 .d-chg{display:flex;align-items:center;gap:9px;margin-top:2px;font-variant-numeric:tabular-nums}
 .d-chg .pill{margin:0;min-width:0}
-#dchart{width:100%;height:200px;display:block;margin-top:14px;touch-action:none;cursor:crosshair}
+#dchart{width:100%;height:200px;display:block;margin-top:14px;touch-action:pan-y;cursor:crosshair}
+#dchart canvas{touch-action:pan-y !important}
 .periods{display:flex;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:8px}
 .periods button{flex:1;background:none;border:0;color:var(--sub);font:inherit;font-size:13.5px;font-weight:700;padding:9px 0;cursor:pointer}
 .periods button.on{color:#fff}.periods button:disabled{opacity:.32;cursor:default}
@@ -1022,7 +1023,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 #d-holding .r-lab{align-items:center;gap:8px}
 #d-holding .r-lab .dh-main{flex:1;min-width:0}
 /* ===== v6.6: Lightweight Charts + 변동 이유 카드 ===== */
-#dchart{width:100%;height:260px;margin-top:6px;touch-action:none}
+#dchart{width:100%;height:260px;margin-top:6px;touch-action:pan-y}
 .d-chart-tools{display:flex;align-items:center;gap:8px;margin-top:14px}
 .d-chart-tools .seg2{display:inline-flex;background:#17191D;border:1px solid #262930;border-radius:999px;padding:3px}
 .d-chart-tools .seg2 button{border:0;background:none;color:#8B95A1;font:inherit;font-size:13px;font-weight:700;padding:6px 16px;border-radius:999px;cursor:pointer}
@@ -1281,7 +1282,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
       <button type="button" data-type="candle" class="on">일봉</button>
       <button type="button" data-type="line">선</button>
     </div>
-    <span class="hint">드래그 이동 · 핀치 확대 · 가격축 드래그</span>
+    <span class="hint">두 손가락 핀치로 차트 확대·이동 · 한 손가락으로 화면 스크롤</span>
   </div>
   <div class="d-chart-wrap"><div id="dchart" role="img" aria-label="주가 차트"></div><div class="scrub-badge" id="d-scrub-badge" style="display:none"></div></div>
   <div class="d-quick">
@@ -1299,7 +1300,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
     <span class="ind-val" id="d-rsi"></span>
   </div>
   <div id="d-bb" aria-live="polite"></div>
-  <p class="note" style="margin-top:6px">차트를 드래그해 과거를 보고, 핀치로 확대·축소해요. 우측 가격축을 드래그하면 상하 스케일이 바뀌어요.</p>
+  <p class="note" style="margin-top:6px">두 손가락 핀치로 차트 확대·이동 · 한 손가락으로 화면 스크롤</p>
   <div class="stats" id="d-stats"></div>
   <p class="note" id="d-note"></p>
 </div>
@@ -1312,7 +1313,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.1";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -1636,9 +1637,9 @@ async function ensureQuote(sym){
     };
     const pd=parse(day),py=parse(yr);
     if(!py||py.pairs.length<2)throw new Error("empty");
-    const m=py.meta,closes=py.pairs.map(x=>x[0]);
-    const price=m.regularMarketPrice||closes[closes.length-1];
-    const prev=m.chartPreviousClose||closes[closes.length-2];
+    const m=py.meta,dm=(pd&&pd.meta)||{},closes=py.pairs.map(x=>x[0]);
+    const price=dm.regularMarketPrice||m.regularMarketPrice||closes[closes.length-1];
+    const prev=dm.previousClose??dm.chartPreviousClose??m.regularMarketPreviousClose??closes[closes.length-2];
     const old=LIVE.quotes[sym]||{};
     const dayOhlc=pd?ohlcOf(pd.qa,false):{},yrOhlc=ohlcOf(py.qa,true);
     LIVE.quotes[sym]=mergeQuote(old,{
@@ -1804,7 +1805,7 @@ function ensureLWChart(){
     rightPriceScale:{borderColor:"#262930"},
     timeScale:{borderColor:"#262930",timeVisible:false,secondsVisible:false,rightOffset:2},
     crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
-    handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
+    handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:false,vertTouchDrag:false},
     handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true}
   });
   lwChart.subscribeCrosshairMove(param=>{
