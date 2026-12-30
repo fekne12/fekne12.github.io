@@ -594,7 +594,9 @@ body,input,button,select{font-variant-numeric:tabular-nums}
 .gs-rec{flex:none;font-size:11.5px;font-weight:700;color:#B0B8C1;background:#1E2126;border-radius:999px;padding:5px 8px}
 .calc-load{background:#17191D;border:1px solid #262930;border-radius:16px;padding:13px 14px;margin:12px 0 4px}
 .calc-load-row{display:flex;gap:7px}.calc-load input{flex:1;min-width:0;text-transform:uppercase}
-.calc-load button{flex:0 0 64px;border:0;border-radius:12px;background:#2A2E35;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.calc-load button{flex:0 0 64px;border:0;border-radius:12px;background:#2A2E35;color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.calc-load .calc-search{flex-basis:86px}
+.calc-load-msg.warn{color:#F5A623;font-weight:700}
 .calc-load-msg{font-size:12.5px;color:#8B95A1;margin-top:8px}
 #reset-all{color:#F04452!important}
 
@@ -1334,7 +1336,7 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.5";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.1.6";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -5125,7 +5127,8 @@ function loadCalc(ticker,msg,opts){
   opts=opts||{};
   var seq=opts.seq||++calcSeq;
   var raw=(ticker||"").trim();
-  if(!raw){msg.textContent="티커나 회사명을 입력하세요. 예: AAPL, 애플, 삼성전자";return}
+  if(!raw){msg.textContent="티커나 회사명을 입력하세요. 예: AAPL, 애플, 삼성전자";msg.classList.add("warn");var eb=msg.closest?msg.closest(".calc-load"):null;var ei=eb?eb.querySelector("input"):null;if(ei)ei.focus();return}
+  msg.classList.remove("warn");
   calcSetLoading(msg,true);
   msg.textContent=raw+" 분석 중… 재무·시세 불러오는 중";
   renderFairLoading(raw.toUpperCase());
@@ -5163,7 +5166,7 @@ function loadCalc(ticker,msg,opts){
   resolveCalcTicker(raw).then(function(sym){
     if(seq!==calcSeq)return;
     if(!sym){
-      msg.textContent="종목을 찾지 못했어요. 티커를 정확히 입력하거나 [검색]으로 골라주세요.";
+      msg.textContent="종목을 찾지 못했어요. 티커를 정확히 입력하거나 입력창을 비우고 [목록 찾기]를 두 번 눌러 골라주세요.";
       renderFairError(raw,"종목을 찾지 못했어요.",null);
       calcSetLoading(msg,false);
       return;
@@ -5276,16 +5279,29 @@ function loadCalcFallback(ticker,msg,prefix,seq){
 ["sub-fair","sub-tools"].forEach(function(id){
   var sub=$(id);if(!sub||sub.querySelector(".calc-load"))return;
   var box=document.createElement("div");box.className="calc-load";
-  box.innerHTML='<div class="calc-load-row"><input placeholder="티커 (예: AAPL)" autocapitalize="characters">'+
-   '<button class="calc-search" type="button">검색</button><button class="calc-go">분석</button></div><div class="calc-load-msg">티커만 입력하면 재무제표와 애널리스트 목표가를 분석해 적정가를 계산해요.</div>';
+  box.innerHTML='<div class="calc-load-row"><input placeholder="티커·회사명 (예: AAPL, 애플)" autocapitalize="characters">'+
+   '<button class="calc-search" type="button">목록 찾기</button><button class="calc-go" type="button">분석</button></div><div class="calc-load-msg">티커·회사명을 입력하고 분석을 누르세요. 목록에서 고르려면 입력 없이 목록 찾기를 두 번 누르세요.</div>';
   var h=sub.querySelector("h2");
   if(h)h.after(box);else sub.prepend(box);
-  var inp=box.querySelector("input"),msg=box.querySelector(".calc-load-msg");
-  box.querySelector(".calc-go").addEventListener("click",function(){loadCalc(inp.value,msg)});
+  var inp=box.querySelector("input"),msg=box.querySelector(".calc-load-msg"),emptyFindArmed=false;
+  function warnEmpty(){
+    msg.textContent="티커나 회사명을 입력하세요. 목록에서 고르려면 목록 찾기를 한 번 더 누르세요.";
+    msg.classList.add("warn");inp.focus();
+  }
+  function runCalc(){
+    emptyFindArmed=false;
+    if(!inp.value.trim()){warnEmpty();return}
+    loadCalc(inp.value,msg);
+  }
+  box.querySelector(".calc-go").addEventListener("click",runCalc);
   box.querySelector(".calc-search").addEventListener("click",function(){
-    if(window.__openSymbolSearch)window.__openSymbolSearch(function(t){inp.value=t;loadCalc(t,msg)},"적정가 분석 종목 검색");
+    if(inp.value.trim()){runCalc();return}
+    if(!emptyFindArmed){emptyFindArmed=true;warnEmpty();return}
+    emptyFindArmed=false;msg.classList.remove("warn");
+    if(window.__openSymbolSearch)window.__openSymbolSearch(function(t){inp.value=t;loadCalc(t,msg)},"적정가 분석 종목 목록");
   });
-  inp.addEventListener("keydown",function(e){if(e.key==="Enter")loadCalc(inp.value,msg)});
+  inp.addEventListener("input",function(){emptyFindArmed=false;msg.classList.remove("warn")});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter")runCalc()});
 });
 
 /* reset all data in settings */
