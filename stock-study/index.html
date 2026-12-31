@@ -1382,7 +1382,7 @@ input,textarea,select{border:1px solid #23262D}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.6";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.7";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -1441,19 +1441,56 @@ function sharesText(ticker,amount,shares){
 }
 function fxRate(){try{const q=LIVE.quotes["KRW=X"];if(q&&q.price)return q.price}catch(e){}return 1332.78}
 const isKRWStock=sym=>/\.(KS|KQ)$/.test(sym||"");
-/* 담은 시점 시세를 매수 기준점으로 기록해 총수익률이 실시간 반영되게 한다 */
-function stampBasis(it){
+/* 담은 시점 시세를 매수 기준점으로 기록해 총수익률이 실시간 반영되게 한다.
+   핵심: 이미 확정된 기준점(avgPrice+basisAt)은 절대 덮어쓰지 않는다.
+   낡은 스냅샷 시세로 찍힌 기준점은 basisStale로 표시해, 신선한 시세가
+   도착하면 그 가격으로 한 번만 다시 찍는다(가짜 수익률 방지). */
+function quoteStale(q){
+  if(!q||!q.price)return true;
+  if(q.freshAt&&Date.now()-q.freshAt<30*60*1000)return false;
+  const t=q.time?q.time*1000:0;
+  if(t)return Date.now()-t>5*24*3600*1000;
+  if(typeof LIVE!=="undefined"&&LIVE.generatedAt)
+    return Date.now()-LIVE.generatedAt*1000>5*24*3600*1000;
+  return false;
+}
+function stampBasis(it,src){
   if(!it||it.ticker==="현금"||it.ticker==="CASH")return it;
+  if(+it.avgPrice>0&&it.basisAt)return it; /* 확정된 매수 기준점 유지 */
   try{
     const q=LIVE.quotes[it.ticker]||LIVE.quotes[String(it.ticker).replace(".","-")];
-    if(q&&q.price){
+    if(q&&q.price>0){
+      const krw=isKRWStock(it.ticker),fx=krw?1:fxRate();
       it.avgPrice=q.price;
-      if(it.shares==null)it.shares=(+it.amount||0)/(isKRWStock(it.ticker)?1:fxRate())/q.price;
-      it.buyFx=isKRWStock(it.ticker)?null:fxRate();
+      if(!(it.shares>0))it.shares=(+it.amount||0)/fx/q.price;
+      it.buyFx=krw?null:fx;
+      it.cost=Math.round(it.shares*it.avgPrice*fx);
+      it.basisAt=Date.now();it.basisSrc=src||"stamp";
+      if(quoteStale(q))it.basisStale=1;else delete it.basisStale;
     }
   }catch(e){}
   return it;
 }
+/* 낡은 시세로 찍힌 기준점을 신선한 시세로 한 번만 재설정.
+   기준점을 찍은 지 하루가 지났으면 실제 수익일 수 있어 건드리지 않는다. */
+function rebaseStaleBasis(sym){
+  let changed=false;
+  try{
+    const q=LIVE.quotes[sym]||LIVE.quotes[String(sym).replace(".","-")];
+    if(!q||!(q.price>0)||quoteStale(q))return;
+    portfolios.forEach(p=>(p.items||[]).forEach(it=>{
+      if(it.ticker!==sym||!it.basisStale)return;
+      if(Date.now()-(it.basisAt||0)>24*3600*1000){delete it.basisStale;changed=true;return}
+      const krw=isKRWStock(it.ticker),fx=krw?1:fxRate();
+      if(!(it.shares>0))it.shares=(+it.amount||0)/fx/q.price;
+      it.avgPrice=q.price;it.buyFx=krw?null:fx;
+      it.cost=Math.round(it.shares*it.avgPrice*fx);
+      it.amount=it.cost;it.basisAt=Date.now();delete it.basisStale;changed=true;
+    }));
+  }catch(e){}
+  if(changed){try{savePorts()}catch(e){}}
+}
+window.stampBasis=stampBasis;window.rebaseStaleBasis=rebaseStaleBasis;
 function priceText(sym,price){
   if(price==null)return "시세 없음";
   if(isKRWStock(sym))return Math.round(price).toLocaleString("ko-KR")+"원";
@@ -1838,7 +1875,7 @@ async function ensureQuote(sym,force){
     const old=LIVE.quotes[sym]||{};
     const dayOhlc=pd?ohlcOf(pd.qa,false):{},yrOhlc=ohlcOf(py.qa,true);
     LIVE.quotes[sym]=mergeQuote(old,{
-      price:price,prevClose:prev,
+      price:price,prevClose:prev,freshAt:Date.now(),
       changePct:prev?(price-prev)/prev*100:null,
       time:m.regularMarketTime,volume:m.regularMarketVolume,
       open:dayOhlc.open!=null?dayOhlc.open:(yrOhlc.open!=null?yrOhlc.open:m.regularMarketOpen),
@@ -1853,6 +1890,7 @@ async function ensureQuote(sym,force){
       intradayTimes:pd&&pd.pairs.length>1?pd.pairs.map(x=>x[1]):old.intradayTimes,
       intradayOhlc:pd&&pd.pairs.length>1?ohlcRows(pd.qa,pd.ts):old.intradayOhlc});
     aliasQuotes();LIVE.ok=true;
+    rebaseStaleBasis(sym);
     rerenderQuotes();
   }catch(e){ensureFailAt[sym]=Date.now()}
   finally{delete ensureBusy[sym]}
@@ -1875,7 +1913,11 @@ async function loadQuotes(){
     if(!d.quotes||!Object.keys(d.quotes).length)throw new Error("empty");
     LIVE.ok=true;
     const merged=Object.assign({},LIVE.quotes);
-    Object.keys(d.quotes).forEach(k=>{merged[k]=mergeQuote(merged[k],d.quotes[k])});
+    Object.keys(d.quotes).forEach(k=>{
+      const cur=merged[k];
+      /* 신선한 시세가 이미 있으면 낡은 스냅샷으로 덮지 않는다 */
+      if(cur&&cur.freshAt&&Date.now()-cur.freshAt<60*60*1000&&cur.price)return;
+      merged[k]=mergeQuote(cur,d.quotes[k])});
     LIVE.quotes=merged;LIVE.fundamentals=d.fundamentals||{};LIVE.generatedAt=d.generated_at;aliasQuotes();
     store.set("quotes-cache",d);
   }catch(e){
@@ -1914,7 +1956,7 @@ async function refreshLiveProxy(fresh){
     if(!prev)return false;
     const old=LIVE.quotes[sym]||{};
     const ohlc=ohlcOf(qa||{},true);
-    LIVE.quotes[sym]=mergeQuote(old,{price:m.regularMarketPrice,prevClose:prev,
+    LIVE.quotes[sym]=mergeQuote(old,{price:m.regularMarketPrice,prevClose:prev,freshAt:Date.now(),
       changePct:(m.regularMarketPrice-prev)/prev*100,time:m.regularMarketTime,
       open:ohlc.open!=null?ohlc.open:m.regularMarketOpen,
       dayHigh:m.regularMarketDayHigh!=null?m.regularMarketDayHigh:ohlc.high,
@@ -1926,6 +1968,7 @@ async function refreshLiveProxy(fresh){
       ohlc:ohlcRows(qa||{},times).slice(-252),
       volumes:ohlcRows(qa||{},times).slice(-252).map(r=>r.volume),
       intraday:old.intraday,intradayTimes:old.intradayTimes});
+    rebaseStaleBasis(sym);
     return true;
   };
   const finish=n=>{
@@ -1948,7 +1991,10 @@ async function refreshLiveProxy(fresh){
   try{
     /* Worker가 있으면 VIX·주요 지수·환율은 공용 프록시를 거치지 않고 /chart로 직접 갱신 */
     if(API_BASE){
-      const core=["^VIX","^GSPC","^NDX","^DJI","^KS11","KRW=X","^TNX"];
+      /* 지수·환율만이 아니라 보유·관심 종목도 Worker로 직접 갱신한다.
+         공용 프록시가 실패하면 보유 시세가 낡은 스냅샷에 머물러
+         매수 기준점과 어긋난 가짜 수익률이 생기기 때문. */
+      const core=syms.slice();
       const results=[];
       for(let i=0;i<core.length;i+=3){
         results.push(...await Promise.allSettled(core.slice(i,i+3).map(sym=>
@@ -2574,6 +2620,52 @@ if(!portfolios){
 }
 let selPort=0;
 const savePorts=()=>{store.set("portfolios",portfolios);if(typeof renderSim==="function")setTimeout(renderSim,0)};
+/* v1.2.7 기준점 마이그레이션 (한 번만):
+   basisAt이 없는 옛 종목은 평단이 실제 매수가인지, 낡은 시세로 자동
+   기록된 값인지 알 수 없어 현재가와 섞이면 가짜 수익률(예: 산 지
+   얼마 안 됐는데 +61%)이 된다. 매수·매도 기록이 있는 종목은 실제
+   기준점으로 인정해 유지하고, 나머지는 신선한 현재가로 기준점을
+   다시 찍어 그 시점부터 수익률이 움직이게 한다. 수량은 유지한다.
+   평단을 직접 넣은 종목은 편집에서 다시 넣으면 그 값이 기준점이 된다. */
+(function(){
+  if(store.get("basis-v127",false))return;
+  const logs=store.get("trade-logs",[])||[];
+  const logAt={};logs.forEach(l=>{if(l&&l.ticker&&(!logAt[l.ticker]||l.at<logAt[l.ticker]))logAt[l.ticker]=l.at||Date.now()});
+  const legacy=[];
+  portfolios.forEach(p=>(p.items||[]).forEach(it=>{
+    if(it.ticker==="현금"||it.ticker==="CASH"){it.basisAt=it.basisAt||Date.now();it.basisSrc=it.basisSrc||"cash";return}
+    const invalid=!(+it.avgPrice>0)||!(+it.shares>0)||!(+it.cost>0);
+    if(it.basisAt&&!invalid)return;
+    if(logAt[it.ticker]&&+it.avgPrice>0&&+it.shares>0){
+      it.basisAt=logAt[it.ticker];it.basisSrc="trade";return;
+    }
+    legacy.push(it);
+  }));
+  if(!legacy.length){store.set("basis-v127",true);savePorts();return}
+  const syms=[...new Set(legacy.map(it=>it.ticker))];
+  let done=0;
+  syms.forEach(sym=>{
+    const finish=()=>{
+      const q=LIVE.quotes[sym]||LIVE.quotes[String(sym).replace(".","-")];
+      if(q&&q.price>0&&!quoteStale(q)){
+        legacy.filter(it=>it.ticker===sym).forEach(it=>{
+          const krw=isKRWStock(it.ticker),fx=krw?1:fxRate();
+          if(!(it.shares>0))it.shares=(+it.amount||+it.cost||0)/fx/q.price;
+          it.avgPrice=q.price;it.buyFx=krw?null:fx;
+          it.cost=Math.round(it.shares*it.avgPrice*fx);
+          it.amount=it.cost;it.basisAt=Date.now();it.basisSrc="rebase-v127";
+          delete it.basisStale;
+        });
+        done++;
+      }
+      if(done===syms.length){store.set("basis-v127",true)}
+      savePorts();
+      if(typeof renderAsset==="function")try{renderAsset()}catch(e){}
+    };
+    if(window.ensureQuote)Promise.resolve(ensureQuote(sym,true)).then(finish).catch(finish);
+    else finish();
+  });
+})();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function combinedItems(){
   const map={};
@@ -2586,15 +2678,19 @@ function combinedItems(){
       amt=it.shares*q.price*(isKRWStock(it.ticker)?1:fxRate());
     m.amount+=amt;if(it.target!=null)m.target+=+it.target||0;
     if(it.shares!=null)m.shares=(m.shares||0)+(+it.shares||0);
+    /* 원가(cost)가 정본이다. shares×avgPrice×buyFx로 다시 계산하면
+       추가 매수 때 buyFx가 덮이거나 평단이 재기록될 때 원가가 흔들린다. */
     let cAdd=null;
-    if(it.shares!=null&&it.shares>0&&it.avgPrice!=null)
+    if(it.cost!=null&&it.cost!==""&&+it.cost>0)cAdd=+it.cost;
+    else if(it.shares>0&&it.avgPrice>0)
       cAdd=it.shares*it.avgPrice*(isKRWStock(it.ticker)?1:(it.buyFx||fxRate()));
-    else if(it.cost!=null&&it.cost!=="")cAdd=+it.cost||0;
-    if(cAdd!=null){
+    if(cAdd!=null&&cAdd>0){
       m.cost+=cAdd;m.hasCost=true;
-      if(+it.buyFx>0&&cAdd>0){ /* 매입 환율은 원가 가중평균 */
-        m.buyFx=((m.buyFx||0)*m._fxW+ +it.buyFx*cAdd)/(m._fxW+cAdd);m._fxW+=cAdd;
-      }
+      /* 매입 환율은 원가에서 역산한 값이 가장 정확하다 */
+      let fxOf=+it.buyFx>0?+it.buyFx:null;
+      if(!isKRWStock(it.ticker)&&it.shares>0&&it.avgPrice>0)
+        fxOf=cAdd/(it.shares*it.avgPrice);
+      if(fxOf>0){m.buyFx=((m.buyFx||0)*m._fxW+fxOf*cAdd)/(m._fxW+cAdd);m._fxW+=cAdd}
     }
   }));
   return Object.values(map).sort((a,b)=>b.amount-a.amount);
@@ -3451,7 +3547,10 @@ const PRESETS=[
   grid.addEventListener("click",e=>{
     const b=e.target.closest("[data-preset]");if(!b)return;
     const p=PRESETS[+b.dataset.preset];
-    portfolios.push({name:p.name,on:true,items:p.items.map(([t,w])=>({ticker:t,target:w,amount:w*100000,cost:w*100000}))});
+    const items=p.items.map(([t,w])=>stampBasis({ticker:t,target:w,amount:w*100000,cost:w*100000},"preset"));
+    portfolios.push({name:p.name,on:true,items});
+    items.forEach(it=>{if(it.avgPrice==null&&window.ensureQuote)
+      Promise.resolve(ensureQuote(it.ticker,true)).then(()=>{stampBasis(it,"preset");savePorts();renderAsset()}).catch(()=>{})});
     selPort=portfolios.length-1;savePorts();renderAsset();openPort("formation");
   });
 })();
@@ -3735,14 +3834,14 @@ function assignToSlot(ticker,slotIdx){
   let it=p.items.find(x=>x.ticker===ticker);
   if(!it){
     const amount=total>0&&p.items.length?Math.round(total/Math.max(p.items.length,1)):1000000;
-    it=stampBasis({ticker,target:0,amount,cost:amount,slot:slotIdx});
+    it=stampBasis({ticker,target:0,amount,cost:amount,slot:slotIdx},"assign");
     p.items.push(it);
   }else it.slot=slotIdx;
   /* 시세가 아직 없으면 불러온 뒤 담은 시점 기준점(avgPrice·shares·buyFx)을 기록 */
   if(it.avgPrice==null&&window.ensureQuote){
     Promise.resolve(ensureQuote(ticker)).then(()=>{
       if(it.avgPrice==null&&p.items.includes(it)){
-        stampBasis(it);
+        stampBasis(it,"assign");
         if(it.avgPrice!=null){savePorts();renderAsset();renderFormation()}
       }
     }).catch(()=>{});
@@ -3896,6 +3995,9 @@ function openEditSheet(ticker){
       if(q&&q.price)it.amount=Math.round(it.shares*q.price*(isKRWStock(ticker)?1:fxRate()));
       it.cost=Math.round(it.shares*it.avgPrice*(isKRWStock(ticker)?1:(it.buyFx||fxRate())));
       if(window.ensureQuote)ensureQuote(ticker);
+    }
+    if((it.shares>0&&it.avgPrice>0)||it.cost>0){
+      it.basisAt=Date.now();it.basisSrc="manual";delete it.basisStale;
     }
     it.roleOverride=$("ew-role").value;
     /* move to a free compatible slot if role changed and one exists */
@@ -4314,7 +4416,7 @@ document.addEventListener("click",e=>{
   });
   const diff=TOTAL-items.reduce((a,x)=>a+x.amount,0);
   if(items.length)items[0].amount+=diff,items[0].cost+=diff;
-  items.forEach(stampBasis);
+  items.forEach(function(it){stampBasis(it,"auto")});
   let name=p.name+" 따라하기",n=2;
   while(portfolios.some(x=>x.name===name))name=p.name+" 따라하기 "+(n++);
   portfolios.push({name,on:false,formation:"4-2-3-1",items});
@@ -6062,7 +6164,7 @@ if(assetTab&&club){
       if(gk){gk.amount+=leftover;gk.cost+=leftover;if(gk.ticker!=="현금")gk.shares=null}
       else items.push({ticker:"현금",target:0,amount:leftover,cost:leftover,slot:plan.items.length-1,roleOverride:"GK",shares:null});
     }
-    items.forEach(stampBasis);
+    items.forEach(function(it){stampBasis(it,"auto")});
     var tot=items.reduce(function(a,x){return a+x.amount},0)||1;
     items.forEach(function(x){x.target=Math.round(x.amount/tot*1000)/10});
     return items;
@@ -7116,7 +7218,7 @@ function applyTrade(ticker,dir,qty,price){
     if(dir<0)return null;
     var p=portfolios[selPort]||portfolios[0];
     var nit={ticker:ticker,amount:execKRW,cost:execKRW,shares:qty,avgPrice:price,
-      buyFx:krw?null:fx,target:0,slot:null,bench:true};
+      buyFx:krw?null:fx,target:0,slot:null,bench:true,basisAt:Date.now(),basisSrc:"exec"};
     p.items.push(nit);p.on=true;
     if(window.__syncTargets)window.__syncTargets(p);
     adjustCash(-execKRW);
@@ -7133,7 +7235,9 @@ function applyTrade(ticker,dir,qty,price){
     it.avgPrice=newQty>0?(curQty*curAvg+qty*price)/newQty:price;
     it.shares=+newQty.toFixed(6);
     it.cost=Math.round((+it.cost||curQty*curAvg*(krw?1:(it.buyFx||fx)))+execKRW);
-    it.buyFx=krw?null:fx;
+    it.buyFx=krw?null:(it.shares>0&&it.avgPrice>0?it.cost/(it.shares*it.avgPrice):fx);
+    if(!it.basisAt){it.basisAt=Date.now();it.basisSrc="exec"}
+    delete it.basisStale;
     adjustCash(-execKRW);
   }else{
     if(qty>curQty+1e-9)return null;
@@ -7309,7 +7413,10 @@ function addTickerToSquad(t){
   }
   var total=p.items.reduce(function(a,x){return a+(+x.amount||0)},0);
   var amount=p.items.length&&total>0?Math.round(total/p.items.length):1000000;
-  p.items.push({ticker:t,amount:amount,cost:amount,target:0,slot:null,bench:true});
+  var nit=stampBasis({ticker:t,amount:amount,cost:amount,target:0,slot:null,bench:true},"add");
+  p.items.push(nit);
+  if(nit.avgPrice==null&&window.ensureQuote)
+    Promise.resolve(ensureQuote(t,true)).then(function(){stampBasis(nit,"add");savePorts();renderAsset()}).catch(function(){});
   p.on=true;
   if(window.__syncTargets)window.__syncTargets(p);
   savePorts();renderAsset();
@@ -7552,6 +7659,8 @@ document.addEventListener("click",function(e){
       item.amount=Math.round(amt);item.cost=Math.round(amt);
       if(price){item.shares=+(amt/(price*(krw?1:fxRate()))).toFixed(6);item.avgPrice=price;item.buyFx=krw?null:fx}
     }else{showToast("수량이나 금액을 입력해주세요");return}
+    if(item.avgPrice>0){item.basisAt=Date.now();item.basisSrc="manual";
+      if(price&&quoteStale(q))item.basisStale=1}
     p.items.push(item);p.on=true;
     if(window.__syncTargets)window.__syncTargets(p);
     savePorts();closeSheet();renderAsset();
@@ -7569,7 +7678,10 @@ document.addEventListener("click",function(e){
     if(p.items.some(function(x){return x.ticker===t})){showToast(t+"는 이미 있어요");return}
     var total=p.items.reduce(function(a,x){return a+(+x.amount||0)},0);
     var amount=p.items.length&&total>0?Math.round(total/p.items.length):1000000;
-    p.items.push({ticker:t,amount:amount,cost:amount,target:0,slot:null,bench:true});
+    var nit=stampBasis({ticker:t,amount:amount,cost:amount,target:0,slot:null,bench:true},"add");
+  p.items.push(nit);
+  if(nit.avgPrice==null&&window.ensureQuote)
+    Promise.resolve(ensureQuote(t,true)).then(function(){stampBasis(nit,"add");savePorts();renderAsset()}).catch(function(){});
     p.on=true;
     if(window.__syncTargets)window.__syncTargets(p);
     savePorts();renderAsset();renderFormation();
@@ -7614,7 +7726,9 @@ function openTradeForm(ticker){
       it.avgPrice=newQty>0?(curQty*curAvg+qty*price)/newQty:price;
       it.shares=newQty;
       it.cost=Math.round((+it.cost||curQty*curAvg*(krw?1:(it.buyFx||fx)))+qty*price*(krw?1:fx));
-      it.buyFx=krw?null:fx;
+      it.buyFx=krw?null:(it.shares>0&&it.avgPrice>0?it.cost/(it.shares*it.avgPrice):fx);
+      if(!it.basisAt){it.basisAt=Date.now();it.basisSrc="trade"}
+      delete it.basisStale;
     }else{
       if(qty>curQty){showToast("보유 수량보다 많이 팔 수 없어요");return}
       realized=Math.round((price-curAvg)*qty*(krw?1:fx));
