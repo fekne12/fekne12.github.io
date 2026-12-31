@@ -1001,6 +1001,13 @@ nav#tabbar{height:calc(64px + env(safe-area-inset-bottom))}
 .sg-rule-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #262930}
 .sg-rule-row input[type=number]{width:84px;background:#0B0C0E;border:1px solid #3A3F47;border-radius:10px;color:#fff;padding:9px;font:inherit;text-align:right}
 .sg-log{font-size:12.5px;color:#8B95A1;line-height:1.6}
+.sg-next{opacity:.42}
+.sg-partial{color:#FFD60A;font-weight:700}
+.sg-exec{flex:0 0 auto;border:0;background:#FFFFFF;color:#0B0C0E;border-radius:10px;padding:9px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.sg-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sg-form label{font-size:12.5px;color:#8B95A1;font-weight:700;display:block;margin-bottom:5px}
+.sg-form input{width:100%;box-sizing:border-box;background:#0B0C0E;border:1px solid #2A2E35;border-radius:12px;color:#fff;font:inherit;font-weight:700;padding:12px}
+.sg-sec{font-size:12px;font-weight:700;color:#8B95A1;margin:16px 0 2px}
 
 /* v6.3 UX: 5탭 + 자산 CTA + 관리 진입 */
 .asset-cta-row{display:flex;gap:8px;margin-top:14px}
@@ -1375,7 +1382,7 @@ input,textarea,select{border:1px solid #23262D}
   <button data-tab="more"><span class="ic">⋯</span>더보기</button>
 </nav>
 <script>
-/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.5";
+/* 버전은 여기서만 바꿉니다 */var APP_VERSION="v1.2.6";
 /* Cloudflare Worker 주소. 예: "https://squad-api.example.workers.dev" — 비우면 공용 프록시 사용 */
 const API_BASE="https://squad-api.abba1555.workers.dev";document.getElementById("splash-version").textContent=APP_VERSION;
 window.__quotesReady=new Promise(function(resolve){window.__resolveQuotesReady=resolve});
@@ -6945,6 +6952,13 @@ function pctBOf(series){
   return (series[series.length-1]-(mean-2*sd))/(4*sd);
 }
 function isCash(t){return ["현금","CASH","SGOV","BIL","SHY"].indexOf(t)>=0}
+function sigKey(sg){return sg.type+"|"+sg.ticker}
+function sigState(){
+  var today=new Date().toLocaleDateString("sv-SE");
+  var st=store.get("signal-state",null);
+  if(!st||st.date!==today)st={date:today,done:[],partial:{}};
+  return st;
+}
 function computeSignals(){
   var R=rules(),items=combinedItems().filter(function(x){return x.amount>0});
   var total=items.reduce(function(a,x){return a+x.amount},0);
@@ -6979,7 +6993,7 @@ function computeSignals(){
     amt=Math.round(amt/1000)*1000;
     if(amt<10000)return;
     var unit=q.price?(isKRWStock(x.ticker)?q.price:q.price*fxRate()):null;
-    signals.push({ticker:x.ticker,type:type,cls:cls,reason:reason,amount:amt,
+    signals.push({ticker:x.ticker,type:type,cls:cls,reason:reason,amount:amt,gap:Math.abs(diff),
       shares:unit?Math.max(1,Math.floor(amt/unit)):null,
       weight:w,target:target,diff:diff,rsi:rsi,pctB:pb,
       dir:(type==="익절"||type==="축소")?-1:1});
@@ -6989,9 +7003,10 @@ function computeSignals(){
   var buys=signals.filter(function(x){return x.dir>0&&!isCash(x.ticker)});
   if(sells.length&&buys.length){
     var s0=sells[0],b0=buys[0],swapAmt=Math.min(s0.amount,b0.amount);
+    signals=signals.filter(function(x){return x!==s0&&x!==b0});
     signals.unshift({ticker:s0.ticker+" → "+b0.ticker,type:"스왑",cls:"cash",
       reason:s0.ticker+" 과비중을 줄여 "+b0.ticker+" 부족분을 채우는 교체 지시예요",
-      amount:swapAmt,shares:null,weight:s0.weight,target:s0.target,diff:s0.diff,
+      amount:swapAmt,gap:Math.min(Math.abs(s0.diff),Math.abs(b0.diff)),shares:null,weight:s0.weight,target:s0.target,diff:s0.diff,
       rsi:null,pctB:null,dir:0,swapFrom:s0.ticker,swapTo:b0.ticker});
   }
   /* 현금 비중 자체가 너무 낮으면 보강 지시 */
@@ -7000,39 +7015,50 @@ function computeSignals(){
   if(cashW<5&&!signals.some(function(x){return x.type==="현금보강"})){
     signals.push({ticker:"현금",type:"현금보강",cls:"cash",
       reason:"현금성 비중이 "+cashW.toFixed(1)+"%로 낮아요. 다음 하락에 쓸 실탄을 확보하세요",
-      amount:Math.round(total*(5-cashW)/100/1000)*1000,shares:null,
+      amount:Math.round(total*(5-cashW)/100/1000)*1000,gap:5-cashW,shares:null,
       weight:cashW,target:5,diff:cashW-5,rsi:null,pctB:null,dir:1});
   }
   /* 적립식: 이번 달 추가 자금 배분 지시 */
   if(R.dca&&R.dcaAmt>0){
     var under=items.filter(function(x){return !isCash(x.ticker)})
       .map(function(x){return {x:x,gap:(targetSum>0?(x.target||0):x.amount/total*100)-x.amount/total*100}})
-      .filter(function(o){return o.gap>0}).sort(function(a,b){return b.gap-a.gap});
+      .filter(function(o){return o.gap>0&&!signals.some(function(sg){return sg.ticker===o.x.ticker||sg.swapTo===o.x.ticker})}).sort(function(a,b){return b.gap-a.gap});
     if(under.length){
       var top=under[0].x,q2=LIVE.quotes[top.ticker]||{};
       var unit2=q2.price?(isKRWStock(top.ticker)?q2.price:q2.price*fxRate()):null;
       signals.push({ticker:top.ticker,type:"적립식",cls:"buy",
         reason:"이번 달 적립금은 목표 대비 가장 부족한 "+top.ticker+"에 넣으세요",
-        amount:R.dcaAmt,shares:unit2?Math.max(1,Math.floor(R.dcaAmt/unit2)):null,
+        amount:R.dcaAmt,gap:under[0].gap,shares:unit2?Math.max(1,Math.floor(R.dcaAmt/unit2)):null,
         weight:top.amount/total*100,target:top.target||0,diff:-under[0].gap,
         rsi:null,pctB:null,dir:1});
     }
   }
   var order={"강력매수":0,"스왑":1,"익절":2,"분할매수":3,"축소":4,"현금보강":5,"적립식":6};
-  signals.sort(function(a,b){return order[a.type]-order[b.type]});
-  return {signals:signals,total:total,rules:R};
+  /* 비중 기준: 목표에서 가장 많이 벗어난 지시부터 */
+  var st=sigState();
+  signals=signals.filter(function(sg){return st.done.indexOf(sigKey(sg))<0});
+  signals.forEach(function(sg){sg.partial=st.partial[sigKey(sg)]||null});
+  /* 일부 수행 중인 지시는 끝낼 때까지 지금 지시로 유지 */
+  signals.sort(function(a,b){return ((b.partial?1:0)-(a.partial?1:0))||(b.gap-a.gap)||(order[a.type]-order[b.type])});
+  return {signals:signals,total:total,rules:R,doneCount:st.done.length};
 }
 window.__computeSignals=computeSignals;
-function sigRowHTML(sg,i,withDone){
+function gapLabel(sg){
+  var g=(sg.gap!=null?sg.gap:Math.abs(sg.diff||0)).toFixed(1)+"%p";
+  if(sg.type==="스왑")return g+" 교체";
+  return g+(sg.dir<0?" 과비중":" 부족");
+}
+function sigRowHTML(sg,i,mode){ /* mode: "now" 실행 버튼 / "next" 희미한 미리보기 / "" */
   var meta=[];
   if(sg.rsi!=null)meta.push("RSI "+sg.rsi.toFixed(0));
   if(sg.pctB!=null)meta.push("%B "+sg.pctB.toFixed(2));
   meta.push("비중 "+sg.weight.toFixed(1)+"% / 목표 "+sg.target.toFixed(1)+"%");
-  return '<div class="sg-row"><span class="sg-badge '+sg.cls+'">'+sg.type+'</span>'+
+  if(sg.partial)meta.push('<span class="sg-partial">일부 수행 · 남은 '+gapLabel(sg)+'</span>');
+  return '<div class="sg-row'+(mode==="next"?" sg-next":"")+'"><span class="sg-badge '+sg.cls+'">'+sg.type+'</span>'+
    '<div class="sg-main"><div class="sg-tk">'+esc(sg.ticker)+'</div>'+
    '<div class="sg-sub">'+esc(sg.reason)+'<br>'+meta.join(" · ")+'</div></div>'+
-   '<div class="sg-amt">'+won(sg.amount)+(sg.shares?'<span>약 '+sg.shares.toLocaleString("en-US")+'주</span>':"")+'</div>'+
-   (withDone?'<button type="button" class="sg-done" data-sig-done="'+i+'">매매 완료 반영</button>':"")+'</div>';
+   '<div class="sg-amt">'+gapLabel(sg)+'<span>참고 '+won(sg.amount)+(sg.shares?' · 약 '+sg.shares.toLocaleString("en-US")+'주':"")+'</span></div>'+
+   (mode==="now"?'<button type="button" class="sg-exec" data-sig-exec="'+i+'">실행하기</button>':"")+'</div>';
 }
 function renderSignalCard(){
   var club=$("club-card");if(!club)return;
@@ -7040,62 +7066,161 @@ function renderSignalCard(){
   if(!card){
     card=document.createElement("div");card.className="signal-card";card.id="signal-card";
     club.parentNode.insertBefore(card,club.nextSibling);
-    card.addEventListener("click",openSignalSheet);
+    card.addEventListener("click",function(e){
+      var b=e.target.closest("[data-sig-exec]");
+      if(b){e.stopPropagation();var out=computeSignals();
+        if(out.signals[0])openExecForm(out.signals[0]);return}
+      openSignalSheet();
+    });
   }
   var out=computeSignals();
   card.style.display=out.total?"block":"none";
   if(!out.total)return;
   card.innerHTML='<div class="sg-head"><span class="sg-title">오늘의 작전 지시</span>'+
-   '<span class="sg-count">'+(out.signals.length?out.signals.length+"건":"이상 없음")+'</span></div>'+
-   (out.signals.length?out.signals.slice(0,3).map(function(sg,i){return sigRowHTML(sg,i,false)}).join("")+
-    '<p class="sub" style="margin-top:10px">눌러서 전체 지시와 실행 기록을 보세요.</p>'
-    :'<p class="sub" style="margin-top:8px">밴드 ±'+out.rules.band+'%p 안에 있어요. 오늘은 손대지 않는 게 작전이에요.</p>')+
-   '<p class="sub" style="margin-top:8px">공부용 규칙 신호예요. 실제 매매 지시가 아니고, 최종 판단은 본인이 합니다.</p>';
+   '<span class="sg-count">'+(out.signals.length?out.signals.length+"건":(out.doneCount?"수행 완료":"이상 없음"))+'</span></div>'+
+   (out.signals.length?sigRowHTML(out.signals[0],0,"now")+
+    (out.signals[1]?'<div class="sg-sec">다음 지시</div>'+sigRowHTML(out.signals[1],1,"next"):"")
+    :'<p class="sub" style="margin-top:8px">'+(out.doneCount?"수행 완료했어요. ":"")+
+     '밴드 ±'+out.rules.band+'%p 안에 있어요. 오늘은 손대지 않는 게 작전이에요.</p>');
 }
-function applySignal(sg){
-  function adjust(ticker,delta){
-    for(var pi=0;pi<portfolios.length;pi++){
-      var p=portfolios[pi];if(!p.on)continue;
-      var it=p.items.find(function(x){return x.ticker===ticker});
-      if(!it)continue;
-      var before=+it.amount||0;
-      it.amount=Math.max(0,Math.round(before+delta));
-      if(it.cost!=null&&before>0)it.cost=Math.round(it.cost*(delta<0?it.amount/before:1)+(delta>0?delta:0));
-      if(it.shares!=null&&sg.shares&&ticker===sg.ticker)
-        it.shares=Math.max(0,it.shares+delta/Math.abs(delta)*sg.shares);
-      return true;
+function findItem(ticker){
+  for(var pi=0;pi<portfolios.length;pi++){
+    var p=portfolios[pi];if(!p.on)continue;
+    var it=p.items.find(function(x){return x.ticker===ticker});
+    if(it)return {p:p,it:it};
+  }
+  return null;
+}
+function adjustCash(deltaKRW){ /* 매수 - / 매도 + , 현금 항목이 있을 때만 */
+  var f=findItem("현금")||findItem("SGOV")||findItem("CASH");
+  if(!f)return false;
+  var it=f.it,before=+it.amount||0;
+  it.amount=Math.max(0,Math.round(before+deltaKRW));
+  if(it.shares!=null&&before>0)it.shares=+(it.shares*it.amount/before).toFixed(6);
+  if(it.cost!=null&&before>0)it.cost=Math.round(it.cost*it.amount/before);
+  return true;
+}
+/* 실제 체결(종목·수량·체결가)을 보유에 반영. 반환: 체결 금액(원) 또는 null */
+function applyTrade(ticker,dir,qty,price){
+  var krw=isKRWStock(ticker),fx=fxRate();
+  var execKRW=Math.round(qty*price*((krw||isCash(ticker))?1:fx));
+  if(isCash(ticker)){ /* 현금 보강: 입금으로 반영 */
+    if(!adjustCash(execKRW)){
+      var p0=portfolios[selPort]||portfolios[0];
+      p0.items.push({ticker:"현금",amount:execKRW,cost:execKRW,target:0,slot:null,bench:true});p0.on=true;
     }
-    return false;
+    return execKRW;
   }
-  var ok=false;
-  if(sg.type==="스왑"){ok=adjust(sg.swapFrom,-sg.amount)&&adjust(sg.swapTo,sg.amount)}
-  else{
-    ok=adjust(sg.ticker,sg.dir*sg.amount);
-    if(ok&&!isCash(sg.ticker))adjust("현금",-sg.dir*sg.amount)||adjust("SGOV",-sg.dir*sg.amount);
+  var f=findItem(ticker);
+  if(!f){
+    if(dir<0)return null;
+    var p=portfolios[selPort]||portfolios[0];
+    var nit={ticker:ticker,amount:execKRW,cost:execKRW,shares:qty,avgPrice:price,
+      buyFx:krw?null:fx,target:0,slot:null,bench:true};
+    p.items.push(nit);p.on=true;
+    if(window.__syncTargets)window.__syncTargets(p);
+    adjustCash(-execKRW);
+    return execKRW;
   }
-  if(!ok){appAlert("켜진 포트에서 해당 종목을 찾지 못했어요.");return}
-  var log=store.get("signal-log",[]);
-  log.unshift({at:Date.now(),type:sg.type,ticker:sg.ticker,amount:sg.amount,shares:sg.shares});
-  store.set("signal-log",log.slice(0,50));
-  savePorts();renderAsset();openSignalSheet();
-  showToast("매매 완료로 반영했어요");
+  var it=f.it,q=LIVE.quotes[ticker]||{},curPrice=q.price||price;
+  var curQty=+it.shares||0,curAvg=+it.avgPrice||0;
+  if(it.shares==null&&(+it.amount||0)>0){ /* 수량 미입력 보유는 현재가로 추정해 합친다 */
+    curQty=(+it.amount)/(curPrice*(krw?1:fx));curAvg=curPrice;
+    if(it.cost==null)it.cost=Math.round(+it.amount);
+  }
+  if(dir>0){
+    var newQty=curQty+qty;
+    it.avgPrice=newQty>0?(curQty*curAvg+qty*price)/newQty:price;
+    it.shares=+newQty.toFixed(6);
+    it.cost=Math.round((+it.cost||curQty*curAvg*(krw?1:(it.buyFx||fx)))+execKRW);
+    it.buyFx=krw?null:fx;
+    adjustCash(-execKRW);
+  }else{
+    if(qty>curQty+1e-9)return null;
+    it.shares=+(curQty-qty).toFixed(6);
+    it.cost=curQty>0?Math.round((+it.cost||0)*it.shares/curQty):0;
+    adjustCash(execKRW);
+  }
+  it.amount=Math.round(it.shares*curPrice*(krw?1:fx));
+  return execKRW;
+}
+function openExecForm(sg){
+  var isSwap=sg.type==="스왑";
+  function legHTML(prefix,ticker,dir,shares){
+    var krw=isKRWStock(ticker),q=LIVE.quotes[ticker]||{};
+    var price=isCash(ticker)?1:(q.price||"");
+    return '<div class="sg-sec">'+(dir<0?"매도":"매수")+'</div><div class="sg-form">'+
+     '<div><label>종목</label><input id="'+prefix+'-tk" type="text" value="'+esc(ticker)+'"></div>'+
+     '<div><label>'+(isCash(ticker)?"금액 (원)":"수량 (주)")+'</label><input id="'+prefix+'-qty" type="number" inputmode="decimal" placeholder="예: 5" value="'+(shares||"")+'"></div>'+
+     '<div><label>체결가 ('+(krw||isCash(ticker)?"원":"$")+')</label><input id="'+prefix+'-price" type="number" inputmode="decimal" value="'+price+'"></div>'+
+     '</div>';
+  }
+  openSheet('<h2 style="margin-top:2px">'+esc(sg.type)+' 실행하기</h2>'+
+   '<p class="sub">'+esc(sg.ticker)+' · '+gapLabel(sg)+' (비중 '+sg.weight.toFixed(1)+'% / 목표 '+sg.target.toFixed(1)+'%)'+
+   '<br>실제로 체결한 종목·수량·체결가를 넣으면 보유에 바로 반영돼요. 한 번에 다 못 했으면 한 만큼만 넣으세요.</p>'+
+   (isSwap?legHTML("ex1",sg.swapFrom,-1,null)+legHTML("ex2",sg.swapTo,1,null)
+          :legHTML("ex1",sg.ticker,sg.dir,sg.shares))+
+   '<div class="sheet-actions"><button class="remove" id="ex-cancel">취소</button>'+
+   '<button class="save" id="ex-save">반영하기</button></div>');
+  $("ex-cancel").onclick=function(){openSignalSheet()};
+  $("ex-save").onclick=function(){
+    function readLeg(prefix){
+      return {ticker:$ (prefix+"-tk").value.trim().toUpperCase(),
+        qty:parseFloat($(prefix+"-qty").value),price:parseFloat($(prefix+"-price").value)};
+    }
+    var legs=isSwap?[{dir:-1,l:readLeg("ex1")},{dir:1,l:readLeg("ex2")}]
+                   :[{dir:sg.dir,l:readLeg("ex1")}];
+    for(var i=0;i<legs.length;i++){
+      var l=legs[i].l;
+      if(!l.ticker||!(l.qty>0)||!(l.price>0)){showToast("종목·수량·체결가를 입력해주세요");return}
+    }
+    var execKRW=null;
+    for(var j=0;j<legs.length;j++){
+      var amt=applyTrade(legs[j].l.ticker,legs[j].dir,legs[j].l.qty,legs[j].l.price);
+      if(amt==null){showToast("보유 수량보다 많이 팔 수 없어요");return}
+      execKRW=execKRW==null?amt:Math.min(execKRW,amt);
+    }
+    savePorts();
+    /* 수행 판정: 목표 비중에 가까워졌으면(지시 소멸) 또는 지시 금액의 95% 이상이면 수행 완료 */
+    var after=computeSignals();
+    var still=after.signals.find(function(x){return sigKey(x)===sigKey(sg)});
+    var done=!still||(sg.amount>0&&execKRW>=sg.amount*0.95);
+    var st=sigState(),key=sigKey(sg);
+    if(done){if(st.done.indexOf(key)<0)st.done.push(key);delete st.partial[key]}
+    else st.partial[key]={at:Date.now(),amount:((st.partial[key]||{}).amount||0)+execKRW};
+    store.set("signal-state",st);
+    var log=store.get("signal-log",[]);
+    log.unshift({at:Date.now(),type:sg.type,ticker:sg.ticker,amount:execKRW,
+      qty:legs[0].l.qty,price:legs[0].l.price,
+      status:done?"수행 완료":"일부 수행",
+      remain:(!done&&still)?gapLabel(still):null});
+    store.set("signal-log",log.slice(0,50));
+    renderAsset();openSignalSheet();
+    showToast(done?"수행 완료했어요":"일부 수행했어요"+(still?" · 남은 "+gapLabel(still):""));
+  };
 }
 function openSignalSheet(){
   var out=computeSignals(),log=store.get("signal-log",[]);
   openSheet('<h2 style="margin-top:2px">오늘의 작전 지시</h2>'+
-   '<p class="sub">목표 비중 밴드 ±'+out.rules.band+'%p · RSI '+out.rules.rsiLow+' 이하 과매도 / '+
+   '<p class="sub">목표 비중에서 벗어난 순서대로예요. 금액은 참고고, 기준은 비중이에요.<br>'+
+   '밴드 ±'+out.rules.band+'%p · RSI '+out.rules.rsiLow+' 이하 과매도 / '+
    out.rules.rsiHigh+' 이상 과매수 · 볼린저 %B 기준</p>'+
-   (out.signals.length?out.signals.map(function(sg,i){return sigRowHTML(sg,i,true)}).join("")
-    :'<p class="sub" style="margin-top:12px">지금은 지시가 없어요. 밴드 안에 들어와 있어요.</p>')+
-   '<p class="sub" style="margin-top:12px">공부용 규칙 신호예요. 실제 매매 지시가 아니며, 수수료·세금·환율은 반영하지 않았어요. 최종 판단은 본인이 합니다.</p>'+
+   (out.signals.length?
+     '<div class="sg-sec">지금 지시</div>'+sigRowHTML(out.signals[0],0,"now")+
+     (out.signals[1]?'<div class="sg-sec">다음 지시</div>'+sigRowHTML(out.signals[1],1,"next"):"")+
+     (out.signals.length>2?'<p class="sub" style="margin-top:10px">그 뒤로 '+(out.signals.length-2)+'건이 더 있어요. 수행하면 순서대로 올라와요.</p>':"")
+    :'<p class="sub" style="margin-top:12px">'+(out.doneCount?"수행 완료했어요. ":"")+
+     '지금은 지시가 없어요. 밴드 안에 들어와 있어요.</p>')+
    '<h2 style="font-size:16px;margin-top:18px">실행 기록</h2>'+
    (log.length?log.slice(0,10).map(function(l){
      return '<div class="sg-log">'+new Date(l.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+
       ' · '+esc(l.type)+' '+esc(l.ticker)+' '+won(l.amount)+
-      (l.shares?' (약 '+l.shares+'주)':"")+'</div>'}).join("")
+      (l.qty?' ('+l.qty+'주'+(l.price?' × '+fmt(l.price):"")+')':(l.shares?' (약 '+l.shares+'주)':""))+
+      (l.status?' · <b>'+esc(l.status)+'</b>':"")+
+      (l.remain?' · 남은 '+esc(l.remain):"")+'</div>'}).join("")
     :'<p class="sub">아직 실행 기록이 없어요.</p>'));
-  document.querySelectorAll("[data-sig-done]").forEach(function(b){
-    b.addEventListener("click",function(){applySignal(out.signals[+b.dataset.sigDone])});
+  document.querySelectorAll("[data-sig-exec]").forEach(function(b){
+    b.addEventListener("click",function(){openExecForm(out.signals[+b.dataset.sigExec])});
   });
 }
 function injectSettings(){
